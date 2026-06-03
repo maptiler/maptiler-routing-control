@@ -1,0 +1,63 @@
+:host {
+  display: inline-block;
+
+  --color-primary-dark: #333359;
+  --color-primary-gray: #6b7c93;
+  --color-border-emphasis: #c1cfe4;
+  --color-background-surface1: #ffffff;
+  --color-background-surface2: #f2f6ff;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--btn-gap, 0.5em);
+
+  padding: var(--btn-padding, 0.5em 1em);
+  border-width: var(--btn-border-width, 1px);
+  border-style: var(--btn-border-style, solid);
+  border-color: var(--btn-border-color, var(--color-border-emphasis));
+  border-radius: var(--btn-border-radius, 4px);
+
+  font-family: var(--btn-font-family, inherit);
+  font-size: var(--btn-font-size, 1rem);
+  font-weight: var(--btn-font-weight, 500);
+
+  cursor: pointer;
+
+  /* Default state */
+  color: var(--btn-color, var(--color-primary-gray));
+  background-color: var(--btn-bg, var(--color-background-surface1));
+}
+
+/* Hover state */
+button:hover {
+  color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
+  background-color: var(--btn-hover-bg, var(--color-background-surface2));
+}
+
+/* Selected state */
+:host([selected]) button {
+  color: var(--btn-selected-color, var(--btn-color, var(--color-primary-gray)));
+  background-color: var(--btn-selected-bg, var(--color-background-surface2));
+}
+
+:host([selected]) button:hover {
+  color: var(--btn-selected-hover-color, var(--btn-color, var(--color-primary-gray)));
+  background-color: var(--btn-selected-hover-bg, #d4e1ff);
+}
+
+/* Disabled state */
+:host([disabled]) button {
+  border: none;
+  background-color: var(--btn-disabled-bg, transparent);
+  color: var(--btn-disabled-color, var(--btn-color, var(--color-primary-gray)));
+  pointer-events: none;
+}
+
+/* Icon slot */
+::slotted([slot="icon"]) {
+  display: inline-flex;
+  font-size: var(--btn-icon-size, 1.2em);
+}

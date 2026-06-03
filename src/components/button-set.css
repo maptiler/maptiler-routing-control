@@ -1,0 +1,19 @@
+:host {
+  display: inline-flex;
+  flex-direction: row;
+  gap: var(--btnset-gap, 0.5em);
+  padding: var(--btnset-padding, 0.25em);
+  background-color: var(--btnset-bg, var(--color-background-surface2));
+
+  --color-primary-dark: #333359;
+  --color-primary-gray: #6b7c93;
+  --color-border-emphasis: #c1cfe4;
+  --color-background-surface1: #ffffff;
+  --color-background-surface2: #f2f6ff;
+
+  --btn-border-style: none;
+  --btn-color: var(--color-primary-dark);
+  --btn-bg: transparent;
+  --btn-hover-bg: #e4ecff;
+  --btn-selected-bg: var(--color-background-surface1);
+}
