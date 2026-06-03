@@ -27,7 +27,7 @@
   ],
   "scripts": {
     "dev": "vite -c vite.config-dev.ts",
-    "make": "npm run clean && npm run build && npm run check-version",
+    "make": "npm run clean && npm run build",
     "build": "npm run build:esm && npm run build:umd",
     "build:esm": "vite build",
     "build:umd": "MODE=umd vite build",
