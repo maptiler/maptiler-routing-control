@@ -1,0 +1,86 @@
+{
+  "name": "@maptiler/routing-control",
+  "version": "0.0.1",
+  "description": "The Javascript & TypeScript Map Control component for MapTiler Routing service. Easy to be integrated into any MapTiler SDK based mapping application.",
+  "type": "module",
+  "author": {
+    "name": "MapTiler",
+    "email": "info@maptiler.com"
+  },
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maptiler/maptiler-routing-control"
+  },
+  "bugs": {
+    "url": "https://github.com/maptiler/maptiler-routing-control/issues"
+  },
+  "keywords": [
+    "routing",
+    "geocoding",
+    "maptiler",
+    "maplibre",
+    "map",
+    "route",
+    "search",
+    "control"
+  ],
+  "scripts": {
+    "dev": "vite -c vite.config-dev.ts",
+    "make": "npm run clean && npm run build && npm run check-version",
+    "build": "npm run build:esm && npm run build:umd",
+    "build:esm": "vite build",
+    "build:umd": "MODE=umd vite build",
+    "lint": "eslint -c eslint.config.js . && prettier --check . && tsc --noEmit",
+    "lint:fix": "eslint -c eslint.config.js --fix && prettier --write . && tsc --noEmit",
+    "test": "vitest run -c vite.config-test.ts --dom",
+    "test:watch": "vitest watch -c vite.config-test.ts --dom",
+    "clean": "rm -rf dist",
+    "preview": "vite preview",
+    "prepare": "husky"
+  },
+  "module": "dist/maptiler-routing-control.mjs",
+  "types": "dist/src/index.d.ts",
+  "main": "dist/maptiler-routing-control.mjs",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/maptiler-routing-control.mjs",
+      "require": "./dist/maptiler-routing-control.umd.js"
+    }
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "// @TODO": "remove @maptiler/client dependency and override after routing is available in SDK + set min SDK version to the first version that has routing available",
+  "devDependencies": {
+    "@canvas/image-data": "^1.1.0",
+    "@maptiler/client": "3.1.0-rc.1",
+    "@maptiler/geocoding-control": "3.1.0-rc.1",
+    "@maptiler/sdk": "^4.0.0",
+    "@types/node": "ts5.9",
+    "@vitest/browser-playwright": "^4.1.8",
+    "dotenv": "^16.6.1",
+    "eslint": "^9.39.4",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.6",
+    "happy-dom": "^20.9.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.8.3",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "tslib": "^2.8.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.60.1",
+    "vite": "^7.3.5",
+    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-externalize-deps": "^0.10.0",
+    "vite-plugin-static-copy": "^3.4.0",
+    "vitest": "^4.1.8"
+  },
+  "peerDependencies": {
+    "@maptiler/sdk": "4"
+  },
+  "overrides": {
+    "@maptiler/client": "$@maptiler/client"
+  }
+}

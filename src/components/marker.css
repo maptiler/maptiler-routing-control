@@ -1,0 +1,15 @@
+svg {
+  display: block;
+  fill: var(--maptiler-geocode-marker-fill, #3170fe);
+  stroke: var(--maptiler-geocode-marker-stroke, #3170fe);
+  height: 30px;
+}
+
+:host(.marker-selected) {
+  z-index: 2;
+}
+
+:host(.marker-selected) svg path {
+  fill: var(--maptiler-geocode-marker-selected-fill, #98b7ff);
+  stroke: var(--maptiler-geocode-marker-selected-stroke, #3170fe);
+}
