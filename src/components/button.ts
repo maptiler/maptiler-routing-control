@@ -1,0 +1,30 @@
+import { LitElement, css, html, unsafeCSS } from "lit";
+import { customElement, property } from "lit/decorators.js";
+
+import styles from "./button.css?inline";
+
+@customElement("maptiler-routing-button")
+export class MaptilerRoutingButton extends LitElement {
+  /** @internal */
+  static styles = css`
+    ${unsafeCSS(styles)}
+  `;
+
+  @property({ type: Boolean, reflect: true }) selected: boolean = false;
+  @property({ type: Boolean, reflect: true }) disabled: boolean = false;
+
+  render() {
+    return html`
+      <button ?disabled=${this.disabled} part="button">
+        <slot name="icon"></slot>
+        <slot></slot>
+      </button>
+    `;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "maptiler-routing-button": MaptilerRoutingButton;
+  }
+}
