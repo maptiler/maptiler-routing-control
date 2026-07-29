@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MapTiler Routing Control example</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: "Open Sans", sans-serif;
+      }
+    </style>
+  </head>
+
+  <body>
+    <maptiler-routing-dropdown label="Route options" leftAligned>
+      <div class="menu-content">
+        <button class="menu-item">Fastest</button>
+        <button class="menu-item">Shortest</button>
+
+        <hr />
+
+        <label class="menu-item">
+          <input type="checkbox" checked />
+          Skip highways
+        </label>
+      </div>
+    </maptiler-routing-dropdown>
+
+    <maptiler-routing-select style="width: 8em"></maptiler-routing-select>
+
+    <script type="module" src="/src/02-dropdown.ts"></script>
+  </body>
+</html>

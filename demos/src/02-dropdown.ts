@@ -1,0 +1,17 @@
+import "../../src";
+
+// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+const select = document.querySelector("maptiler-routing-select")!;
+
+select.options = [
+  { label: "Fast", value: "fast" },
+  { label: "Short", value: "short" },
+  { label: "Balanced", value: "balanced" },
+];
+
+select.value = "fastest";
+
+select.addEventListener("change", (e) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+  console.log((e as CustomEvent).detail.value);
+});
