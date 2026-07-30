@@ -1,0 +1,123 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  gap: 1rem;
+
+  width: 100vw;
+  max-width: 25rem;
+  /* max-width: 70%;
+  max-width: 20rem; */
+
+  background: var(--color-background-surface1);
+
+  --color-primary-dark: #333359;
+  --color-primary-gray: #6b7c93;
+  --color-border-emphasis: #c1cfe4;
+  --color-border-focus: #3170fe;
+  --color-background-surface1: #ffffff;
+  --color-background-surface2: #f2f6ff;
+
+  --color-icon-emphasis: #98b7ff;
+  --color-icon-emphasis-focus: #3170fe;
+}
+
+.mode-of-transport {
+  width: 100%;
+  gap: 0.25rem;
+}
+
+.mode-of-transport maptiler-routing-button {
+  flex: 1 1 25%;
+
+  --btn-font-size: 0.875rem;
+  --btn-padding: 0.5rem 1rem 0.5rem 0.75rem;
+  --btn-gap: 0.5rem;
+}
+
+.mode-of-transport maptiler-routing-means-of-transport-icon {
+  align-self: center;
+  justify-self: center;
+}
+
+maptiler-routing-select,
+maptiler-routing-dropdown {
+  --btn-color: var(--color-primary-dark);
+  --btn-font-size: 0.875rem;
+  --btn-padding: 0.625rem;
+}
+
+.location-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.location {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+}
+
+maptiler-geocoder {
+  flex: 1 1 auto;
+
+  --size-width: 292px;
+  --size-input-min-height: 42px;
+  --color-input: var(--color-primary-dark);
+}
+
+maptiler-geocoder::part(input-group) {
+  border: var(--color-border-emphasis) solid 1px;
+  background-color: var(--color-background-surface1);
+}
+
+maptiler-geocoder:hover::part(input-group) {
+  background-color: var(--color-background-surface2);
+}
+
+maptiler-geocoder::part(input-group):focus-within {
+  background-color: var(--color-background-surface2);
+  border-color: var(--color-border-focus);
+  outline: 0;
+}
+
+maptiler-geocoder::part(input)::placeholder {
+  color: var(--color-primary-gray);
+}
+
+maptiler-geocoder maptiler-routing-pin-icon {
+  color: var(--color-icon-emphasis);
+  align-self: center;
+}
+
+maptiler-geocoder:focus-within maptiler-routing-pin-icon {
+  color: var(--color-icon-emphasis-focus);
+}
+
+.hamburger-icon-button {
+  flex: 0 0 auto;
+  margin-left: -4px;
+  margin-right: -4px;
+  --btn-padding: 0.25em;
+  --btn-color: var(--color-border-emphasis);
+}
+
+.delete-icon-button {
+  flex: 0 0 auto;
+  --btn-padding: 0.25em;
+}
+
+.add-location-button {
+  margin-left: 32px;
+  --btn-color: var(--color-border-focus);
+}
+
+.mode-of-transport-config {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5em;
+}

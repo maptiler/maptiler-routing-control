@@ -1,0 +1,50 @@
+:host {
+  box-sizing: border-box;
+  display: inline-block;
+  position: relative;
+
+  --color-primary-dark: #333359;
+  --color-border-emphasis: #c1cfe4;
+  --color-background-surface1: #ffffff;
+}
+
+.trigger-button {
+  width: 100%;
+  --btn-border-radius: 0.5em;
+}
+
+.caret {
+  width: var(--btn-icon-size, 1.2em);
+  height: var(--btn-icon-size, 1.2em);
+  margin-left: auto;
+}
+
+:host([open]) .caret {
+  transform: rotate(180deg);
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.25em);
+  right: 0;
+  min-width: 100%;
+  z-index: 10;
+
+  background-color: var(--color-background-surface1);
+  border-width: var(--btn-border-width, 1px);
+  border-style: var(--btn-border-style, solid);
+  border-color: var(--btn-border-color, var(--color-border-emphasis));
+  border-radius: var(--btn-border-radius, 0.5em);
+  padding: 0.5em;
+}
+
+:host([open]) .dropdown-content {
+  display: block;
+}
+
+:host([leftAligned]) .dropdown-content,
+:host([left-aligned]) .dropdown-content {
+  right: unset;
+  left: 0;
+}

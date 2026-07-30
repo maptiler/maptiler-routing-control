@@ -9,7 +9,9 @@
 }
 
 button {
+  box-sizing: border-box;
   display: inline-flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
   gap: var(--btn-gap, 0.5em);
@@ -18,7 +20,7 @@ button {
   border-width: var(--btn-border-width, 1px);
   border-style: var(--btn-border-style, solid);
   border-color: var(--btn-border-color, var(--color-border-emphasis));
-  border-radius: var(--btn-border-radius, 4px);
+  border-radius: var(--btn-border-radius, 0.25em);
 
   font-family: var(--btn-font-family, inherit);
   font-size: var(--btn-font-size, 1rem);
@@ -29,6 +31,15 @@ button {
   /* Default state */
   color: var(--btn-color, var(--color-primary-gray));
   background-color: var(--btn-bg, var(--color-background-surface1));
+}
+
+/* Plain variant */
+:host([plain]) button {
+  border-width: var(--btn-border-width, 0);
+}
+
+:host([plain]:not([selected], [disabled])) button:not(:hover) {
+  background-color: var(--btn-bg, transparent);
 }
 
 /* Hover state */
@@ -53,11 +64,13 @@ button:hover {
   border: none;
   background-color: var(--btn-disabled-bg, transparent);
   color: var(--btn-disabled-color, var(--btn-color, var(--color-primary-gray)));
+  opacity: var(--btn-disabled-opacity, 0.2);
   pointer-events: none;
 }
 
 /* Icon slot */
-::slotted([slot="icon"]) {
+::slotted([slot="icon-start"]),
+::slotted([slot="icon-end"]) {
   display: inline-flex;
   font-size: var(--btn-icon-size, 1.2em);
 }

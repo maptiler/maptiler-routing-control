@@ -12,12 +12,14 @@ export class MaptilerRoutingButton extends LitElement {
 
   @property({ type: Boolean, reflect: true }) selected: boolean = false;
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
+  @property({ type: Boolean, reflect: true }) plain: boolean = false;
 
   render() {
     return html`
       <button ?disabled=${this.disabled} part="button">
-        <slot name="icon"></slot>
+        <slot name="icon-start"></slot>
         <slot></slot>
+        <slot name="icon-end"></slot>
       </button>
     `;
   }

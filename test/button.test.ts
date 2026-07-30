@@ -68,15 +68,30 @@ describe("maptiler-routing-button", () => {
   it("renders slots correctly", async () => {
     element.remove();
     element = document.createElement("maptiler-routing-button");
-    element.innerHTML = `<span slot="icon">🚀</span>Submit`;
+    element.innerHTML = `<span slot="icon-start">🚀</span>Submit`;
     document.body.appendChild(element);
 
     await element.updateComplete;
 
-    const iconSlot = element.shadowRoot!.querySelector('slot[name="icon"]')!;
-    const defaultSlot = element.shadowRoot!.querySelector("slot:not([name])")!;
+    const icon = element.querySelector("span");
 
-    expect(iconSlot).toBeTruthy();
-    expect(defaultSlot).toBeTruthy();
+    const iconStartSlot = element.shadowRoot!.querySelector('slot[name="icon-start"]') as HTMLSlotElement | null;
+    const defaultSlot = element.shadowRoot!.querySelector("slot:not([name])") as HTMLSlotElement | null;
+    const iconEndSlot = element.shadowRoot!.querySelector('slot[name="icon-end"]') as HTMLSlotElement | null;
+
+    expect(iconStartSlot).toBeInstanceOf(HTMLSlotElement);
+    expect(iconStartSlot!.assignedElements()).toHaveLength(1);
+    expect(iconStartSlot!.assignedElements()[0]).toBe(icon);
+
+    expect(icon).toBeInstanceOf(HTMLSpanElement);
+    expect(icon!.assignedSlot).toEqual(iconStartSlot);
+
+    expect(defaultSlot).toBeInstanceOf(HTMLSlotElement);
+    expect(defaultSlot!.assignedElements()).toHaveLength(0);
+    expect(defaultSlot!.assignedNodes()).toHaveLength(1);
+    expect(defaultSlot!.assignedNodes()[0].textContent).toBe("Submit");
+
+    expect(iconEndSlot).toBeInstanceOf(HTMLSlotElement);
+    expect(iconEndSlot!.assignedNodes()).toHaveLength(0);
   });
 });
