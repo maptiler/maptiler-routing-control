@@ -1,0 +1,32 @@
+:host {
+  box-sizing: border-box;
+  display: inline-block;
+  user-select: none;
+  background-color: var(--toggle-track-bg, var(--color-background-neutral));
+  border-radius: 2em;
+  padding: 0.15em;
+  transition-duration: 300ms;
+  transition-timing-function: ease-in-out;
+  transition-property: background-color;
+}
+
+:host([checked]) {
+  background-color: var(--toggle-thumb-bg-checked, var(--color-background-accent));
+}
+
+:host::after {
+  content: "";
+  display: block;
+  width: 0.9em;
+  height: 0.9em;
+  background-color: var(--toggle-thumb-bg, var(--color-background-surface1));
+  border-radius: 0.6em;
+  margin-inline: 0 1.2em;
+  transition-duration: 300ms;
+  transition-timing-function: ease-in-out;
+  transition-property: margin-inline, background-color;
+}
+
+:host([checked])::after {
+  margin-inline: 1.2em 0;
+}

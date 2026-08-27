@@ -2,33 +2,16 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 1rem;
   gap: 1rem;
-
-  width: 100vw;
-  max-width: 25rem;
-  /* max-width: 70%;
-  max-width: 20rem; */
-
   background: var(--color-background-surface1);
-
-  --color-primary-dark: #333359;
-  --color-primary-gray: #6b7c93;
-  --color-border-emphasis: #c1cfe4;
-  --color-border-focus: #3170fe;
-  --color-background-surface1: #ffffff;
-  --color-background-surface2: #f2f6ff;
-
-  --color-icon-emphasis: #98b7ff;
-  --color-icon-emphasis-focus: #3170fe;
 }
 
-.mode-of-transport {
+.profile {
   width: 100%;
   gap: 0.25rem;
 }
 
-.mode-of-transport maptiler-routing-button {
+.profile maptiler-routing-button {
   flex: 1 1 25%;
 
   --btn-font-size: 0.875rem;
@@ -36,13 +19,14 @@
   --btn-gap: 0.5rem;
 }
 
-.mode-of-transport maptiler-routing-means-of-transport-icon {
+.profile maptiler-routing-means-of-transport-icon {
   align-self: center;
   justify-self: center;
 }
 
 maptiler-routing-select,
-maptiler-routing-dropdown {
+maptiler-routing-dropdown,
+maptiler-routing-departure-time {
   --btn-color: var(--color-primary-dark);
   --btn-font-size: 0.875rem;
   --btn-padding: 0.625rem;
@@ -116,8 +100,22 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
   --btn-color: var(--color-border-focus);
 }
 
-.mode-of-transport-config {
+.profile-config {
   display: flex;
   flex-direction: row;
   gap: 0.5em;
+}
+
+.profile-config maptiler-routing-select,
+.profile-config maptiler-routing-dropdown {
+  flex-grow: 1;
+}
+
+.option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5em;
+  padding: 0.6em 0.825em;
 }

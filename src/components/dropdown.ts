@@ -16,6 +16,13 @@ export class MaptilerRoutingDropdown extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
   @property({ type: Boolean, reflect: true }) leftAligned: boolean = false;
 
+  constructor() {
+    super();
+    this.addEventListener("focusout", (e) => {
+      this.#handleFocusOut(e);
+    });
+  }
+
   toggle() {
     if (this.disabled) return;
     this.open = !this.open;
@@ -31,15 +38,7 @@ export class MaptilerRoutingDropdown extends LitElement {
   render() {
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
-      <maptiler-routing-button
-        part="button"
-        class="trigger-button"
-        ?disabled=${this.disabled}
-        ?selected=${this.open}
-        @click=${this.toggle}
-        @focusout=${this.#handleFocusOut}
-        aria-expanded=${this.open}
-      >
+      <maptiler-routing-button part="button" class="trigger-button" ?disabled=${this.disabled} ?selected=${this.open} @click=${this.toggle} aria-expanded=${this.open}>
         <div>${this.label}</div>
 
         <svg slot="icon-end" class="caret" viewBox="0 0 16 16" fill="none">

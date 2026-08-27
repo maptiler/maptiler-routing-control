@@ -4,8 +4,8 @@ import "../../src";
 const select = document.querySelector("maptiler-routing-select")!;
 
 select.options = [
-  { label: "Fast", value: "fast" },
-  { label: "Short", value: "short" },
+  { label: "Fast", value: "fastest" },
+  { label: "Short", value: "shortest" },
   { label: "Balanced", value: "balanced" },
 ];
 
