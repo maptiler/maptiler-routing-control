@@ -1,7 +1,6 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
-import { viteStaticCopy } from "vite-plugin-static-copy";
 
 function green(text: string) {
   return `\x1b[32m${text}\x1b[0m`;
@@ -44,9 +43,6 @@ export default defineConfig({
     },
   },
   plugins: [
-    viteStaticCopy({
-      targets: [{ src: "../public/icons", dest: "assets" }],
-    }),
     {
       name: "url-override",
       /**

@@ -16,7 +16,7 @@ export class MaptilerRoutingDepartureTime extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: Object }) departureTime?: Date = new Date("2026-08-30T12:22");
+  @property({ type: Object }) departureTime?: Date;
   @property({ type: Object }) locale?: Locale;
 
   /** Helps to trigger logic only after this instance gets fully initialized */

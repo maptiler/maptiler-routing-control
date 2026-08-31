@@ -5,7 +5,7 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
-import type { Avoidances, CarOptions, Location, Profile } from "../types.js";
+import type { Avoidances, CarOptions, Locale, Location, Profile } from "../types.js";
 import styles from "./configuration.css?inline";
 
 import "./button-set.js";
@@ -61,6 +61,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
     },
   };
   @property({ type: Object }) departureTime?: Date;
+  @property({ type: Object }) locale?: Locale;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM
   @state() locations: InternalLocation[] = [{ id: 1 }, { id: 2 }];
@@ -279,8 +280,9 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
         <maptiler-routing-departure-time
           .departureTime=${this.departureTime}
+          .locale=${this.locale}
           @change=${this.#handleDepartureTimeChange}
-          style="flex-basis: 6.875em"
+          style="flex-basis: 8em"
         ></maptiler-routing-departure-time>
 
         <maptiler-routing-dropdown label="Avoid" style="flex-basis: 5.625em">
