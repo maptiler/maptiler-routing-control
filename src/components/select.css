@@ -1,12 +1,6 @@
 :host {
   box-sizing: border-box;
   display: inline-block;
-
-  --color-primary-dark: #333359;
-  --color-primary-gray: #6b7c93;
-  --color-border-emphasis: #c1cfe4;
-  --color-background-surface1: #ffffff;
-  --color-background-surface2: #f2f6ff;
 }
 
 .select-wrapper {

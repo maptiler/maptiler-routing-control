@@ -5,19 +5,43 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
-import type { ModeOfTransport, RoutingLocation } from "../types.js";
+import type { Avoidances, CarOptions, Locale, Location, Profile } from "../types.js";
 import styles from "./configuration.css?inline";
 
 import "./button-set.js";
 import "./button.js";
+import "./departure-time.js";
 import "./dropdown.js";
 import "./icons/add-icon.js";
+import "./icons/caret-icon.js";
 import "./icons/clear-icon.js";
 import "./icons/hamburger-icon.js";
-import "./icons/mode-of-transport-icon.js";
 import "./icons/pin-icon.js";
+import "./icons/profile-icon.js";
 import "./icons/trash-can-icon.js";
 import "./select.js";
+import "./toggle.js";
+
+export declare namespace MaptilerRoutingConfiguration {
+  export interface Config {
+    locations: Array<Location | undefined>;
+    profile: Profile;
+    departureTime?: string;
+    carOptions: CarOptions;
+  }
+  export interface ValidConfig extends Config {
+    locations: Location[];
+  }
+
+  export type ConfigChangeEvent = CustomEvent<Config>;
+  export type ConfigValidEvent = CustomEvent<ValidConfig>;
+  export type ConfigInvalidEvent = CustomEvent<Config>;
+}
+
+type Prop = keyof MaptilerRoutingConfiguration;
+interface InternalLocation extends Partial<Location> {
+  id: number;
+}
 
 @customElement("maptiler-routing-configuration")
 export class MaptilerRoutingConfiguration extends LitElement {
@@ -27,11 +51,28 @@ export class MaptilerRoutingConfiguration extends LitElement {
   `;
 
   @property({ type: String }) apiKey?: string;
-  @property({ type: String, reflect: true }) modeOfTransport: ModeOfTransport = "car";
+  @property({ type: String }) profile: Profile = "car";
+  @property({ type: Object }) carOptions: CarOptions = {
+    mode: "fastest",
+    avoidances: {
+      tolls: false,
+      highway: false,
+      ferry: false,
+    },
+  };
+  @property({ type: Object }) departureTime?: Date;
+  @property({ type: Object }) locale?: Locale;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM
-  @state() locations: RoutingLocation[] = [{ id: 1 }, { id: 2 }];
+  @state() locations: InternalLocation[] = [{ id: 1 }, { id: 2 }];
   #nextLocationId = 3;
+
+  /** Helps to trigger logic only after this instance gets fully initialized */
+  #isInitialized = false;
+
+  protected firstUpdated() {
+    this.#isInitialized = true;
+  }
 
   addLocation() {
     this.locations = [...this.locations.slice(0, -1), { id: this.#nextLocationId++ }, ...this.locations.slice(-1)];
@@ -41,68 +82,130 @@ export class MaptilerRoutingConfiguration extends LitElement {
     if (feature === undefined) {
       this.clearLocation(id);
     } else {
-      this.locations = this.locations.map((location) => (location.id === id ? { id, lng: feature.center[0], lat: feature.center[1] } : location));
+      this.locations = this.locations.map((location) => (location.id === id ? { id, lon: feature.center[0], lat: feature.center[1] } : location));
     }
   }
 
   clearLocation(id: number) {
-    this.locations = this.locations.map((location) => (location.id === id ? { id } : location));
+    const location = this.locations.find((location) => location.id === id);
+    if (location && "lon" in location && "lat" in location) {
+      this.locations = this.locations.map((location) => (location.id === id ? { id } : location));
+    }
   }
 
   removeLocation(id: number) {
-    this.locations = this.locations.filter((location) => location.id !== id);
+    if (this.locations.length > 2) {
+      this.locations = this.locations.filter((location) => location.id !== id);
+    }
   }
 
-  #handleModeOfTransportChange(modeOfTransport: ModeOfTransport) {
-    this.modeOfTransport = modeOfTransport;
+  #handleProfileChange(profile: Profile) {
+    this.profile = profile;
+  }
 
-    // this.dispatchEvent(
-    //   new CustomEvent("change", {
-    //     detail: { modeOfTransport: this.modeOfTransport },
-    //     bubbles: true,
-    //     composed: true,
-    //   }),
-    // );
+  #handleDepartureTimeChange(event: CustomEvent<{ value: Date }>) {
+    this.departureTime = event.detail.value;
+  }
+
+  #handleCarOptionsModeChange(event: CustomEvent<{ value: CarOptions["mode"] }>) {
+    this.carOptions = { ...this.carOptions, mode: event.detail.value };
+  }
+
+  #handleCarOptionsAvoidanceChange(avoidance: keyof Avoidances) {
+    this.carOptions = { ...this.carOptions, avoidances: { ...this.carOptions.avoidances, [avoidance]: !this.carOptions.avoidances?.[avoidance] } };
+  }
+
+  #getDepartureTimeAsISOString(date: Date) {
+    return `${String(date.getFullYear())}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  }
+
+  willUpdate(changedProperties: Map<Prop, unknown>) {
+    if (!this.#isInitialized) return;
+
+    if ((["locations", "profile", "departureTime", "carOptions"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
+      const transformedLocations = this.locations.map(({ lon, lat }) => (lon !== undefined && lat !== undefined ? { lon, lat } : undefined));
+
+      this.dispatchEvent(
+        new CustomEvent("configchange", {
+          detail: {
+            locations: transformedLocations,
+            profile: this.profile,
+            departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
+            carOptions: this.carOptions,
+          },
+          bubbles: true,
+          composed: true,
+        }) satisfies MaptilerRoutingConfiguration.ConfigChangeEvent,
+      );
+
+      if (transformedLocations.every((location) => location !== undefined)) {
+        this.dispatchEvent(
+          new CustomEvent("configvalid", {
+            detail: {
+              locations: transformedLocations,
+              profile: this.profile,
+              departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
+              carOptions: this.carOptions,
+            },
+            bubbles: true,
+            composed: true,
+          }) satisfies MaptilerRoutingConfiguration.ConfigValidEvent,
+        );
+      } else if ((changedProperties.get("locations") as typeof this.locations | undefined)?.every(({ lon, lat }) => lon !== undefined && lat !== undefined)) {
+        this.dispatchEvent(
+          new CustomEvent("configinvalid", {
+            detail: {
+              locations: transformedLocations,
+              profile: this.profile,
+              departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
+              carOptions: this.carOptions,
+            },
+            bubbles: true,
+            composed: true,
+          }) satisfies MaptilerRoutingConfiguration.ConfigInvalidEvent,
+        );
+      }
+    }
   }
 
   render() {
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
-      <maptiler-routing-button-set class="mode-of-transport">
+      <maptiler-routing-button-set class="profile">
         <maptiler-routing-button
-          ?selected=${this.modeOfTransport === "car"}
+          ?selected=${this.profile === "car"}
           @click=${() => {
-            this.#handleModeOfTransportChange("car");
+            this.#handleProfileChange("car");
           }}
         >
-          <maptiler-routing-mode-of-transport-icon modeOfTransport="car" slot="icon-start"></maptiler-routing-mode-of-transport-icon>
+          <maptiler-routing-profile-icon profile="car" slot="icon-start"></maptiler-routing-profile-icon>
           Car
         </maptiler-routing-button>
         <maptiler-routing-button
-          ?selected=${this.modeOfTransport === "truck"}
+          ?selected=${this.profile === "truck"}
           @click=${() => {
-            this.#handleModeOfTransportChange("truck");
+            this.#handleProfileChange("truck");
           }}
         >
-          <maptiler-routing-mode-of-transport-icon modeOfTransport="truck" slot="icon-start"></maptiler-routing-mode-of-transport-icon>
+          <maptiler-routing-profile-icon profile="truck" slot="icon-start"></maptiler-routing-profile-icon>
           Truck
         </maptiler-routing-button>
         <maptiler-routing-button
-          ?selected=${this.modeOfTransport === "bike"}
+          ?selected=${this.profile === "bicycle"}
           @click=${() => {
-            this.#handleModeOfTransportChange("bike");
+            this.#handleProfileChange("bicycle");
           }}
         >
-          <maptiler-routing-mode-of-transport-icon modeOfTransport="bike" slot="icon-start"></maptiler-routing-mode-of-transport-icon>
+          <maptiler-routing-profile-icon profile="bicycle" slot="icon-start"></maptiler-routing-profile-icon>
           Bike
         </maptiler-routing-button>
         <maptiler-routing-button
-          ?selected=${this.modeOfTransport === "walk"}
+          ?selected=${this.profile === "pedestrian"}
           @click=${() => {
-            this.#handleModeOfTransportChange("walk");
+            this.#handleProfileChange("pedestrian");
           }}
         >
-          <maptiler-routing-mode-of-transport-icon modeOfTransport="walk" slot="icon-start"></maptiler-routing-mode-of-transport-icon>
+          <maptiler-routing-profile-icon profile="pedestrian" slot="icon-start"></maptiler-routing-profile-icon>
           Walk
         </maptiler-routing-button>
       </maptiler-routing-button-set>
@@ -122,10 +225,11 @@ export class MaptilerRoutingConfiguration extends LitElement {
                   </maptiler-routing-button>
 
                   <maptiler-geocoder
-                    apiKey=${this.apiKey}
+                    .apiKey=${this.apiKey}
                     class="geocoder"
                     style=${styleMap({ "z-index": 1000 - index })}
-                    placeholder=${first ? "From" : last ? "To" : "Stop"}
+                    .placeholder=${first ? "From" : last ? "To" : "Stop"}
+                    .types=${["municipality", "municipal_district", "locality", "neighbourhood", "place", "postal_code", "address", "road", "poi"]}
                     @pick=${(event: MaptilerGeocoderEvent.PickEvent) => {
                       this.updateLocation(id, event.detail.feature);
                     }}
@@ -162,23 +266,76 @@ export class MaptilerRoutingConfiguration extends LitElement {
         </maptiler-routing-button>
       </div>
 
-      <div class="mode-of-transport-config">
+      <div class="profile-config">
         <maptiler-routing-select
           .options=${[
-            { label: "Fast", value: "fast" },
-            { label: "Short", value: "short" },
-            { label: "Balanced", value: "balanced" },
+            { label: "Fast", value: "fastest" satisfies CarOptions["mode"] },
+            { label: "Short", value: "shortest" satisfies CarOptions["mode"] },
+            { label: "Balanced", value: "balanced" satisfies CarOptions["mode"] },
           ]}
-          value="fast"
-          style="width: 9.5em"
+          .value="fast"
+          style="flex-basis: 9.5em"
+          @change=${this.#handleCarOptionsModeChange}
         ></maptiler-routing-select>
 
-        <maptiler-routing-dropdown label="Now" style="width: 6.875em"> </maptiler-routing-dropdown>
+        <maptiler-routing-departure-time
+          .departureTime=${this.departureTime}
+          .locale=${this.locale}
+          @change=${this.#handleDepartureTimeChange}
+          style="flex-basis: 8em"
+        ></maptiler-routing-departure-time>
 
-        <maptiler-routing-dropdown label="Avoid" style="width: 5.625em"> </maptiler-routing-dropdown>
+        <maptiler-routing-dropdown label="Avoid" style="flex-basis: 5.625em">
+          <div
+            class="option"
+            tabindex="-1"
+            @click=${() => {
+              this.#handleCarOptionsAvoidanceChange("tolls");
+            }}
+          >
+            <div class="option-label">Tolls</div>
+            <maptiler-routing-toggle
+              class="option-input"
+              ?checked=${this.carOptions.avoidances?.tolls}
+              @change=${() => {
+                this.#handleCarOptionsAvoidanceChange("tolls");
+              }}
+            ></maptiler-routing-toggle>
+          </div>
+          <div
+            class="option"
+            tabindex="-1"
+            @click=${() => {
+              this.#handleCarOptionsAvoidanceChange("highway");
+            }}
+          >
+            <div class="option-label">Highways</div>
+            <maptiler-routing-toggle
+              class="option-input"
+              ?checked=${this.carOptions.avoidances?.highway}
+              @change=${() => {
+                this.#handleCarOptionsAvoidanceChange("highway");
+              }}
+            ></maptiler-routing-toggle>
+          </div>
+          <div
+            class="option"
+            tabindex="-1"
+            @click=${() => {
+              this.#handleCarOptionsAvoidanceChange("ferry");
+            }}
+          >
+            <div class="option-label">Ferries</div>
+            <maptiler-routing-toggle
+              class="option-input"
+              ?checked=${this.carOptions.avoidances?.ferry}
+              @change=${() => {
+                this.#handleCarOptionsAvoidanceChange("ferry");
+              }}
+            ></maptiler-routing-toggle>
+          </div>
+        </maptiler-routing-dropdown>
       </div>
-
-      <!-- <div style="background:red;width:100%;height: 25px"></div> -->
     `;
     /* eslint-enable @typescript-eslint/unbound-method */
   }

@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MapTiler Routing Control example</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: "Open Sans", sans-serif;
+        background: #f4f4f6;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+
+        --color-primary-dark: #333359;
+        --color-primary-gray: #6b7c93;
+        --color-border-emphasis: #c1cfe4;
+        --color-border-focus: #3170fe;
+        --color-background-surface1: #ffffff;
+        --color-background-surface2: #f2f6ff;
+        --color-background-accent: #3170fe;
+        --color-background-neutral: #c1cfe4;
+        --color-icon-emphasis: #98b7ff;
+        --color-icon-emphasis-focus: #3170fe;
+      }
+
+      maptiler-routing-router {
+        min-height: calc(100vh - 16px);
+      }
+    </style>
+  </head>
+
+  <body>
+    <maptiler-routing-router></maptiler-routing-router>
+
+    <script type="module" src="/src/10-router.ts"></script>
+  </body>
+</html>

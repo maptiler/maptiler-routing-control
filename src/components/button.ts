@@ -14,6 +14,15 @@ export class MaptilerRoutingButton extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
   @property({ type: Boolean, reflect: true }) plain: boolean = false;
 
+  constructor() {
+    super();
+    this.addEventListener("click", (e) => {
+      if (this.disabled) {
+        e.stopImmediatePropagation();
+      }
+    });
+  }
+
   render() {
     return html`
       <button ?disabled=${this.disabled} part="button">

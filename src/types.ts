@@ -1,12 +1,35 @@
-// @TODO switch x,y to lat,lng or lng,lat depending on backend response, also consider using object instead
-export type BBox = [minx: number, miny: number, maxx: number, maxy: number];
-export type Position = [x: number, y: number];
+import type { RoutingAvoidances, RoutingCarOptions, RoutingDistanceUnit, RoutingInstructionsLanguage, RoutingLocation, RoutingProfile } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
 
-export interface RoutingLocation {
-  id: number;
-  lng?: number;
-  lat?: number;
-}
+export type Location = Pick<RoutingLocation, "lon" | "lat">;
+export type SimpleLocale = RoutingInstructionsLanguage;
+export type ExtendedLocale = `${RoutingInstructionsLanguage}-${string}`;
+export type Locale = SimpleLocale | ExtendedLocale | [...string[], SimpleLocale | ExtendedLocale];
+export type DistanceUnit = RoutingDistanceUnit;
+export type Profile = RoutingProfile;
+export type CarOptions = RoutingCarOptions & { mode: NonNullable<RoutingCarOptions["mode"]> };
+export type Avoidances = RoutingAvoidances;
 
-export type ModeOfTransport = "car" | "truck" | "bike" | "walk";
-export type PinType = "pin" | "circle";
+// @TODO consider moving this to client.js, although it is not part of OpenApi definitions
+export type ApiErrorCode =
+  | "MT_MAX_AVOID_LOCATIONS_LIMIT"
+  | "MT_MAX_LOCATIONS_LIMIT"
+  | "MT_MIN_LOCATIONS_LIMIT"
+  | "MT_MIN_WAYPOINTS_LIMIT"
+  | "MT_ARRIVAL_DEPARTURE_CONFLICT"
+  | "MT_MIN_NODES_LIMIT"
+  | "MT_MAX_TIME_LIMIT"
+  | "MT_MAX_DISTANCE_LIMIT"
+  | "MT_UNCONNECTED_REGIONS"
+  | "MT_NO_SUITABLE_EDGES"
+  | "MT_LOCATION_UNREACHABLE"
+  | "MT_PATH_NOT_FOUND"
+  | "MT_INVALID_LOCATION"
+  | "MT_INVALID_DATETIME"
+  | "MT_PROFILE_CONSTRAINT"
+  | "MT_ROUTING"
+  | "MT_UNEXPECTED"
+  | "MT_UNAVAILABLE"
+  | "MT_KEY_INVALID"
+  | "MT_INVALID_REQUEST"
+  | "MT_AVOID_LOCATIONS"
+  | `MT_API_${string}`;

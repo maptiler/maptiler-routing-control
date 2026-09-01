@@ -74,7 +74,6 @@
     "vite": "^7.3.5",
     "vite-plugin-dts": "^4.5.4",
     "vite-plugin-externalize-deps": "^0.10.0",
-    "vite-plugin-static-copy": "^3.4.0",
     "vitest": "^4.1.8"
   },
   "peerDependencies": {
