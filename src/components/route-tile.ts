@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
+import { t } from "../i18n/index.ts";
 import type { DistanceUnit, Locale, Profile } from "../types.ts";
 import styles from "./route-tile.css?inline";
 
@@ -66,6 +67,12 @@ export class MaptilerRoutingRouteTile extends LitElement {
       maximumFractionDigits: 1,
       unit: this.distanceUnit === "mi" ? "mile" : "kilometer",
     });
+    const notes = [
+      this.route.summary.highway ? t("usesHighway", this.locale) : undefined,
+      this.route.summary.toll ? t("tollsRequired", this.locale) : t("noTollsRequired", this.locale),
+      this.route.summary.ferry ? t("includesFerry", this.locale) : undefined,
+    ].filter((note): note is string => note !== undefined);
+    const notesText = new Intl.ListFormat(this.locale, { style: "long", type: "conjunction" }).format(notes);
 
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
@@ -75,7 +82,7 @@ export class MaptilerRoutingRouteTile extends LitElement {
           <div class="summary">
             <div class="summary-item">
               <maptiler-routing-detail-icon type="clock"></maptiler-routing-detail-icon>
-              ${arrival} ETA
+              ${arrival} ${t("eta", this.locale)}
             </div>
             <div class="summary-item">
               <maptiler-routing-detail-icon type="route"></maptiler-routing-detail-icon>
@@ -83,15 +90,7 @@ export class MaptilerRoutingRouteTile extends LitElement {
             </div>
           </div>
 
-          ${this.profile === "car" || this.profile === "truck"
-            ? html`
-                <div class="notes">
-                  ${this.route.summary.highway ? "Uses highway, " : ""}${this.route.summary.toll ? "Tolls required" : "No tolls required"}${this.route.summary.ferry
-                    ? ", Includes ferry"
-                    : ""}
-                </div>
-              `
-            : nothing}
+          ${this.profile === "car" || this.profile === "truck" ? html` <div class="notes">${notesText}</div> ` : nothing}
         </div>
 
         <maptiler-routing-button class="open-detail" @click=${this.#handleInnerButtonClick}>

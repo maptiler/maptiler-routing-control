@@ -1,0 +1,3 @@
+export { resolveLocale } from "./resolve-locale.ts";
+export { t, translationsConfig, type TranslationOverrides } from "./translations-config.ts";
+export { defaultTranslations, type Translations } from "./translations.ts";

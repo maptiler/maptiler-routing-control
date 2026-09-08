@@ -9,4 +9,5 @@ export * from "./components/select";
 export * from "./components/toggle";
 export * from "./controls/routing-control";
 export * from "./controls/routing-control-options";
+export * from "./i18n";
 export * from "./types";

@@ -5,6 +5,7 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
+import { t } from "../i18n/index.ts";
 import type { Avoidances, CarOptions, Locale, Location, Profile, SimpleLocale } from "../types.ts";
 import styles from "./configuration.css?inline";
 
@@ -62,6 +63,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
   };
   @property({ type: Object }) departureTime?: Date;
   @property({ type: Object }) locale?: Locale;
+  @property({ type: Object }) geocodingLanguage?: SimpleLocale;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM
   @state() locations: InternalLocation[] = [{ id: 1 }, { id: 2 }];
@@ -179,7 +181,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           }}
         >
           <maptiler-routing-profile-icon profile="car" slot="icon-start"></maptiler-routing-profile-icon>
-          Car
+          ${t("profileCar", this.locale)}
         </maptiler-routing-button>
         <maptiler-routing-button
           ?selected=${this.profile === "truck"}
@@ -188,7 +190,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           }}
         >
           <maptiler-routing-profile-icon profile="truck" slot="icon-start"></maptiler-routing-profile-icon>
-          Truck
+          ${t("profileTruck", this.locale)}
         </maptiler-routing-button>
         <maptiler-routing-button
           ?selected=${this.profile === "bicycle"}
@@ -197,7 +199,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           }}
         >
           <maptiler-routing-profile-icon profile="bicycle" slot="icon-start"></maptiler-routing-profile-icon>
-          Bike
+          ${t("profileBicycle", this.locale)}
         </maptiler-routing-button>
         <maptiler-routing-button
           ?selected=${this.profile === "pedestrian"}
@@ -206,7 +208,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           }}
         >
           <maptiler-routing-profile-icon profile="pedestrian" slot="icon-start"></maptiler-routing-profile-icon>
-          Walk
+          ${t("profilePedestrian", this.locale)}
         </maptiler-routing-button>
       </maptiler-routing-button-set>
 
@@ -228,8 +230,9 @@ export class MaptilerRoutingConfiguration extends LitElement {
                     .apiKey=${this.apiKey}
                     class="geocoder"
                     style=${styleMap({ "z-index": 1000 - index })}
-                    .placeholder=${first ? "From" : last ? "To" : "Stop"}
+                    .placeholder=${first ? t("locationPlaceholderFrom", this.locale) : last ? t("locationPlaceholderTo", this.locale) : t("locationPlaceholderStop", this.locale)}
                     .types=${["municipality", "municipal_district", "locality", "neighbourhood", "place", "postal_code", "address", "road", "poi"]}
+                    .language=${this.geocodingLanguage}
                     @pick=${(event: MaptilerGeocoderEvent.PickEvent) => {
                       this.updateLocation(id, event.detail.feature);
                     }}
@@ -262,16 +265,16 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
         <maptiler-routing-button plain @click=${this.addLocation} class="add-location-button">
           <maptiler-routing-add-icon slot="icon-start"></maptiler-routing-add-icon>
-          Add a stop
+          ${t("addStop", this.locale)}
         </maptiler-routing-button>
       </div>
 
       <div class="profile-config">
         <maptiler-routing-select
           .options=${[
-            { label: "Fast", value: "fastest" satisfies CarOptions["mode"] },
-            { label: "Short", value: "shortest" satisfies CarOptions["mode"] },
-            { label: "Balanced", value: "balanced" satisfies CarOptions["mode"] },
+            { label: t("modeFastest", this.locale), value: "fastest" satisfies CarOptions["mode"] },
+            { label: t("modeShortest", this.locale), value: "shortest" satisfies CarOptions["mode"] },
+            { label: t("modeBalanced", this.locale), value: "balanced" satisfies CarOptions["mode"] },
           ]}
           .value="fast"
           style="flex-basis: 9.5em"
@@ -285,7 +288,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           style="flex-basis: 8em"
         ></maptiler-routing-departure-time>
 
-        <maptiler-routing-dropdown label="Avoid" style="flex-basis: 5.625em">
+        <maptiler-routing-dropdown label=${t("avoid", this.locale)} style="flex-basis: 5.625em">
           <div
             class="option"
             tabindex="-1"
@@ -293,7 +296,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
               this.#handleCarOptionsAvoidanceChange("tolls");
             }}
           >
-            <div class="option-label">Tolls</div>
+            <div class="option-label">${t("avoidTolls", this.locale)}</div>
             <maptiler-routing-toggle
               class="option-input"
               ?checked=${this.carOptions.avoidances?.tolls}
@@ -309,7 +312,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
               this.#handleCarOptionsAvoidanceChange("highway");
             }}
           >
-            <div class="option-label">Highways</div>
+            <div class="option-label">${t("avoidHighways", this.locale)}</div>
             <maptiler-routing-toggle
               class="option-input"
               ?checked=${this.carOptions.avoidances?.highway}
@@ -325,7 +328,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
               this.#handleCarOptionsAvoidanceChange("ferry");
             }}
           >
-            <div class="option-label">Ferries</div>
+            <div class="option-label">${t("avoidFerries", this.locale)}</div>
             <maptiler-routing-toggle
               class="option-input"
               ?checked=${this.carOptions.avoidances?.ferry}
