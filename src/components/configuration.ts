@@ -5,22 +5,22 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
-import type { Avoidances, CarOptions, Locale, Location, Profile } from "../types.js";
+import type { Avoidances, CarOptions, Locale, Location, Profile, SimpleLocale } from "../types.ts";
 import styles from "./configuration.css?inline";
 
-import "./button-set.js";
-import "./button.js";
-import "./departure-time.js";
-import "./dropdown.js";
-import "./icons/add-icon.js";
-import "./icons/caret-icon.js";
-import "./icons/clear-icon.js";
-import "./icons/hamburger-icon.js";
-import "./icons/pin-icon.js";
-import "./icons/profile-icon.js";
-import "./icons/trash-can-icon.js";
-import "./select.js";
-import "./toggle.js";
+import "./button-set.ts";
+import "./button.ts";
+import "./departure-time.ts";
+import "./dropdown.ts";
+import "./icons/add-icon.ts";
+import "./icons/caret-icon.ts";
+import "./icons/clear-icon.ts";
+import "./icons/hamburger-icon.ts";
+import "./icons/pin-icon.ts";
+import "./icons/profile-icon.ts";
+import "./icons/trash-can-icon.ts";
+import "./select.ts";
+import "./toggle.ts";
 
 export declare namespace MaptilerRoutingConfiguration {
   export interface Config {

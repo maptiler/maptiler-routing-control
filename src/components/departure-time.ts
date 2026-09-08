@@ -1,11 +1,11 @@
 import { LitElement, css, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import type { Locale } from "../types.js";
+import type { Locale } from "../types.ts";
 import styles from "./departure-time.css?inline";
 
-import "./button.js";
-import "./icons/detail-icon.js";
+import "./button.ts";
+import "./icons/detail-icon.ts";
 
 type Prop = keyof MaptilerRoutingDepartureTime;
 

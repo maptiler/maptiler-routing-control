@@ -1,7 +1,7 @@
 import { LitElement, css, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import "./button.js";
+import "./button.ts";
 import styles from "./dropdown.css?inline";
 
 @customElement("maptiler-routing-dropdown")

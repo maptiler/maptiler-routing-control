@@ -2,12 +2,12 @@ import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
-import type { ApiErrorCode, DistanceUnit, Locale, SimpleLocale } from "../types.js";
+import type { ApiErrorCode, DistanceUnit, Locale, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
 
-import "./configuration.js";
-import type { MaptilerRoutingConfiguration } from "./configuration.js";
-import "./route-tile.js";
+import "./configuration.ts";
+import type { MaptilerRoutingConfiguration } from "./configuration.ts";
+import "./route-tile.ts";
 
 type Prop = keyof MaptilerRoutingRouter;
 

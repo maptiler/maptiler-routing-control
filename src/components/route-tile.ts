@@ -2,11 +2,11 @@ import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
-import type { DistanceUnit, Locale, Profile } from "../types.js";
+import type { DistanceUnit, Locale, Profile } from "../types.ts";
 import styles from "./route-tile.css?inline";
 
-import "./button.js";
-import "./icons/detail-icon.js";
+import "./button.ts";
+import "./icons/detail-icon.ts";
 
 @customElement("maptiler-routing-route-tile")
 export class MaptilerRoutingRouteTile extends LitElement {
