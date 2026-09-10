@@ -25,6 +25,11 @@ export interface Translations {
   eta: string;
   loading: string;
   error: string;
+  reorderLocation: string;
+  /** Announced to screen readers after a keyboard reorder. Contains `{position}` and `{total}` placeholders. */
+  locationMoved: string;
+  deleteLocation: string;
+  openRouteDetail: string;
 }
 
 /** Built-in translations for every language supported by the MapTiler Routing API. Override via `translationsConfig`. */
@@ -54,6 +59,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Зареждане",
     error: "Грешка",
+    reorderLocation: "Пренареди местоположение",
+    locationMoved: "Преместено на позиция {position} от {total}",
+    deleteLocation: "Изтрий местоположение",
+    openRouteDetail: "Виж подробности за маршрута",
   },
   ca: {
     profileCar: "Cotxe",
@@ -80,6 +89,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Carregant",
     error: "Error",
+    reorderLocation: "Reordena la ubicació",
+    locationMoved: "Mogut a la posició {position} de {total}",
+    deleteLocation: "Suprimeix la ubicació",
+    openRouteDetail: "Veure detalls de la ruta",
   },
   cs: {
     profileCar: "Auto",
@@ -106,6 +119,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Načítání",
     error: "Chyba",
+    reorderLocation: "Přeuspořádat zastávku",
+    locationMoved: "Přesunuto na pozici {position} z {total}",
+    deleteLocation: "Odstranit zastávku",
+    openRouteDetail: "Zobrazit podrobnosti trasy",
   },
   da: {
     profileCar: "Bil",
@@ -132,6 +149,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Indlæser",
     error: "Fejl",
+    reorderLocation: "Omorganiser placering",
+    locationMoved: "Flyttet til position {position} af {total}",
+    deleteLocation: "Slet placering",
+    openRouteDetail: "Se ruteoplysninger",
   },
   de: {
     profileCar: "Auto",
@@ -158,6 +179,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Wird geladen",
     error: "Fehler",
+    reorderLocation: "Ort neu anordnen",
+    locationMoved: "Verschoben auf Position {position} von {total}",
+    deleteLocation: "Ort löschen",
+    openRouteDetail: "Routendetails anzeigen",
   },
   el: {
     profileCar: "Αυτοκίνητο",
@@ -184,6 +209,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Φόρτωση",
     error: "Σφάλμα",
+    reorderLocation: "Αναδιάταξη τοποθεσίας",
+    locationMoved: "Μετακινήθηκε στη θέση {position} από {total}",
+    deleteLocation: "Διαγραφή τοποθεσίας",
+    openRouteDetail: "Προβολή λεπτομερειών διαδρομής",
   },
   en: {
     profileCar: "Car",
@@ -210,6 +239,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Loading",
     error: "Error",
+    reorderLocation: "Reorder location",
+    locationMoved: "Moved to position {position} of {total}",
+    deleteLocation: "Delete location",
+    openRouteDetail: "View route details",
   },
   es: {
     profileCar: "Coche",
@@ -236,6 +269,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Cargando",
     error: "Error",
+    reorderLocation: "Reordenar ubicación",
+    locationMoved: "Movido a la posición {position} de {total}",
+    deleteLocation: "Eliminar ubicación",
+    openRouteDetail: "Ver detalles de la ruta",
   },
   et: {
     profileCar: "Auto",
@@ -262,6 +299,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Laadimine",
     error: "Viga",
+    reorderLocation: "Korrasta asukohta",
+    locationMoved: "Liigutatud positsioonile {position}/{total}",
+    deleteLocation: "Kustuta asukoht",
+    openRouteDetail: "Vaata marsruudi üksikasju",
   },
   fi: {
     profileCar: "Auto",
@@ -288,6 +329,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Ladataan",
     error: "Virhe",
+    reorderLocation: "Järjestä sijainti uudelleen",
+    locationMoved: "Siirretty sijaintiin {position}/{total}",
+    deleteLocation: "Poista sijainti",
+    openRouteDetail: "Näytä reitin tiedot",
   },
   fr: {
     profileCar: "Voiture",
@@ -314,6 +359,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Chargement",
     error: "Erreur",
+    reorderLocation: "Réorganiser l'emplacement",
+    locationMoved: "Déplacé à la position {position} sur {total}",
+    deleteLocation: "Supprimer l'emplacement",
+    openRouteDetail: "Voir les détails de l'itinéraire",
   },
   hi: {
     profileCar: "कार",
@@ -340,6 +389,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "लोड हो रहा है",
     error: "त्रुटि",
+    reorderLocation: "स्थान पुनः व्यवस्थित करें",
+    locationMoved: "{total} में से स्थिति {position} पर ले जाया गया",
+    deleteLocation: "स्थान हटाएं",
+    openRouteDetail: "मार्ग विवरण देखें",
   },
   hu: {
     profileCar: "Autó",
@@ -366,6 +419,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Betöltés",
     error: "Hiba",
+    reorderLocation: "Hely átrendezése",
+    locationMoved: "Áthelyezve a(z) {position}. pozícióba, összesen {total}",
+    deleteLocation: "Hely törlése",
+    openRouteDetail: "Útvonal részleteinek megtekintése",
   },
   it: {
     profileCar: "Auto",
@@ -392,6 +449,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Caricamento",
     error: "Errore",
+    reorderLocation: "Riordina posizione",
+    locationMoved: "Spostato in posizione {position} di {total}",
+    deleteLocation: "Elimina posizione",
+    openRouteDetail: "Visualizza dettagli percorso",
   },
   ja: {
     profileCar: "車",
@@ -418,6 +479,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "読み込み中",
     error: "エラー",
+    reorderLocation: "場所を並べ替え",
+    locationMoved: "{total}件中{position}番目に移動しました",
+    deleteLocation: "場所を削除",
+    openRouteDetail: "ルートの詳細を表示",
   },
   nb: {
     profileCar: "Bil",
@@ -444,6 +509,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Laster",
     error: "Feil",
+    reorderLocation: "Omorganiser sted",
+    locationMoved: "Flyttet til posisjon {position} av {total}",
+    deleteLocation: "Slett sted",
+    openRouteDetail: "Vis ruteinformasjon",
   },
   nl: {
     profileCar: "Auto",
@@ -470,6 +539,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Laden",
     error: "Fout",
+    reorderLocation: "Locatie herschikken",
+    locationMoved: "Verplaatst naar positie {position} van {total}",
+    deleteLocation: "Locatie verwijderen",
+    openRouteDetail: "Routedetails bekijken",
   },
   pl: {
     profileCar: "Samochód",
@@ -496,6 +569,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Ładowanie",
     error: "Błąd",
+    reorderLocation: "Zmień kolejność lokalizacji",
+    locationMoved: "Przeniesiono na pozycję {position} z {total}",
+    deleteLocation: "Usuń lokalizację",
+    openRouteDetail: "Zobacz szczegóły trasy",
   },
   pt: {
     profileCar: "Carro",
@@ -522,6 +599,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "A carregar",
     error: "Erro",
+    reorderLocation: "Reordenar localização",
+    locationMoved: "Movido para a posição {position} de {total}",
+    deleteLocation: "Eliminar localização",
+    openRouteDetail: "Ver detalhes da rota",
   },
   ro: {
     profileCar: "Mașină",
@@ -548,6 +629,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Se încarcă",
     error: "Eroare",
+    reorderLocation: "Reordonează locația",
+    locationMoved: "Mutat pe poziția {position} din {total}",
+    deleteLocation: "Șterge locația",
+    openRouteDetail: "Vizualizează detaliile rutei",
   },
   ru: {
     profileCar: "Машина",
@@ -574,6 +659,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Загрузка",
     error: "Ошибка",
+    reorderLocation: "Изменить порядок местоположения",
+    locationMoved: "Перемещено на позицию {position} из {total}",
+    deleteLocation: "Удалить местоположение",
+    openRouteDetail: "Просмотреть детали маршрута",
   },
   sk: {
     profileCar: "Auto",
@@ -600,6 +689,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Načítava sa",
     error: "Chyba",
+    reorderLocation: "Zmeniť poradie zastávky",
+    locationMoved: "Presunuté na pozíciu {position} z {total}",
+    deleteLocation: "Odstrániť zastávku",
+    openRouteDetail: "Zobraziť podrobnosti trasy",
   },
   sl: {
     profileCar: "Avto",
@@ -626,6 +719,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Nalaganje",
     error: "Napaka",
+    reorderLocation: "Preuredi lokacijo",
+    locationMoved: "Premaknjeno na mesto {position} od {total}",
+    deleteLocation: "Izbriši lokacijo",
+    openRouteDetail: "Poglej podrobnosti poti",
   },
   sv: {
     profileCar: "Bil",
@@ -652,6 +749,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Laddar",
     error: "Fel",
+    reorderLocation: "Ordna om plats",
+    locationMoved: "Flyttad till position {position} av {total}",
+    deleteLocation: "Ta bort plats",
+    openRouteDetail: "Visa ruttdetaljer",
   },
   tr: {
     profileCar: "Araba",
@@ -678,6 +779,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Yükleniyor",
     error: "Hata",
+    reorderLocation: "Konumu yeniden sırala",
+    locationMoved: "{total} üzerinden {position}. konuma taşındı",
+    deleteLocation: "Konumu sil",
+    openRouteDetail: "Rota ayrıntılarını görüntüle",
   },
   uk: {
     profileCar: "Автомобіль",
@@ -704,5 +809,9 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     eta: "ETA",
     loading: "Завантаження",
     error: "Помилка",
+    reorderLocation: "Змінити порядок місця",
+    locationMoved: "Переміщено на позицію {position} з {total}",
+    deleteLocation: "Видалити місце",
+    openRouteDetail: "Переглянути деталі маршруту",
   },
 };

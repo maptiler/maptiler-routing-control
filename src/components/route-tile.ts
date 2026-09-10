@@ -93,7 +93,7 @@ export class MaptilerRoutingRouteTile extends LitElement {
           ${this.profile === "car" || this.profile === "truck" ? html` <div class="notes">${notesText}</div> ` : nothing}
         </div>
 
-        <maptiler-routing-button class="open-detail" @click=${this.#handleInnerButtonClick}>
+        <maptiler-routing-button class="open-detail" aria-label=${t("openRouteDetail", this.locale)} @click=${this.#handleInnerButtonClick}>
           <svg slot="icon-start" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g clip-path="url(#clip0_430_4649)">
               <path

@@ -1,5 +1,6 @@
 import { LitElement, css, html, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 
@@ -69,6 +70,18 @@ export class MaptilerRoutingConfiguration extends LitElement {
   @state() locations: InternalLocation[] = [{ id: 1 }, { id: 2 }];
   #nextLocationId = 3;
 
+  // drag & drop properties
+  @state() draggingId?: number;
+  @state() liveRegionText = "";
+  #dragSourceId?: number;
+  #dragPointerId?: number;
+  #dragStartClientY = 0;
+  #dragStepSize = 0;
+  #dragSourceIndexAtStart = 0;
+  #dragRowEl?: HTMLElement;
+  #pendingFirstRects?: Map<number, DOMRect>;
+  #pendingKeyboardFocusId?: number;
+
   /** Helps to trigger logic only after this instance gets fully initialized */
   #isInitialized = false;
 
@@ -101,6 +114,139 @@ export class MaptilerRoutingConfiguration extends LitElement {
     }
   }
 
+  #moveLocation(id: number, targetIndex: number) {
+    const currentIndex = this.locations.findIndex((location) => location.id === id);
+    const clampedTargetIndex = Math.max(0, Math.min(targetIndex, this.locations.length - 1));
+    if (currentIndex === -1 || currentIndex === clampedTargetIndex) return;
+
+    const next = [...this.locations];
+    const [item] = next.splice(currentIndex, 1);
+    next.splice(clampedTargetIndex, 0, item);
+    this.locations = next;
+  }
+
+  #handleDragPointerDown(id: number, event: PointerEvent) {
+    if (!event.isPrimary) return;
+
+    const handle = event.currentTarget as HTMLElement;
+    const rowEl = handle.closest<HTMLElement>(".location");
+    const listEl = rowEl?.parentElement;
+    if (!rowEl || !listEl) return;
+
+    const rows = Array.from(listEl.querySelectorAll<HTMLElement>(":scope > .location"));
+    const stepSize = rows.length > 1 ? Math.abs(rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) : rowEl.getBoundingClientRect().height;
+    if (stepSize <= 0) return;
+
+    event.preventDefault();
+    // Listen on window rather than capturing the pointer on the handle itself: reordering the dragged
+    // row moves its DOM node to a later sibling position, and at least in some browsers that relocation
+    // is implemented as a remove+reinsert rather than a pure move - which silently and irrevocably drops
+    // pointer capture (disconnecting an element releases capture per spec), stranding the drag mid-gesture.
+    // window is never reordered, so this sidesteps the issue entirely.
+    window.addEventListener("pointermove", this.#handleDragPointerMove);
+    window.addEventListener("pointerup", this.#handleDragPointerEnd);
+    window.addEventListener("pointercancel", this.#handleDragPointerEnd);
+
+    this.#dragSourceId = id;
+    this.#dragPointerId = event.pointerId;
+    this.#dragStartClientY = event.clientY;
+    this.#dragStepSize = stepSize;
+    this.#dragSourceIndexAtStart = this.locations.findIndex((location) => location.id === id);
+    this.#dragRowEl = rowEl;
+    this.draggingId = id;
+  }
+
+  #handleDragPointerMove = (event: PointerEvent) => {
+    if (event.pointerId !== this.#dragPointerId || this.#dragSourceId === undefined || !this.#dragRowEl) return;
+
+    const deltaY = event.clientY - this.#dragStartClientY;
+    const desiredIndex = Math.max(0, Math.min(this.#dragSourceIndexAtStart + Math.round(deltaY / this.#dragStepSize), this.locations.length - 1));
+    this.#moveLocation(this.#dragSourceId, desiredIndex);
+
+    // Moving the item within `locations` also relocates its own DOM node to the new flex slot (not just
+    // the other rows around it), so the manual transform must subtract out that "free" reflow movement -
+    // otherwise it stacks on top and the row overshoots by however far it has already been reordered.
+    const currentIndex = this.locations.findIndex((location) => location.id === this.#dragSourceId);
+    if (currentIndex === -1) return;
+    const reflowOffset = (currentIndex - this.#dragSourceIndexAtStart) * this.#dragStepSize;
+    this.#dragRowEl.style.transform = `translateY(${String(deltaY - reflowOffset)}px)`;
+  };
+
+  #handleDragPointerEnd = (event: PointerEvent) => {
+    if (event.pointerId !== this.#dragPointerId) return;
+    // A "pointerup" carries the exact release position, but on a fast drag the browser may not have
+    // dispatched a final "pointermove" for that exact spot yet - catch up to it before finalizing,
+    // otherwise the row can visually settle a step or two behind where it was actually released.
+    if (event.type === "pointerup") {
+      this.#handleDragPointerMove(event);
+    }
+    void this.#endDrag();
+  };
+
+  async #endDrag() {
+    window.removeEventListener("pointermove", this.#handleDragPointerMove);
+    window.removeEventListener("pointerup", this.#handleDragPointerEnd);
+    window.removeEventListener("pointercancel", this.#handleDragPointerEnd);
+
+    const rowEl = this.#dragRowEl;
+    this.#dragSourceId = undefined;
+    this.#dragPointerId = undefined;
+    this.#dragRowEl = undefined;
+
+    // The catch-up move above may have just reassigned `locations`, which Lit applies asynchronously.
+    // Wait for that reorder to actually land in the DOM before clearing the manual transform, otherwise
+    // the row is briefly neither transformed for its old (pending) position nor yet reflowed to its new
+    // one - a visible "stuck" flash that only self-corrects once the FLIP animation catches up.
+    await this.updateComplete;
+    if (rowEl) {
+      rowEl.style.transform = "";
+    }
+    this.draggingId = undefined;
+  }
+
+  #handleDragKeyDown(id: number, event: KeyboardEvent) {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+
+    const currentIndex = this.locations.findIndex((location) => location.id === id);
+    if (currentIndex === -1) return;
+
+    const targetIndex = event.key === "ArrowUp" ? currentIndex - 1 : currentIndex + 1;
+    if (targetIndex < 0 || targetIndex > this.locations.length - 1) return;
+
+    event.preventDefault();
+    this.#moveLocation(id, targetIndex);
+    this.liveRegionText = t("locationMoved", this.locale)
+      .replace("{position}", String(targetIndex + 1))
+      .replace("{total}", String(this.locations.length));
+
+    // Moving a node to a later DOM position can drop focus to <body> in some browsers even though the
+    // same element is reused (not recreated) - re-focus explicitly rather than relying on the move alone.
+    this.#pendingKeyboardFocusId = id;
+  }
+
+  #captureLocationRects(): Map<number, DOMRect> {
+    const rects = new Map<number, DOMRect>();
+    this.shadowRoot?.querySelectorAll<HTMLElement>(".location[data-location-id]").forEach((el) => {
+      rects.set(Number(el.dataset.locationId), el.getBoundingClientRect());
+    });
+    return rects;
+  }
+
+  #animateLocationReorder(firstRects: Map<number, DOMRect>) {
+    this.shadowRoot?.querySelectorAll<HTMLElement>(".location[data-location-id]").forEach((el) => {
+      const id = Number(el.dataset.locationId);
+      if (id === this.draggingId) return;
+
+      const first = firstRects.get(id);
+      if (!first) return;
+
+      const deltaY = first.top - el.getBoundingClientRect().top;
+      if (deltaY === 0) return;
+
+      el.animate([{ transform: `translateY(${String(deltaY)}px)` }, { transform: "none" }], { duration: 200, easing: "ease" });
+    });
+  }
+
   #handleProfileChange(profile: Profile) {
     this.profile = profile;
   }
@@ -123,6 +269,10 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
   willUpdate(changedProperties: Map<Prop, unknown>) {
     if (!this.#isInitialized) return;
+
+    if (changedProperties.has("locations")) {
+      this.#pendingFirstRects = this.#captureLocationRects();
+    }
 
     if ((["locations", "profile", "departureTime", "carOptions"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
       const transformedLocations = this.locations.map(({ lon, lat }) => (lon !== undefined && lat !== undefined ? { lon, lat } : undefined));
@@ -170,6 +320,19 @@ export class MaptilerRoutingConfiguration extends LitElement {
     }
   }
 
+  updated() {
+    if (this.#pendingFirstRects) {
+      this.#animateLocationReorder(this.#pendingFirstRects);
+      this.#pendingFirstRects = undefined;
+    }
+
+    if (this.#pendingKeyboardFocusId !== undefined) {
+      const handle = this.shadowRoot?.querySelector<HTMLElement>(`.location[data-location-id="${String(this.#pendingKeyboardFocusId)}"] .hamburger-icon-button`);
+      handle?.shadowRoot?.querySelector<HTMLButtonElement>("button")?.focus();
+      this.#pendingKeyboardFocusId = undefined;
+    }
+  }
+
   render() {
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
@@ -212,6 +375,8 @@ export class MaptilerRoutingConfiguration extends LitElement {
         </maptiler-routing-button>
       </maptiler-routing-button-set>
 
+      <div class="visually-hidden" role="status" aria-live="polite">${this.liveRegionText}</div>
+
       <div>
         <div class="location-list">
           ${repeat(
@@ -221,8 +386,18 @@ export class MaptilerRoutingConfiguration extends LitElement {
               const first = index === 0;
               const last = index === this.locations.length - 1;
               return html`
-                <div class="location">
-                  <maptiler-routing-button plain class="hamburger-icon-button">
+                <div class=${classMap({ location: true, dragging: id === this.draggingId })} data-location-id=${id}>
+                  <maptiler-routing-button
+                    plain
+                    class="hamburger-icon-button"
+                    aria-label=${t("reorderLocation", this.locale)}
+                    @pointerdown=${(event: PointerEvent) => {
+                      this.#handleDragPointerDown(id, event);
+                    }}
+                    @keydown=${(event: KeyboardEvent) => {
+                      this.#handleDragKeyDown(id, event);
+                    }}
+                  >
                     <maptiler-routing-hamburger-icon></maptiler-routing-hamburger-icon>
                   </maptiler-routing-button>
 
@@ -250,6 +425,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
                   <maptiler-routing-button
                     plain
                     ?disabled=${first || last}
+                    aria-label=${t("deleteLocation", this.locale)}
                     @click=${() => {
                       this.removeLocation(id);
                     }}

@@ -1,4 +1,4 @@
-import { LitElement, css, html, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import styles from "./button.css?inline";
@@ -13,6 +13,7 @@ export class MaptilerRoutingButton extends LitElement {
   @property({ type: Boolean, reflect: true }) selected: boolean = false;
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
   @property({ type: Boolean, reflect: true }) plain: boolean = false;
+  @property({ attribute: "aria-label" }) ariaLabel: string | null = null;
 
   constructor() {
     super();
@@ -25,7 +26,7 @@ export class MaptilerRoutingButton extends LitElement {
 
   render() {
     return html`
-      <button ?disabled=${this.disabled} part="button">
+      <button ?disabled=${this.disabled} part="button" aria-label=${this.ariaLabel ?? nothing}>
         <slot name="icon-start"></slot>
         <slot></slot>
         <slot name="icon-end"></slot>
