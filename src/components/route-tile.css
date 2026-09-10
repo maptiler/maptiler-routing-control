@@ -15,9 +15,25 @@
   gap: 0.6em;
 }
 
+.tile:hover {
+  background: var(--color-background-surface2-hover);
+}
+
+.tile:has(.open-detail:hover) {
+  background: var(--color-background-surface2);
+}
+
 :host([selected]) .tile {
   background: var(--color-background-surface1);
   border-color: var(--color-border-focus);
+}
+
+:host([selected]) .tile:hover {
+  background: var(--color-background-surface1-hover);
+}
+
+:host([selected]) .tile:has(.open-detail:hover) {
+  background: var(--color-background-surface1);
 }
 
 .detail {

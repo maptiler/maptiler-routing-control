@@ -73,7 +73,7 @@
 
 .option:hover {
   color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-hover-bg, var(--color-background-surface2));
+  background-color: var(--btn-hover-bg, var(--color-background-surface1-hover));
 }
 
 .option.selected {

@@ -72,11 +72,11 @@ maptiler-geocoder::part(input-group) {
 }
 
 maptiler-geocoder:hover::part(input-group) {
-  background-color: var(--color-background-surface2);
+  background-color: var(--color-background-surface1-hover);
 }
 
 maptiler-geocoder::part(input-group):focus-within {
-  background-color: var(--color-background-surface2);
+  background-color: var(--color-background-surface1-hover);
   border-color: var(--color-border-focus);
   outline: 0;
 }
@@ -131,7 +131,7 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
  */
 .location.dragging .hamburger-icon-button::part(button) {
   color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-hover-bg, var(--color-background-surface2));
+  background-color: var(--btn-hover-bg, var(--color-background-surface1-hover));
   cursor: grabbing;
   pointer-events: none;
 }
