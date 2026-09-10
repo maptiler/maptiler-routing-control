@@ -1,4 +1,4 @@
-import { LitElement, css, html, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -7,7 +7,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
 import { t } from "../i18n/index.ts";
-import type { Avoidances, CarOptions, Locale, Location, Profile, SimpleLocale } from "../types.ts";
+import type { Avoidances, BicycleOptions, CarOptions, Locale, Location, PedestrianOptions, Profile, SimpleLocale, TruckOptions } from "../types.ts";
 import styles from "./configuration.css?inline";
 
 import "./button-set.ts";
@@ -21,6 +21,7 @@ import "./icons/hamburger-icon.ts";
 import "./icons/pin-icon.ts";
 import "./icons/profile-icon.ts";
 import "./icons/trash-can-icon.ts";
+import "./number-input.ts";
 import "./select.ts";
 import "./toggle.ts";
 
@@ -29,7 +30,7 @@ export declare namespace MaptilerRoutingConfiguration {
     locations: Array<Location | undefined>;
     profile: Profile;
     departureTime?: string;
-    carOptions: CarOptions;
+    profileOptions: CarOptions | TruckOptions | BicycleOptions | PedestrianOptions;
   }
   export interface ValidConfig extends Config {
     locations: Location[];
@@ -54,14 +55,18 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
   @property({ type: String }) apiKey?: string;
   @property({ type: String }) profile: Profile = "car";
-  @property({ type: Object }) carOptions: CarOptions = {
-    mode: "fastest",
-    avoidances: {
-      tolls: false,
-      highway: false,
-      ferry: false,
-    },
+  @property({ type: Object }) carOptions: CarOptions = { mode: "fastest" };
+  @property({ type: Object }) truckOptions: TruckOptions = {
+    height: 4.0,
+    length: 16.5,
+    weight: 40,
+    axleLoad: 11.5,
+    topSpeed: 90,
   };
+  @property({ type: Object }) bicycleOptions: BicycleOptions = { type: "road", cyclingSpeed: 20 };
+  @property({ type: Object }) pedestrianOptions: PedestrianOptions = { walkingSpeed: 5 };
+  // Shared across Car and Truck (the only profiles that support avoidances) rather than tracked per-profile.
+  @property({ type: Object }) avoidances: Avoidances = { tolls: false, highway: false, ferry: false };
   @property({ type: Object }) departureTime?: Date;
   @property({ type: Object }) locale?: Locale;
   @property({ type: Object }) geocodingLanguage?: SimpleLocale;
@@ -255,12 +260,39 @@ export class MaptilerRoutingConfiguration extends LitElement {
     this.departureTime = event.detail.value;
   }
 
+  #getActiveProfileOptions(): CarOptions | TruckOptions | BicycleOptions | PedestrianOptions {
+    if (this.profile === "truck") return { ...this.truckOptions, avoidances: this.avoidances };
+    if (this.profile === "bicycle") return this.bicycleOptions;
+    if (this.profile === "pedestrian") return this.pedestrianOptions;
+    return { ...this.carOptions, avoidances: this.avoidances };
+  }
+
   #handleCarOptionsModeChange(event: CustomEvent<{ value: CarOptions["mode"] }>) {
     this.carOptions = { ...this.carOptions, mode: event.detail.value };
   }
 
-  #handleCarOptionsAvoidanceChange(avoidance: keyof Avoidances) {
-    this.carOptions = { ...this.carOptions, avoidances: { ...this.carOptions.avoidances, [avoidance]: !this.carOptions.avoidances?.[avoidance] } };
+  #handleAvoidanceChange(avoidance: keyof Avoidances) {
+    this.avoidances = { ...this.avoidances, [avoidance]: !this.avoidances[avoidance] };
+  }
+
+  #handleTruckFieldChange(field: keyof Omit<TruckOptions, "avoidances" | "hazmat">, event: CustomEvent<{ value: number | undefined }>) {
+    this.truckOptions = { ...this.truckOptions, [field]: event.detail.value };
+  }
+
+  #handleHazmatChange() {
+    this.truckOptions = { ...this.truckOptions, hazmat: !this.truckOptions.hazmat };
+  }
+
+  #handleBicycleTypeChange(event: CustomEvent<{ value: BicycleOptions["type"] }>) {
+    this.bicycleOptions = { ...this.bicycleOptions, type: event.detail.value };
+  }
+
+  #handleBicycleSpeedChange(event: CustomEvent<{ value: number | undefined }>) {
+    this.bicycleOptions = { ...this.bicycleOptions, cyclingSpeed: event.detail.value };
+  }
+
+  #handlePedestrianSpeedChange(event: CustomEvent<{ value: number | undefined }>) {
+    this.pedestrianOptions = { ...this.pedestrianOptions, walkingSpeed: event.detail.value };
   }
 
   #getDepartureTimeAsISOString(date: Date) {
@@ -274,7 +306,11 @@ export class MaptilerRoutingConfiguration extends LitElement {
       this.#pendingFirstRects = this.#captureLocationRects();
     }
 
-    if ((["locations", "profile", "departureTime", "carOptions"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
+    if (
+      (["locations", "profile", "departureTime", "carOptions", "truckOptions", "bicycleOptions", "pedestrianOptions", "avoidances"] satisfies Prop[]).some((prop) =>
+        changedProperties.has(prop),
+      )
+    ) {
       const transformedLocations = this.locations.map(({ lon, lat }) => (lon !== undefined && lat !== undefined ? { lon, lat } : undefined));
 
       this.dispatchEvent(
@@ -283,7 +319,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
             locations: transformedLocations,
             profile: this.profile,
             departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
-            carOptions: this.carOptions,
+            profileOptions: this.#getActiveProfileOptions(),
           },
           bubbles: true,
           composed: true,
@@ -297,7 +333,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
               locations: transformedLocations,
               profile: this.profile,
               departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
-              carOptions: this.carOptions,
+              profileOptions: this.#getActiveProfileOptions(),
             },
             bubbles: true,
             composed: true,
@@ -310,7 +346,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
               locations: transformedLocations,
               profile: this.profile,
               departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
-              carOptions: this.carOptions,
+              profileOptions: this.#getActiveProfileOptions(),
             },
             bubbles: true,
             composed: true,
@@ -446,16 +482,35 @@ export class MaptilerRoutingConfiguration extends LitElement {
       </div>
 
       <div class="profile-config">
-        <maptiler-routing-select
-          .options=${[
-            { label: t("modeFastest", this.locale), value: "fastest" satisfies CarOptions["mode"] },
-            { label: t("modeShortest", this.locale), value: "shortest" satisfies CarOptions["mode"] },
-            { label: t("modeBalanced", this.locale), value: "balanced" satisfies CarOptions["mode"] },
-          ]}
-          .value="fast"
-          style="flex-basis: 9.5em"
-          @change=${this.#handleCarOptionsModeChange}
-        ></maptiler-routing-select>
+        ${this.profile === "car"
+          ? html`
+              <maptiler-routing-select
+                .options=${[
+                  { label: t("modeFastest", this.locale), value: "fastest" satisfies CarOptions["mode"] },
+                  { label: t("modeShortest", this.locale), value: "shortest" satisfies CarOptions["mode"] },
+                  { label: t("modeBalanced", this.locale), value: "balanced" satisfies CarOptions["mode"] },
+                ]}
+                .value=${this.carOptions.mode}
+                style="flex-basis: 9.5em"
+                @change=${this.#handleCarOptionsModeChange}
+              ></maptiler-routing-select>
+            `
+          : nothing}
+        ${this.profile === "bicycle"
+          ? html`
+              <maptiler-routing-select
+                .options=${[
+                  { label: t("bicycleTypeRoad", this.locale), value: "road" satisfies BicycleOptions["type"] },
+                  { label: t("bicycleTypeGravel", this.locale), value: "gravel" satisfies BicycleOptions["type"] },
+                  { label: t("bicycleTypeMountain", this.locale), value: "mountain" satisfies BicycleOptions["type"] },
+                  { label: t("bicycleTypeCity", this.locale), value: "city" satisfies BicycleOptions["type"] },
+                ]}
+                .value=${this.bicycleOptions.type}
+                style="flex-basis: 9.5em"
+                @change=${this.#handleBicycleTypeChange}
+              ></maptiler-routing-select>
+            `
+          : nothing}
 
         <maptiler-routing-departure-time
           .departureTime=${this.departureTime}
@@ -464,56 +519,185 @@ export class MaptilerRoutingConfiguration extends LitElement {
           style="flex-basis: 8em"
         ></maptiler-routing-departure-time>
 
-        <maptiler-routing-dropdown label=${t("avoid", this.locale)} style="flex-basis: 5.625em">
-          <div
-            class="option"
-            tabindex="-1"
-            @click=${() => {
-              this.#handleCarOptionsAvoidanceChange("tolls");
-            }}
-          >
-            <div class="option-label">${t("avoidTolls", this.locale)}</div>
-            <maptiler-routing-toggle
-              class="option-input"
-              ?checked=${this.carOptions.avoidances?.tolls}
-              @change=${() => {
-                this.#handleCarOptionsAvoidanceChange("tolls");
-              }}
-            ></maptiler-routing-toggle>
-          </div>
-          <div
-            class="option"
-            tabindex="-1"
-            @click=${() => {
-              this.#handleCarOptionsAvoidanceChange("highway");
-            }}
-          >
-            <div class="option-label">${t("avoidHighways", this.locale)}</div>
-            <maptiler-routing-toggle
-              class="option-input"
-              ?checked=${this.carOptions.avoidances?.highway}
-              @change=${() => {
-                this.#handleCarOptionsAvoidanceChange("highway");
-              }}
-            ></maptiler-routing-toggle>
-          </div>
-          <div
-            class="option"
-            tabindex="-1"
-            @click=${() => {
-              this.#handleCarOptionsAvoidanceChange("ferry");
-            }}
-          >
-            <div class="option-label">${t("avoidFerries", this.locale)}</div>
-            <maptiler-routing-toggle
-              class="option-input"
-              ?checked=${this.carOptions.avoidances?.ferry}
-              @change=${() => {
-                this.#handleCarOptionsAvoidanceChange("ferry");
-              }}
-            ></maptiler-routing-toggle>
-          </div>
-        </maptiler-routing-dropdown>
+        ${this.profile === "truck"
+          ? html`
+              <maptiler-routing-dropdown label=${t("truckOptions", this.locale)} style="flex-basis: 8em">
+                <div class="option">
+                  <div class="option-label">${t("truckHeight", this.locale)}</div>
+                  <maptiler-routing-number-input
+                    class="option-input"
+                    .value=${this.truckOptions.height}
+                    unit="m"
+                    .min=${0}
+                    .step=${0.1}
+                    @change=${(event: CustomEvent<{ value: number | undefined }>) => {
+                      this.#handleTruckFieldChange("height", event);
+                    }}
+                  ></maptiler-routing-number-input>
+                </div>
+                <div class="option">
+                  <div class="option-label">${t("truckLength", this.locale)}</div>
+                  <maptiler-routing-number-input
+                    class="option-input"
+                    .value=${this.truckOptions.length}
+                    unit="m"
+                    .min=${0}
+                    .step=${0.1}
+                    @change=${(event: CustomEvent<{ value: number | undefined }>) => {
+                      this.#handleTruckFieldChange("length", event);
+                    }}
+                  ></maptiler-routing-number-input>
+                </div>
+                <div class="option">
+                  <div class="option-label">${t("truckWeight", this.locale)}</div>
+                  <maptiler-routing-number-input
+                    class="option-input"
+                    .value=${this.truckOptions.weight}
+                    unit="t"
+                    .min=${0}
+                    .step=${0.5}
+                    @change=${(event: CustomEvent<{ value: number | undefined }>) => {
+                      this.#handleTruckFieldChange("weight", event);
+                    }}
+                  ></maptiler-routing-number-input>
+                </div>
+                <div class="option">
+                  <div class="option-label">${t("truckAxleLoad", this.locale)}</div>
+                  <maptiler-routing-number-input
+                    class="option-input"
+                    .value=${this.truckOptions.axleLoad}
+                    unit="t"
+                    .min=${0}
+                    .step=${0.1}
+                    @change=${(event: CustomEvent<{ value: number | undefined }>) => {
+                      this.#handleTruckFieldChange("axleLoad", event);
+                    }}
+                  ></maptiler-routing-number-input>
+                </div>
+                <div class="option">
+                  <div class="option-label">${t("truckMaxSpeed", this.locale)}</div>
+                  <maptiler-routing-number-input
+                    class="option-input"
+                    .value=${this.truckOptions.topSpeed}
+                    unit="km/h"
+                    .min=${0}
+                    .step=${1}
+                    @change=${(event: CustomEvent<{ value: number | undefined }>) => {
+                      this.#handleTruckFieldChange("topSpeed", event);
+                    }}
+                  ></maptiler-routing-number-input>
+                </div>
+                <div
+                  class="option"
+                  tabindex="-1"
+                  @click=${() => {
+                    this.#handleHazmatChange();
+                  }}
+                >
+                  <div class="option-label">${t("truckHazmat", this.locale)}</div>
+                  <maptiler-routing-toggle
+                    class="option-input"
+                    ?checked=${this.truckOptions.hazmat}
+                    @change=${() => {
+                      this.#handleHazmatChange();
+                    }}
+                  ></maptiler-routing-toggle>
+                </div>
+              </maptiler-routing-dropdown>
+            `
+          : nothing}
+        ${this.profile === "bicycle"
+          ? html`
+              <maptiler-routing-dropdown label=${t("bicycleOptions", this.locale)} style="flex-basis: 8em">
+                <div class="option">
+                  <div class="option-label">${t("bicycleSpeed", this.locale)}</div>
+                  <maptiler-routing-number-input
+                    class="option-input"
+                    .value=${this.bicycleOptions.cyclingSpeed}
+                    unit="km/h"
+                    .min=${0}
+                    .step=${1}
+                    @change=${(event: CustomEvent<{ value: number | undefined }>) => {
+                      this.#handleBicycleSpeedChange(event);
+                    }}
+                  ></maptiler-routing-number-input>
+                </div>
+              </maptiler-routing-dropdown>
+            `
+          : nothing}
+        ${this.profile === "pedestrian"
+          ? html`
+              <maptiler-routing-dropdown label=${t("walkingOptions", this.locale)} style="flex-basis: 8em">
+                <div class="option">
+                  <div class="option-label">${t("pedestrianSpeed", this.locale)}</div>
+                  <maptiler-routing-number-input
+                    class="option-input"
+                    .value=${this.pedestrianOptions.walkingSpeed}
+                    unit="km/h"
+                    .min=${0}
+                    .step=${1}
+                    @change=${(event: CustomEvent<{ value: number | undefined }>) => {
+                      this.#handlePedestrianSpeedChange(event);
+                    }}
+                  ></maptiler-routing-number-input>
+                </div>
+              </maptiler-routing-dropdown>
+            `
+          : nothing}
+        ${this.profile === "car" || this.profile === "truck"
+          ? html`
+              <maptiler-routing-dropdown label=${t("avoid", this.locale)} style="flex-basis: 5.625em">
+                <div
+                  class="option"
+                  tabindex="-1"
+                  @click=${() => {
+                    this.#handleAvoidanceChange("tolls");
+                  }}
+                >
+                  <div class="option-label">${t("avoidTolls", this.locale)}</div>
+                  <maptiler-routing-toggle
+                    class="option-input"
+                    ?checked=${this.avoidances.tolls}
+                    @change=${() => {
+                      this.#handleAvoidanceChange("tolls");
+                    }}
+                  ></maptiler-routing-toggle>
+                </div>
+                <div
+                  class="option"
+                  tabindex="-1"
+                  @click=${() => {
+                    this.#handleAvoidanceChange("highway");
+                  }}
+                >
+                  <div class="option-label">${t("avoidHighways", this.locale)}</div>
+                  <maptiler-routing-toggle
+                    class="option-input"
+                    ?checked=${this.avoidances.highway}
+                    @change=${() => {
+                      this.#handleAvoidanceChange("highway");
+                    }}
+                  ></maptiler-routing-toggle>
+                </div>
+                <div
+                  class="option"
+                  tabindex="-1"
+                  @click=${() => {
+                    this.#handleAvoidanceChange("ferry");
+                  }}
+                >
+                  <div class="option-label">${t("avoidFerries", this.locale)}</div>
+                  <maptiler-routing-toggle
+                    class="option-input"
+                    ?checked=${this.avoidances.ferry}
+                    @change=${() => {
+                      this.#handleAvoidanceChange("ferry");
+                    }}
+                  ></maptiler-routing-toggle>
+                </div>
+              </maptiler-routing-dropdown>
+            `
+          : nothing}
       </div>
     `;
     /* eslint-enable @typescript-eslint/unbound-method */

@@ -25,7 +25,7 @@ export class MaptilerRoutingRouter extends LitElement {
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
     profile: "car",
     locations: [],
-    carOptions: { mode: "fastest" },
+    profileOptions: { mode: "fastest" },
   };
   @state() abortController?: AbortController;
   @state() result?: RoutingResponse;
@@ -79,7 +79,7 @@ export class MaptilerRoutingRouter extends LitElement {
             alternates: 2,
           },
           departureTime: this.input.departureTime,
-          profileOptions: this.input.carOptions,
+          profileOptions: this.input.profileOptions,
         },
         {
           signal: this.abortController.signal,
