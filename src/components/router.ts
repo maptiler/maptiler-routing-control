@@ -3,7 +3,8 @@ import { customElement, property, state } from "lit/decorators.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
 import { resolveLocale, t } from "../i18n/index.ts";
-import type { ApiErrorCode, DistanceUnit, Locale, SimpleLocale } from "../types.ts";
+import { ALL_PROFILES, profilesConverter } from "../profiles.ts";
+import type { ApiErrorCode, DistanceUnit, Locale, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
 
 import "./configuration.ts";
@@ -22,6 +23,8 @@ export class MaptilerRoutingRouter extends LitElement {
 
   @property({ type: String }) distanceUnit: DistanceUnit = "km";
   @property({ type: String }) locale: Locale = ["en-150", "en-DE", "en-GB", "en"];
+  @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
+  @property({ converter: profilesConverter }) profiles: Profile[] = [...ALL_PROFILES];
 
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
     profile: "car",
@@ -138,6 +141,8 @@ export class MaptilerRoutingRouter extends LitElement {
         .apiKey=${config.apiKey}
         .locale=${this.locale}
         .geocodingLanguage=${this.#apiLanguage}
+        .profileDisplayMode=${this.profileDisplayMode}
+        .profiles=${this.profiles}
         @configvalid=${this.#handleConfigurationValid}
         @configinvalid=${this.#handleConfigurationInvalid}
       ></maptiler-routing-configuration>

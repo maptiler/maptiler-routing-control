@@ -24,16 +24,21 @@
 }
 
 .profile maptiler-routing-button {
-  flex: 1 1 25%;
+  flex: 1 1 auto;
 
   --btn-font-size: 0.875rem;
-  --btn-padding: 0.5rem 1rem 0.5rem 0.75rem;
-  --btn-gap: 0.5rem;
+  --btn-padding: 0.6em;
+  --btn-gap: 0.6em;
 }
 
-.profile maptiler-routing-means-of-transport-icon {
+.profile maptiler-routing-profile-icon {
   align-self: center;
   justify-self: center;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
 }
 
 maptiler-routing-select,
@@ -149,13 +154,13 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
 .profile-config {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 0.5em;
 }
 
 .profile-config > * {
   flex: 1 1 auto;
-  min-width: 0;
 }
 
 .profile-config maptiler-routing-departure-time {

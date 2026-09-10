@@ -6,9 +6,17 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
-import { t } from "../i18n/index.ts";
-import type { Avoidances, BicycleOptions, CarOptions, Locale, Location, PedestrianOptions, Profile, SimpleLocale, TruckOptions } from "../types.ts";
+import { t, type Translations } from "../i18n/index.ts";
+import { ALL_PROFILES, profilesConverter } from "../profiles.ts";
+import type { Avoidances, BicycleOptions, CarOptions, Locale, Location, PedestrianOptions, Profile, ProfileDisplayMode, SimpleLocale, TruckOptions } from "../types.ts";
 import styles from "./configuration.css?inline";
+
+const PROFILE_LABEL_KEYS: Record<Profile, keyof Translations> = {
+  car: "profileCar",
+  truck: "profileTruck",
+  bicycle: "profileBicycle",
+  pedestrian: "profilePedestrian",
+};
 
 import "./button-set.ts";
 import "./button.ts";
@@ -55,6 +63,8 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
   @property({ type: String }) apiKey?: string;
   @property({ type: String }) profile: Profile = "car";
+  @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
+  @property({ converter: profilesConverter }) profiles: Profile[] = [...ALL_PROFILES];
   @property({ type: Object }) carOptions: CarOptions = { mode: "fastest" };
   @property({ type: Object }) truckOptions: TruckOptions = {
     height: 4.0,
@@ -256,6 +266,23 @@ export class MaptilerRoutingConfiguration extends LitElement {
     this.profile = profile;
   }
 
+  #getVisibleProfiles(): Profile[] {
+    const seen = new Set<Profile>();
+    const result: Profile[] = [];
+    for (const raw of this.profiles) {
+      if (!ALL_PROFILES.includes(raw)) {
+        throw new Error(`[@maptiler/routing-control] Invalid profile "${raw}" in \`profiles\` - expected one of: ${ALL_PROFILES.join(", ")}.`);
+      }
+      if (seen.has(raw)) continue;
+      seen.add(raw);
+      result.push(raw);
+    }
+    if (result.length === 0) {
+      throw new Error("[@maptiler/routing-control] `profiles` must include at least one profile.");
+    }
+    return result;
+  }
+
   #handleDepartureTimeChange(event: CustomEvent<{ value: Date }>) {
     this.departureTime = event.detail.value;
   }
@@ -304,6 +331,13 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
     if (changedProperties.has("locations")) {
       this.#pendingFirstRects = this.#captureLocationRects();
+    }
+
+    if ((["profiles", "profile"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
+      const visibleProfiles = this.#getVisibleProfiles();
+      if (!visibleProfiles.includes(this.profile)) {
+        this.profile = visibleProfiles[0];
+      }
     }
 
     if (
@@ -371,44 +405,24 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
   render() {
     /* eslint-disable @typescript-eslint/unbound-method */
+    const visibleProfiles = this.#getVisibleProfiles();
+
     return html`
-      <maptiler-routing-button-set class="profile">
-        <maptiler-routing-button
-          ?selected=${this.profile === "car"}
-          @click=${() => {
-            this.#handleProfileChange("car");
-          }}
-        >
-          <maptiler-routing-profile-icon profile="car" slot="icon-start"></maptiler-routing-profile-icon>
-          ${t("profileCar", this.locale)}
-        </maptiler-routing-button>
-        <maptiler-routing-button
-          ?selected=${this.profile === "truck"}
-          @click=${() => {
-            this.#handleProfileChange("truck");
-          }}
-        >
-          <maptiler-routing-profile-icon profile="truck" slot="icon-start"></maptiler-routing-profile-icon>
-          ${t("profileTruck", this.locale)}
-        </maptiler-routing-button>
-        <maptiler-routing-button
-          ?selected=${this.profile === "bicycle"}
-          @click=${() => {
-            this.#handleProfileChange("bicycle");
-          }}
-        >
-          <maptiler-routing-profile-icon profile="bicycle" slot="icon-start"></maptiler-routing-profile-icon>
-          ${t("profileBicycle", this.locale)}
-        </maptiler-routing-button>
-        <maptiler-routing-button
-          ?selected=${this.profile === "pedestrian"}
-          @click=${() => {
-            this.#handleProfileChange("pedestrian");
-          }}
-        >
-          <maptiler-routing-profile-icon profile="pedestrian" slot="icon-start"></maptiler-routing-profile-icon>
-          ${t("profilePedestrian", this.locale)}
-        </maptiler-routing-button>
+      <maptiler-routing-button-set class=${classMap({ profile: true, "profile-grid": this.profileDisplayMode === "both" && visibleProfiles.length === 4 })}>
+        ${visibleProfiles.map(
+          (p) => html`
+            <maptiler-routing-button
+              ?selected=${this.profile === p}
+              aria-label=${this.profileDisplayMode === "icon" ? t(PROFILE_LABEL_KEYS[p], this.locale) : nothing}
+              @click=${() => {
+                this.#handleProfileChange(p);
+              }}
+            >
+              ${this.profileDisplayMode !== "text" ? html`<maptiler-routing-profile-icon .profile=${p} slot="icon-start"></maptiler-routing-profile-icon>` : nothing}
+              ${this.profileDisplayMode !== "icon" ? t(PROFILE_LABEL_KEYS[p], this.locale) : nothing}
+            </maptiler-routing-button>
+          `,
+        )}
       </maptiler-routing-button-set>
 
       <div class="visually-hidden" role="status" aria-live="polite">${this.liveRegionText}</div>
