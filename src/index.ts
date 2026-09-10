@@ -6,6 +6,7 @@ export * from "./components/dropdown";
 export * from "./components/marker";
 export * from "./components/router";
 export * from "./components/select";
+export * from "./components/skeleton";
 export * from "./components/toggle";
 export * from "./controls/routing-control";
 export * from "./controls/routing-control-options";

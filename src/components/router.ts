@@ -9,6 +9,7 @@ import styles from "./router.css?inline";
 import "./configuration.ts";
 import type { MaptilerRoutingConfiguration } from "./configuration.ts";
 import "./route-tile.ts";
+import "./skeleton.ts";
 
 type Prop = keyof MaptilerRoutingRouter;
 
@@ -141,6 +142,8 @@ export class MaptilerRoutingRouter extends LitElement {
         @configinvalid=${this.#handleConfigurationInvalid}
       ></maptiler-routing-configuration>
 
+      <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
+
       ${this.errorCode
         ? `${t("error", this.locale)}: ${this.errorCode}`
         : this.result !== undefined
@@ -179,7 +182,15 @@ export class MaptilerRoutingRouter extends LitElement {
               )}
             `
           : this.#isLoading
-            ? t("loading", this.locale)
+            ? html`
+                ${[0, 1, 2].map(
+                  () => html`
+                    <maptiler-routing-skeleton
+                      class="route-tile-skeleton ${this.input?.profile === "car" || this.input?.profile === "truck" ? "with-notes" : ""}"
+                    ></maptiler-routing-skeleton>
+                  `,
+                )}
+              `
             : nothing}
     `;
     /* eslint-enable @typescript-eslint/unbound-method, @typescript-eslint/no-non-null-assertion */
