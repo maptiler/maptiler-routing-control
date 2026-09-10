@@ -615,6 +615,9 @@ export class MaptilerRoutingConfiguration extends LitElement {
                     }}
                   ></maptiler-routing-number-input>
                 </div>
+                <div class="option-note">
+                  <div class="option-note-content">${t("bicycleSpeedNote", this.locale)}</div>
+                </div>
               </maptiler-routing-dropdown>
             `
           : nothing}
@@ -633,6 +636,9 @@ export class MaptilerRoutingConfiguration extends LitElement {
                       this.#handlePedestrianSpeedChange(event);
                     }}
                   ></maptiler-routing-number-input>
+                </div>
+                <div class="option-note">
+                  <div class="option-note-content">${t("pedestrianSpeedNote", this.locale)}</div>
                 </div>
               </maptiler-routing-dropdown>
             `
