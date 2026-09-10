@@ -6,7 +6,15 @@
 
 .trigger-button {
   width: 100%;
+  height: 100%;
   --btn-border-radius: 0.5em;
+}
+
+.trigger-button > div {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .caret {

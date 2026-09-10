@@ -491,7 +491,6 @@ export class MaptilerRoutingConfiguration extends LitElement {
                   { label: t("modeBalanced", this.locale), value: "balanced" satisfies CarOptions["mode"] },
                 ]}
                 .value=${this.carOptions.mode}
-                style="flex-basis: 9.5em"
                 @change=${this.#handleCarOptionsModeChange}
               ></maptiler-routing-select>
             `
@@ -506,22 +505,16 @@ export class MaptilerRoutingConfiguration extends LitElement {
                   { label: t("bicycleTypeCity", this.locale), value: "city" satisfies BicycleOptions["type"] },
                 ]}
                 .value=${this.bicycleOptions.type}
-                style="flex-basis: 9.5em"
                 @change=${this.#handleBicycleTypeChange}
               ></maptiler-routing-select>
             `
           : nothing}
 
-        <maptiler-routing-departure-time
-          .departureTime=${this.departureTime}
-          .locale=${this.locale}
-          @change=${this.#handleDepartureTimeChange}
-          style="flex-basis: 8em"
-        ></maptiler-routing-departure-time>
+        <maptiler-routing-departure-time .departureTime=${this.departureTime} .locale=${this.locale} @change=${this.#handleDepartureTimeChange}></maptiler-routing-departure-time>
 
         ${this.profile === "truck"
           ? html`
-              <maptiler-routing-dropdown label=${t("truckOptions", this.locale)} style="flex-basis: 8em">
+              <maptiler-routing-dropdown label=${t("truckOptions", this.locale)}>
                 <div class="option">
                   <div class="option-label">${t("truckHeight", this.locale)}</div>
                   <maptiler-routing-number-input
@@ -608,7 +601,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           : nothing}
         ${this.profile === "bicycle"
           ? html`
-              <maptiler-routing-dropdown label=${t("bicycleOptions", this.locale)} style="flex-basis: 8em">
+              <maptiler-routing-dropdown label=${t("bicycleOptions", this.locale)}>
                 <div class="option">
                   <div class="option-label">${t("bicycleSpeed", this.locale)}</div>
                   <maptiler-routing-number-input
@@ -627,7 +620,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           : nothing}
         ${this.profile === "pedestrian"
           ? html`
-              <maptiler-routing-dropdown label=${t("walkingOptions", this.locale)} style="flex-basis: 8em">
+              <maptiler-routing-dropdown label=${t("walkingOptions", this.locale)}>
                 <div class="option">
                   <div class="option-label">${t("pedestrianSpeed", this.locale)}</div>
                   <maptiler-routing-number-input
@@ -646,7 +639,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           : nothing}
         ${this.profile === "car" || this.profile === "truck"
           ? html`
-              <maptiler-routing-dropdown label=${t("avoid", this.locale)} style="flex-basis: 5.625em">
+              <maptiler-routing-dropdown label=${t("avoid", this.locale)}>
                 <div
                   class="option"
                   tabindex="-1"

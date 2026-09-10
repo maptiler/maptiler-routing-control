@@ -77,13 +77,14 @@ export class MaptilerRoutingDepartureTime extends LitElement {
     const departureTime = this.departureTime ?? new Date();
     const now = new Date();
     const isToday = departureTime.getFullYear() === now.getFullYear() && departureTime.getMonth() === now.getMonth() && departureTime.getDate() === now.getDate();
-    const isNow = departureTime.getHours() === now.getHours() && departureTime.getMinutes() === now.getMinutes();
+    const isNow = isToday && departureTime.getHours() === now.getHours() && departureTime.getMinutes() === now.getMinutes();
+    const formattedDateTime = departureTime.toLocaleString(this.locale, { day: "numeric", month: "numeric", hour: "numeric", minute: "numeric" });
     const formattedDate = departureTime.toLocaleDateString(this.locale, { day: "numeric", month: "numeric" });
     const formattedTime = departureTime.toLocaleTimeString(this.locale, { hour: "numeric", minute: "numeric" });
 
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
-      <maptiler-routing-dropdown label=${isNow ? t("now", this.locale) : isToday ? formattedTime : formattedDate}>
+      <maptiler-routing-dropdown label=${isNow ? t("now", this.locale) : isToday ? formattedTime : formattedDateTime}>
         <div class="option date">
           <maptiler-routing-button plain class="caret-button" @click=${this.#handlePreviousDayClick}>
             <maptiler-routing-caret-icon slot="icon-start" type="left"></maptiler-routing-caret-icon>

@@ -55,7 +55,7 @@ export class MaptilerRoutingSelect extends LitElement {
     return html`
       <div class="select-wrapper" @focusout=${this.#handleFocusOut}>
         <maptiler-routing-button part="button" class="trigger-button" ?disabled=${this.disabled} ?selected=${this.open} @click=${this.toggle} aria-expanded=${this.open}>
-          ${displayOption?.label}
+          <div>${displayOption?.label}</div>
 
           <svg slot="icon-end" class="caret" viewBox="0 0 16 16" fill="none">
             <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />

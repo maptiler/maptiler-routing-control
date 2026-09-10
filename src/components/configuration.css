@@ -149,12 +149,17 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
 .profile-config {
   display: flex;
   flex-direction: row;
+  align-items: stretch;
   gap: 0.5em;
 }
 
-.profile-config maptiler-routing-select,
-.profile-config maptiler-routing-dropdown {
-  flex-grow: 1;
+.profile-config > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.profile-config maptiler-routing-departure-time {
+  min-width: 10em;
 }
 
 .option {
