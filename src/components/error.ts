@@ -1,11 +1,24 @@
 import { LitElement, css, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import { localeConverter, t } from "../i18n/index.ts";
-import type { Locale } from "../types.ts";
+import { localeConverter, t, type Translations } from "../i18n/index.ts";
+import type { ApiErrorCode, Locale } from "../types.ts";
 import styles from "./error.css?inline";
 
 import "./icons/route-error-icon.ts";
+
+type ErrorText = { heading: keyof Translations; note: keyof Translations };
+
+// Other codes fall back to generic "no routes found".
+const ERROR_TEXTS: Partial<Record<ApiErrorCode, ErrorText>> = {
+  MT_NETWORK_ERROR: { heading: "networkError", note: "networkErrorNote" },
+  MT_MAX_LOCATIONS_LIMIT: { heading: "tooManyStops", note: "tooManyStopsNote" },
+  MT_UNCONNECTED_REGIONS: { heading: "unconnectedRegions", note: "unconnectedRegionsNote" },
+  MT_LOCATION_UNREACHABLE: { heading: "locationUnreachable", note: "locationUnreachableNote" },
+  MT_KEY_INVALID: { heading: "invalidKey", note: "invalidKeyNote" },
+};
+
+const FALLBACK_ERROR_TEXT: ErrorText = { heading: "noRoutesFound", note: "noRoutesFoundNote" };
 
 @customElement("maptiler-routing-error")
 export class MaptilerRoutingError extends LitElement {
@@ -14,17 +27,16 @@ export class MaptilerRoutingError extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: String }) code?: string;
+  @property({ type: String }) code?: ApiErrorCode;
   @property({ converter: localeConverter }) locale?: Locale;
 
   render() {
-    // Only the network failure gets its own wording so far; every other code falls back to "no routes".
-    const isNetworkError = this.code === "MT_NETWORK_ERROR";
+    const { heading, note } = (this.code && ERROR_TEXTS[this.code]) ?? FALLBACK_ERROR_TEXT;
 
     return html`
       <maptiler-routing-route-error-icon></maptiler-routing-route-error-icon>
-      <div class="error-heading">${t(isNetworkError ? "networkError" : "noRoutesFound", this.locale)}</div>
-      <div class="error-text">${t(isNetworkError ? "networkErrorNote" : "noRoutesFoundNote", this.locale)}</div>
+      <div class="error-heading">${t(heading, this.locale)}</div>
+      <div class="error-text">${t(note, this.locale)}</div>
     `;
   }
 }
