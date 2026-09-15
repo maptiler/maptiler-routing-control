@@ -3,7 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
 import { resolveLocale, t } from "../i18n/index.ts";
-import { ALL_PROFILES, profilesConverter } from "../profiles.ts";
+import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
 import type { ApiErrorCode, DistanceUnit, Locale, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
 
@@ -24,7 +24,14 @@ export class MaptilerRoutingRouter extends LitElement {
   @property({ type: String }) distanceUnit: DistanceUnit = "km";
   @property({ type: String }) locale: Locale = ["en-150", "en-DE", "en-GB", "en"];
   @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
-  @property({ converter: profilesConverter }) profiles: Profile[] = [...ALL_PROFILES];
+  #profiles: Profile[] = [...ALL_PROFILES];
+  @property({ converter: profilesConverter })
+  get profiles(): Profile[] {
+    return this.#profiles;
+  }
+  set profiles(value: Profile[]) {
+    this.#profiles = normalizeProfiles(value);
+  }
 
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
     profile: "car",

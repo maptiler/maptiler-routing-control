@@ -10,8 +10,8 @@ export class MaptilerRoutingSkeleton extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  constructor() {
-    super();
+  connectedCallback() {
+    super.connectedCallback();
     this.setAttribute("aria-hidden", "true");
   }
 }

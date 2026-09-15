@@ -7,16 +7,9 @@ import { styleMap } from "lit/directives/style-map.js";
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
 import { t, type Translations } from "../i18n/index.ts";
-import { ALL_PROFILES, profilesConverter } from "../profiles.ts";
+import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
 import type { Avoidances, BicycleOptions, CarOptions, Locale, Location, PedestrianOptions, Profile, ProfileDisplayMode, SimpleLocale, TruckOptions } from "../types.ts";
 import styles from "./configuration.css?inline";
-
-const PROFILE_LABEL_KEYS: Record<Profile, keyof Translations> = {
-  car: "profileCar",
-  truck: "profileTruck",
-  bicycle: "profileBicycle",
-  pedestrian: "profilePedestrian",
-};
 
 import "./button-set.ts";
 import "./button.ts";
@@ -32,6 +25,13 @@ import "./icons/trash-can-icon.ts";
 import "./number-input.ts";
 import "./select.ts";
 import "./toggle.ts";
+
+const PROFILE_LABEL_KEYS: Record<Profile, keyof Translations> = {
+  car: "profileCar",
+  truck: "profileTruck",
+  bicycle: "profileBicycle",
+  pedestrian: "profilePedestrian",
+};
 
 export declare namespace MaptilerRoutingConfiguration {
   export interface Config {
@@ -64,7 +64,14 @@ export class MaptilerRoutingConfiguration extends LitElement {
   @property({ type: String }) apiKey?: string;
   @property({ type: String }) profile: Profile = "car";
   @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
-  @property({ converter: profilesConverter }) profiles: Profile[] = [...ALL_PROFILES];
+  #profiles: Profile[] = [...ALL_PROFILES];
+  @property({ converter: profilesConverter })
+  get profiles(): Profile[] {
+    return this.#profiles;
+  }
+  set profiles(value: Profile[]) {
+    this.#profiles = normalizeProfiles(value);
+  }
   @property({ type: Object }) carOptions: CarOptions = { mode: "fastest" };
   @property({ type: Object }) truckOptions: TruckOptions = {
     height: 4.0,
@@ -266,23 +273,6 @@ export class MaptilerRoutingConfiguration extends LitElement {
     this.profile = profile;
   }
 
-  #getVisibleProfiles(): Profile[] {
-    const seen = new Set<Profile>();
-    const result: Profile[] = [];
-    for (const raw of this.profiles) {
-      if (!ALL_PROFILES.includes(raw)) {
-        throw new Error(`[@maptiler/routing-control] Invalid profile "${raw}" in \`profiles\` - expected one of: ${ALL_PROFILES.join(", ")}.`);
-      }
-      if (seen.has(raw)) continue;
-      seen.add(raw);
-      result.push(raw);
-    }
-    if (result.length === 0) {
-      throw new Error("[@maptiler/routing-control] `profiles` must include at least one profile.");
-    }
-    return result;
-  }
-
   #handleDepartureTimeChange(event: CustomEvent<{ value: Date }>) {
     this.departureTime = event.detail.value;
   }
@@ -327,17 +317,14 @@ export class MaptilerRoutingConfiguration extends LitElement {
   }
 
   willUpdate(changedProperties: Map<Prop, unknown>) {
+    if ((["profiles", "profile"] satisfies Prop[]).some((prop) => changedProperties.has(prop)) && !this.profiles.includes(this.profile)) {
+      this.profile = this.profiles[0];
+    }
+
     if (!this.#isInitialized) return;
 
     if (changedProperties.has("locations")) {
       this.#pendingFirstRects = this.#captureLocationRects();
-    }
-
-    if ((["profiles", "profile"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
-      const visibleProfiles = this.#getVisibleProfiles();
-      if (!visibleProfiles.includes(this.profile)) {
-        this.profile = visibleProfiles[0];
-      }
     }
 
     if (
@@ -405,11 +392,9 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
   render() {
     /* eslint-disable @typescript-eslint/unbound-method */
-    const visibleProfiles = this.#getVisibleProfiles();
-
     return html`
-      <maptiler-routing-button-set class=${classMap({ profile: true, "profile-grid": this.profileDisplayMode === "both" && visibleProfiles.length === 4 })}>
-        ${visibleProfiles.map(
+      <maptiler-routing-button-set class=${classMap({ profile: true, "profile-grid": this.profileDisplayMode === "both" && this.profiles.length === 4 })}>
+        ${this.profiles.map(
           (p) => html`
             <maptiler-routing-button
               ?selected=${this.profile === p}

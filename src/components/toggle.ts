@@ -20,6 +20,10 @@ export class MaptilerRoutingToggle extends LitElement {
     this.addEventListener("keydown", (event) => {
       this.#handleClick(event);
     });
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
     this.setAttribute("tabindex", "0");
   }
 
