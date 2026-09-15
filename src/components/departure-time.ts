@@ -1,7 +1,7 @@
 import { LitElement, css, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import { t } from "../i18n/index.ts";
+import { localeConverter, t } from "../i18n/index.ts";
 import type { Locale } from "../types.ts";
 import styles from "./departure-time.css?inline";
 
@@ -18,7 +18,7 @@ export class MaptilerRoutingDepartureTime extends LitElement {
   `;
 
   @property({ type: Object }) departureTime?: Date;
-  @property({ type: Object }) locale?: Locale;
+  @property({ converter: localeConverter }) locale?: Locale;
 
   /** Helps to trigger logic only after this instance gets fully initialized */
   #isInitialized = false;

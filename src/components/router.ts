@@ -2,13 +2,14 @@ import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
-import { resolveLocale, t } from "../i18n/index.ts";
+import { DEFAULT_LOCALE, localeConverter, resolveLocale, t } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
 import type { ApiErrorCode, DistanceUnit, Locale, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
 
 import "./configuration.ts";
 import type { MaptilerRoutingConfiguration } from "./configuration.ts";
+import "./error.ts";
 import "./route-tile.ts";
 import "./skeleton.ts";
 
@@ -22,7 +23,7 @@ export class MaptilerRoutingRouter extends LitElement {
   `;
 
   @property({ type: String }) distanceUnit: DistanceUnit = "km";
-  @property({ type: String }) locale: Locale = ["en-150", "en-DE", "en-GB", "en"];
+  @property({ converter: localeConverter }) locale: Locale = DEFAULT_LOCALE;
   @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
   #profiles: Profile[] = [...ALL_PROFILES];
   @property({ converter: profilesConverter })
@@ -102,7 +103,10 @@ export class MaptilerRoutingRouter extends LitElement {
       } else if (err instanceof ServiceError) {
         const res = (await err.res.json()) as { code: string; message: string };
         this.errorCode = res.code as ApiErrorCode;
-        console.error("[@maptiler/routing-control] Error when fetching routing results:", res.message);
+        console.error("[@maptiler/routing-control] Error when fetching routing results:", res.code, res.message);
+      } else if (err instanceof TypeError) {
+        this.errorCode = "MT_NETWORK_ERROR";
+        console.error("[@maptiler/routing-control] Network error when fetching routing results");
       } else {
         throw err;
       }
@@ -157,7 +161,7 @@ export class MaptilerRoutingRouter extends LitElement {
       <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
 
       ${this.errorCode
-        ? `${t("error", this.locale)}: ${this.errorCode}`
+        ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
         : this.result !== undefined
           ? html`
               <maptiler-routing-route-tile

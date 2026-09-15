@@ -25,6 +25,7 @@ export type Avoidances = RoutingAvoidances;
 
 // @TODO consider moving this to client.js, although it is not part of OpenApi definitions
 export type ApiErrorCode =
+  | "MT_NETWORK_ERROR"
   | "MT_MAX_AVOID_LOCATIONS_LIMIT"
   | "MT_MAX_LOCATIONS_LIMIT"
   | "MT_MIN_LOCATIONS_LIMIT"

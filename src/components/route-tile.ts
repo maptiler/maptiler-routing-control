@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
-import { t } from "../i18n/index.ts";
+import { localeConverter, t } from "../i18n/index.ts";
 import type { DistanceUnit, Locale, Profile } from "../types.ts";
 import styles from "./route-tile.css?inline";
 
@@ -20,7 +20,7 @@ export class MaptilerRoutingRouteTile extends LitElement {
   @property({ type: String }) distanceUnit: DistanceUnit = "km";
   @property({ type: String }) profile?: Profile;
   @property({ type: String }) departureTime?: string;
-  @property({ type: Object }) locale?: Locale;
+  @property({ converter: localeConverter }) locale?: Locale;
 
   #handleOuterButtonClick(event: Event) {
     if (event instanceof KeyboardEvent && event.key !== "Enter" && event.key !== " ") return;

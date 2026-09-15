@@ -6,7 +6,7 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
-import { t, type Translations } from "../i18n/index.ts";
+import { localeConverter, t, type Translations } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
 import type { Avoidances, BicycleOptions, CarOptions, Locale, Location, PedestrianOptions, Profile, ProfileDisplayMode, SimpleLocale, TruckOptions } from "../types.ts";
 import styles from "./configuration.css?inline";
@@ -85,7 +85,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
   // Shared across Car and Truck (the only profiles that support avoidances) rather than tracked per-profile.
   @property({ type: Object }) avoidances: Avoidances = { tolls: false, highway: false, ferry: false };
   @property({ type: Object }) departureTime?: Date;
-  @property({ type: Object }) locale?: Locale;
+  @property({ converter: localeConverter }) locale?: Locale;
   @property({ type: Object }) geocodingLanguage?: SimpleLocale;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM

@@ -3,6 +3,7 @@ export * from "./components/button";
 export * from "./components/button-set";
 export * from "./components/configuration";
 export * from "./components/dropdown";
+export * from "./components/error";
 export * from "./components/marker";
 export * from "./components/router";
 export * from "./components/select";

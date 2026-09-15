@@ -33,3 +33,7 @@
 .route-tile-skeleton.with-notes {
   height: 9.7em;
 }
+
+maptiler-routing-error {
+  margin-block: auto;
+}
