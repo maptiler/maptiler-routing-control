@@ -6,6 +6,7 @@ button {
   box-sizing: border-box;
   display: inline-flex;
   width: 100%;
+  height: 100%;
   align-items: center;
   justify-content: center;
   gap: var(--btn-gap, 0.5em);
@@ -39,7 +40,7 @@ button {
 /* Hover state */
 button:hover {
   color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-hover-bg, var(--color-background-surface2));
+  background-color: var(--btn-hover-bg, var(--color-background-surface1-hover));
 }
 
 /* Selected state */
@@ -50,7 +51,7 @@ button:hover {
 
 :host([selected]) button:hover {
   color: var(--btn-selected-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-selected-hover-bg, #d4e1ff);
+  background-color: var(--btn-selected-hover-bg, var(--color-background-surface2-hover));
 }
 
 /* Disabled state */

@@ -2,12 +2,16 @@ import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
-import type { ApiErrorCode, DistanceUnit, Locale, SimpleLocale } from "../types.js";
+import { DEFAULT_LOCALE, localeConverter, resolveLocale, t } from "../i18n/index.ts";
+import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
+import type { ApiErrorCode, DistanceUnit, Locale, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
 
-import "./configuration.js";
-import type { MaptilerRoutingConfiguration } from "./configuration.js";
-import "./route-tile.js";
+import "./configuration.ts";
+import type { MaptilerRoutingConfiguration } from "./configuration.ts";
+import "./error.ts";
+import "./route-tile.ts";
+import "./skeleton.ts";
 
 type Prop = keyof MaptilerRoutingRouter;
 
@@ -19,17 +23,34 @@ export class MaptilerRoutingRouter extends LitElement {
   `;
 
   @property({ type: String }) distanceUnit: DistanceUnit = "km";
-  @property({ type: String }) locale: Locale = "en-150";
+  @property({ converter: localeConverter }) locale: Locale = DEFAULT_LOCALE;
+  @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
+  #profiles: Profile[] = [...ALL_PROFILES];
+  @property({ converter: profilesConverter })
+  get profiles(): Profile[] {
+    return this.#profiles;
+  }
+  set profiles(value: Profile[]) {
+    this.#profiles = normalizeProfiles(value);
+  }
 
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
     profile: "car",
     locations: [],
-    carOptions: { mode: "fastest" },
+    profileOptions: { mode: "fastest" },
   };
-  @state() loadingPromise?: Promise<RoutingResponse>;
+  @state() abortController?: AbortController;
   @state() result?: RoutingResponse;
   @state() selectedRoute?: RoutingRoute;
   @state() errorCode?: ApiErrorCode;
+
+  get #apiLanguage(): SimpleLocale {
+    return resolveLocale(this.locale);
+  }
+
+  get #isLoading(): boolean {
+    return this.abortController !== undefined;
+  }
 
   /** Helps to trigger logic only after this instance gets fully initialized */
   #isInitialized = false;
@@ -50,14 +71,6 @@ export class MaptilerRoutingRouter extends LitElement {
     this.selectedRoute = route;
   }
 
-  #getApiLanguage(): SimpleLocale {
-    let locale: string | string[] = this.locale;
-    if (Array.isArray(locale)) {
-      locale = locale[locale.length - 1];
-    }
-    return locale.split(/\W/)[0] as SimpleLocale;
-  }
-
   async #requestRoutes() {
     if (!this.input) {
       this.result = undefined;
@@ -65,34 +78,42 @@ export class MaptilerRoutingRouter extends LitElement {
     }
 
     try {
-      const promise = routing.directionsPost({
-        locations: this.input.locations,
-        profile: this.input.profile,
-        response: {
-          units: this.distanceUnit,
-          language: this.#getApiLanguage(),
-          alternates: 2,
-        },
-        departureTime: this.input.departureTime,
-        profileOptions: this.input.carOptions,
-      });
+      this.abortController?.abort();
+      this.abortController = new AbortController();
 
-      this.loadingPromise = promise;
-      const result = await promise;
-      if (this.loadingPromise !== promise) return;
-      this.result = result;
+      this.result = await routing.directionsPost(
+        {
+          locations: this.input.locations,
+          profile: this.input.profile,
+          response: {
+            units: this.distanceUnit,
+            language: this.#apiLanguage,
+            alternates: 2,
+          },
+          departureTime: this.input.departureTime,
+          profileOptions: this.input.profileOptions,
+        },
+        {
+          signal: this.abortController.signal,
+        },
+      );
     } catch (err: unknown) {
-      if (err instanceof ServiceError) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        // ignore
+      } else if (err instanceof ServiceError) {
         const res = (await err.res.json()) as { code: string; message: string };
         this.errorCode = res.code as ApiErrorCode;
-        console.error("[@maptiler/routing-control] Error when fetching routing results:", res.message);
+        console.error("[@maptiler/routing-control] Error when fetching routing results:", res.code, res.message);
+      } else if (err instanceof TypeError) {
+        this.errorCode = "MT_NETWORK_ERROR";
+        console.error("[@maptiler/routing-control] Network error when fetching routing results");
       } else {
         throw err;
       }
     }
   }
 
-  willUpdate(changedProperties: Map<string, unknown>) {
+  willUpdate(changedProperties: Map<Prop, unknown>) {
     if (!this.#isInitialized) return;
 
     if ((["input", "distanceUnit", "locale"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
@@ -103,14 +124,16 @@ export class MaptilerRoutingRouter extends LitElement {
       }
     }
 
-    if ((["loadingPromise"] satisfies Prop[]).some((prop) => changedProperties.has(prop)) && this.loadingPromise) {
-      this.result = undefined;
-      this.errorCode = undefined;
+    if ((["abortController"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
+      if (this.abortController) {
+        this.result = undefined;
+        this.errorCode = undefined;
+      }
     }
 
     if ((["result"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
       if (this.result) {
-        this.loadingPromise = undefined;
+        this.abortController = undefined;
         this.selectedRoute = this.result.route;
       } else {
         this.selectedRoute = undefined;
@@ -118,7 +141,7 @@ export class MaptilerRoutingRouter extends LitElement {
     }
 
     if ((["errorCode"] satisfies Prop[]).some((prop) => changedProperties.has(prop)) && this.errorCode) {
-      this.loadingPromise = undefined;
+      this.abortController = undefined;
     }
   }
 
@@ -128,12 +151,17 @@ export class MaptilerRoutingRouter extends LitElement {
       <maptiler-routing-configuration
         .apiKey=${config.apiKey}
         .locale=${this.locale}
+        .geocodingLanguage=${this.#apiLanguage}
+        .profileDisplayMode=${this.profileDisplayMode}
+        .profiles=${this.profiles}
         @configvalid=${this.#handleConfigurationValid}
         @configinvalid=${this.#handleConfigurationInvalid}
       ></maptiler-routing-configuration>
 
+      <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
+
       ${this.errorCode
-        ? `ERROR ${this.errorCode}`
+        ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
         : this.result !== undefined
           ? html`
               <maptiler-routing-route-tile
@@ -169,8 +197,16 @@ export class MaptilerRoutingRouter extends LitElement {
                 `,
               )}
             `
-          : this.loadingPromise
-            ? "LOADING"
+          : this.#isLoading
+            ? html`
+                ${[0, 1, 2].map(
+                  () => html`
+                    <maptiler-routing-skeleton
+                      class="route-tile-skeleton ${this.input?.profile === "car" || this.input?.profile === "truck" ? "with-notes" : ""}"
+                    ></maptiler-routing-skeleton>
+                  `,
+                )}
+              `
             : nothing}
     `;
     /* eslint-enable @typescript-eslint/unbound-method, @typescript-eslint/no-non-null-assertion */

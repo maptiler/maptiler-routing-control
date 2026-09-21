@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.4em;
+  gap: 0.6em;
+}
+
+.error-heading {
+  font-size: 1.5em;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-primary-dark);
+}
+
+.error-text {
+  text-align: center;
+  color: var(--color-primary-gray);
+}

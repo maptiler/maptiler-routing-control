@@ -7,16 +7,37 @@
   position: relative;
   display: inline-block;
   width: 100%;
+  height: 100%;
 }
 
 .trigger-button {
   width: 100%;
+  height: 100%;
   --btn-border-radius: 0.5em;
+}
+
+.trigger-button > div {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 :host([open]) .trigger-button {
   --btn-border-radius: 0.5rem 0.5rem 0 0;
   --btn-border-width: 1px 1px 0 1px;
+}
+
+:host([open]) .trigger-button::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 1px;
+  right: 1px;
+  height: 1px;
+  z-index: 11;
+  background: var(--btn-selected-bg, var(--color-background-surface2));
 }
 
 .caret {
@@ -34,15 +55,13 @@
   position: absolute;
   top: 100%;
   left: 0;
-  right: 0;
+  width: max-content;
+  min-width: 100%;
   z-index: 10;
   box-sizing: border-box;
 
   background-color: var(--color-background-surface1);
-  border-left: 1px solid var(--color-border-emphasis);
-  border-right: 1px solid var(--color-border-emphasis);
-  border-bottom: 1px solid var(--color-border-emphasis);
-  border-top: none;
+  border: 1px solid var(--color-border-emphasis);
   border-radius: 0 0 0.5em 0.5em;
 
   flex-direction: column;
@@ -56,6 +75,7 @@
   display: flex;
   align-items: center;
   width: 100%;
+  box-sizing: border-box;
 
   padding: var(--btn-padding, 0.5em 1em);
   font-family: var(--btn-font-family, inherit);
@@ -69,11 +89,14 @@
   border: none;
   border-radius: 0;
   text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .option:hover {
   color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-hover-bg, var(--color-background-surface2));
+  background-color: var(--btn-hover-bg, var(--color-background-surface1-hover));
 }
 
 .option.selected {

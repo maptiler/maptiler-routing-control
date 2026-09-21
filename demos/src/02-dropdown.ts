@@ -6,7 +6,7 @@ const select = document.querySelector("maptiler-routing-select")!;
 select.options = [
   { label: "Fast", value: "fastest" },
   { label: "Short", value: "shortest" },
-  { label: "Balanced", value: "balanced" },
+  { label: "Very much balanced", value: "balanced" },
 ];
 
 select.value = "fastest";

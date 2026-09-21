@@ -1,16 +1,31 @@
-import type { RoutingAvoidances, RoutingCarOptions, RoutingDistanceUnit, RoutingInstructionsLanguage, RoutingLocation, RoutingProfile } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
+import type {
+  RoutingAvoidances,
+  RoutingBicycleOptions,
+  RoutingCarOptions,
+  RoutingDistanceUnit,
+  RoutingInstructionsLanguage,
+  RoutingLocation,
+  RoutingPedestrianOptions,
+  RoutingProfile,
+  RoutingTruckOptions,
+} from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
 
 export type Location = Pick<RoutingLocation, "lon" | "lat">;
 export type SimpleLocale = RoutingInstructionsLanguage;
 export type ExtendedLocale = `${RoutingInstructionsLanguage}-${string}`;
 export type Locale = SimpleLocale | ExtendedLocale | [...string[], SimpleLocale | ExtendedLocale];
 export type DistanceUnit = RoutingDistanceUnit;
+export type ProfileDisplayMode = "icon" | "text" | "both";
 export type Profile = RoutingProfile;
 export type CarOptions = RoutingCarOptions & { mode: NonNullable<RoutingCarOptions["mode"]> };
+export type TruckOptions = RoutingTruckOptions;
+export type BicycleOptions = RoutingBicycleOptions & { type: NonNullable<RoutingBicycleOptions["type"]> };
+export type PedestrianOptions = RoutingPedestrianOptions;
 export type Avoidances = RoutingAvoidances;
 
 // @TODO consider moving this to client.js, although it is not part of OpenApi definitions
 export type ApiErrorCode =
+  | "MT_NETWORK_ERROR"
   | "MT_MAX_AVOID_LOCATIONS_LIMIT"
   | "MT_MAX_LOCATIONS_LIMIT"
   | "MT_MIN_LOCATIONS_LIMIT"

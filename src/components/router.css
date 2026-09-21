@@ -12,3 +12,28 @@
 
   font-size: 0.875rem;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.route-tile-skeleton {
+  border-radius: var(--route-tile-border-radius, 0.75em);
+  height: 8.35em;
+}
+
+.route-tile-skeleton.with-notes {
+  height: 9.7em;
+}
+
+maptiler-routing-error {
+  margin-block: auto;
+}

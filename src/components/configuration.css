@@ -6,22 +6,39 @@
   background: var(--color-background-surface1);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .profile {
   width: 100%;
   gap: 0.25rem;
 }
 
 .profile maptiler-routing-button {
-  flex: 1 1 25%;
+  flex: 1 1 auto;
 
   --btn-font-size: 0.875rem;
-  --btn-padding: 0.5rem 1rem 0.5rem 0.75rem;
-  --btn-gap: 0.5rem;
+  --btn-padding: 0.6em;
+  --btn-gap: 0.6em;
 }
 
-.profile maptiler-routing-means-of-transport-icon {
+.profile maptiler-routing-profile-icon {
   align-self: center;
   justify-self: center;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
 }
 
 maptiler-routing-select,
@@ -60,11 +77,11 @@ maptiler-geocoder::part(input-group) {
 }
 
 maptiler-geocoder:hover::part(input-group) {
-  background-color: var(--color-background-surface2);
+  background-color: var(--color-background-surface1-hover);
 }
 
 maptiler-geocoder::part(input-group):focus-within {
-  background-color: var(--color-background-surface2);
+  background-color: var(--color-background-surface1-hover);
   border-color: var(--color-border-focus);
   outline: 0;
 }
@@ -90,6 +107,40 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
   --btn-color: var(--color-border-emphasis);
 }
 
+.hamburger-icon-button::part(button) {
+  cursor: grab;
+  /* Prevent the browser's native touch-scroll gesture from hijacking a touch drag started on the handle. */
+  touch-action: none;
+}
+
+.hamburger-icon-button::part(button):active {
+  cursor: grabbing;
+}
+
+.location {
+  border-radius: 0.25em;
+}
+
+.location.dragging {
+  position: relative;
+  z-index: 5;
+  background: var(--color-background-surface1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/*
+ * While dragging, the row is repositioned via `transform`, so the pointer often ends up no longer
+ * physically over the handle - real hover then toggles on/off as the row moves, causing flicker.
+ * Force the "grabbed" look explicitly and take the handle out of hit-testing so `:hover` can never
+ * re-match it mid-drag.
+ */
+.location.dragging .hamburger-icon-button::part(button) {
+  color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
+  background-color: var(--btn-hover-bg, var(--color-background-surface1-hover));
+  cursor: grabbing;
+  pointer-events: none;
+}
+
 .delete-icon-button {
   flex: 0 0 auto;
   --btn-padding: 0.25em;
@@ -103,12 +154,17 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
 .profile-config {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
   gap: 0.5em;
 }
 
-.profile-config maptiler-routing-select,
-.profile-config maptiler-routing-dropdown {
-  flex-grow: 1;
+.profile-config > * {
+  flex: 1 1 auto;
+}
+
+.profile-config maptiler-routing-departure-time {
+  min-width: 10em;
 }
 
 .option {
@@ -118,4 +174,15 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
   justify-content: space-between;
   gap: 1.5em;
   padding: 0.6em 0.825em;
+}
+
+.option-note {
+  max-width: 15em;
+  padding: 0.6em 0.825em;
+  white-space: normal;
+  color: var(--color-primary-gray);
+}
+
+.option-note-content {
+  font-size: 0.9em;
 }

@@ -1,11 +1,12 @@
 import { LitElement, css, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import type { Locale } from "../types.js";
+import { localeConverter, t } from "../i18n/index.ts";
+import type { Locale } from "../types.ts";
 import styles from "./departure-time.css?inline";
 
-import "./button.js";
-import "./icons/detail-icon.js";
+import "./button.ts";
+import "./icons/detail-icon.ts";
 
 type Prop = keyof MaptilerRoutingDepartureTime;
 
@@ -17,7 +18,7 @@ export class MaptilerRoutingDepartureTime extends LitElement {
   `;
 
   @property({ type: Object }) departureTime?: Date;
-  @property({ type: Object }) locale?: Locale;
+  @property({ converter: localeConverter }) locale?: Locale;
 
   /** Helps to trigger logic only after this instance gets fully initialized */
   #isInitialized = false;
@@ -76,25 +77,25 @@ export class MaptilerRoutingDepartureTime extends LitElement {
     const departureTime = this.departureTime ?? new Date();
     const now = new Date();
     const isToday = departureTime.getFullYear() === now.getFullYear() && departureTime.getMonth() === now.getMonth() && departureTime.getDate() === now.getDate();
-    const isNow = departureTime.getHours() === now.getHours() && departureTime.getMinutes() === now.getMinutes();
-    const isMidnight = departureTime.getHours() === 0 && departureTime.getMinutes() === 0;
+    const isNow = isToday && departureTime.getHours() === now.getHours() && departureTime.getMinutes() === now.getMinutes();
+    const formattedDateTime = departureTime.toLocaleString(this.locale, { day: "numeric", month: "numeric", hour: "numeric", minute: "numeric" });
     const formattedDate = departureTime.toLocaleDateString(this.locale, { day: "numeric", month: "numeric" });
     const formattedTime = departureTime.toLocaleTimeString(this.locale, { hour: "numeric", minute: "numeric" });
 
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
-      <maptiler-routing-dropdown label=${isNow ? "Now" : isToday ? formattedTime : formattedDate}>
+      <maptiler-routing-dropdown label=${isNow ? t("now", this.locale) : isToday ? formattedTime : formattedDateTime}>
         <div class="option date">
-          <maptiler-routing-button plain class="caret-button" @click=${this.#handlePreviousDayClick} ?disabled=${isToday}>
+          <maptiler-routing-button plain class="caret-button" @click=${this.#handlePreviousDayClick}>
             <maptiler-routing-caret-icon slot="icon-start" type="left"></maptiler-routing-caret-icon>
           </maptiler-routing-button>
-          <div class="label">${isToday ? "Today" : formattedDate}</div>
+          <div class="label">${isToday ? t("today", this.locale) : formattedDate}</div>
           <maptiler-routing-button plain class="caret-button" @click=${this.#handleNextDayClick}>
             <maptiler-routing-caret-icon slot="icon-start" type="right"></maptiler-routing-caret-icon>
           </maptiler-routing-button>
         </div>
         <div class="option time">
-          <maptiler-routing-button plain class="caret-button" @click=${this.#handlePreviousTimeClick} ?disabled=${isToday && isMidnight}>
+          <maptiler-routing-button plain class="caret-button" @click=${this.#handlePreviousTimeClick}>
             <maptiler-routing-caret-icon slot="icon-start" type="left"></maptiler-routing-caret-icon>
           </maptiler-routing-button>
           <div class="label">${formattedTime}</div>
@@ -104,7 +105,7 @@ export class MaptilerRoutingDepartureTime extends LitElement {
         </div>
         <maptiler-routing-button plain @click=${this.#handleNowClick} class="now-button">
           <maptiler-routing-add-icon slot="icon-start"></maptiler-routing-add-icon>
-          Now
+          ${t("now", this.locale)}
         </maptiler-routing-button>
       </maptiler-routing-dropdown>
     `;

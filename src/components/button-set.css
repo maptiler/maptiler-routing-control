@@ -9,6 +9,6 @@
   --btn-border-style: none;
   --btn-color: var(--color-primary-dark);
   --btn-bg: transparent;
-  --btn-hover-bg: #e4ecff;
+  --btn-hover-bg: var(--color-background-surface2-hover);
   --btn-selected-bg: var(--color-background-surface1);
 }
