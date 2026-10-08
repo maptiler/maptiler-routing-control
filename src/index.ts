@@ -5,6 +5,7 @@ export * from "./components/configuration";
 export * from "./components/dropdown";
 export * from "./components/error";
 export * from "./components/marker";
+export * from "./components/route-detail";
 export * from "./components/router";
 export * from "./components/select";
 export * from "./components/skeleton";

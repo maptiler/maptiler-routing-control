@@ -10,6 +10,7 @@ import styles from "./router.css?inline";
 import "./configuration.ts";
 import type { MaptilerRoutingConfiguration } from "./configuration.ts";
 import "./error.ts";
+import "./route-detail.ts";
 import "./route-tile.ts";
 import "./skeleton.ts";
 
@@ -42,6 +43,7 @@ export class MaptilerRoutingRouter extends LitElement {
   @state() abortController?: AbortController;
   @state() result?: RoutingResponse;
   @state() selectedRoute?: RoutingRoute;
+  @state() showDetail: boolean = false;
   @state() errorCode?: ApiErrorCode;
 
   get #apiLanguage(): SimpleLocale {
@@ -69,6 +71,11 @@ export class MaptilerRoutingRouter extends LitElement {
 
   #handleRouteTileOuterClick(route: RoutingRoute) {
     this.selectedRoute = route;
+  }
+
+  #handleRouteTileInnerClick(route: RoutingRoute) {
+    this.selectedRoute = route;
+    this.showDetail = true;
   }
 
   async #requestRoutes() {
@@ -145,72 +152,87 @@ export class MaptilerRoutingRouter extends LitElement {
     if ((["errorCode"] satisfies Prop[]).some((prop) => changedProperties.has(prop)) && this.errorCode) {
       this.abortController = undefined;
     }
+
+    if ((["selectedRoute"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
+      this.showDetail = false;
+    }
   }
 
   render() {
     /* eslint-disable @typescript-eslint/unbound-method, @typescript-eslint/no-non-null-assertion */
-    return html`
-      <maptiler-routing-configuration
-        .apiKey=${config.apiKey}
-        .locale=${this.locale}
-        .geocodingLanguage=${this.#apiLanguage}
-        .profileDisplayMode=${this.profileDisplayMode}
-        .profiles=${this.profiles}
-        @configvalid=${this.#handleConfigurationValid}
-        @configinvalid=${this.#handleConfigurationInvalid}
-      ></maptiler-routing-configuration>
+    return this.showDetail
+      ? html`
+          <maptiler-routing-route-detail
+            .route=${this.selectedRoute}
+            .distanceUnit=${this.distanceUnit}
+            .locale=${this.locale}
+            @back=${() => {
+              this.showDetail = false;
+            }}
+          ></maptiler-routing-route-detail>
+        `
+      : html`
+          <maptiler-routing-configuration
+            .apiKey=${config.apiKey}
+            .locale=${this.locale}
+            .geocodingLanguage=${this.#apiLanguage}
+            .profileDisplayMode=${this.profileDisplayMode}
+            .profiles=${this.profiles}
+            @configvalid=${this.#handleConfigurationValid}
+            @configinvalid=${this.#handleConfigurationInvalid}
+          ></maptiler-routing-configuration>
 
-      <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
+          <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
 
-      ${this.errorCode
-        ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
-        : this.result !== undefined
-          ? html`
-              <maptiler-routing-route-tile
-                ?selected=${this.result.route === this.selectedRoute}
-                .route=${this.result.route}
-                .distanceUnit=${this.distanceUnit}
-                .locale=${this.locale}
-                .profile=${this.input?.profile}
-                .departureTime=${this.input?.departureTime}
-                @outerclick=${() => {
-                  this.#handleRouteTileOuterClick(this.result!.route);
-                }}
-                @innerclick=${() => {
-                  console.log("SSD clicked on route inner", this.result?.route);
-                }}
-              ></maptiler-routing-route-tile>
-              ${this.result.alternates?.map(
-                (route) => html`
+          ${this.errorCode
+            ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
+            : this.result !== undefined
+              ? html`
                   <maptiler-routing-route-tile
-                    ?selected=${route === this.selectedRoute}
-                    .route=${route}
+                    ?selected=${this.result.route === this.selectedRoute}
+                    .route=${this.result.route}
                     .distanceUnit=${this.distanceUnit}
                     .locale=${this.locale}
                     .profile=${this.input?.profile}
                     .departureTime=${this.input?.departureTime}
                     @outerclick=${() => {
-                      this.#handleRouteTileOuterClick(route);
+                      this.#handleRouteTileOuterClick(this.result!.route);
                     }}
                     @innerclick=${() => {
-                      console.log("SSD clicked on route inner", route);
+                      this.#handleRouteTileInnerClick(this.result!.route);
                     }}
                   ></maptiler-routing-route-tile>
-                `,
-              )}
-            `
-          : this.#isLoading
-            ? html`
-                ${[0, 1, 2].map(
-                  () => html`
-                    <maptiler-routing-skeleton
-                      class="route-tile-skeleton ${this.input?.profile === "car" || this.input?.profile === "truck" ? "with-notes" : ""}"
-                    ></maptiler-routing-skeleton>
-                  `,
-                )}
-              `
-            : nothing}
-    `;
+                  ${this.result.alternates?.map(
+                    (route) => html`
+                      <maptiler-routing-route-tile
+                        ?selected=${route === this.selectedRoute}
+                        .route=${route}
+                        .distanceUnit=${this.distanceUnit}
+                        .locale=${this.locale}
+                        .profile=${this.input?.profile}
+                        .departureTime=${this.input?.departureTime}
+                        @outerclick=${() => {
+                          this.#handleRouteTileOuterClick(route);
+                        }}
+                        @innerclick=${() => {
+                          this.#handleRouteTileInnerClick(route);
+                        }}
+                      ></maptiler-routing-route-tile>
+                    `,
+                  )}
+                `
+              : this.#isLoading
+                ? html`
+                    ${[0, 1, 2].map(
+                      () => html`
+                        <maptiler-routing-skeleton
+                          class="route-tile-skeleton ${this.input?.profile === "car" || this.input?.profile === "truck" ? "with-notes" : ""}"
+                        ></maptiler-routing-skeleton>
+                      `,
+                    )}
+                  `
+                : nothing}
+        `;
     /* eslint-enable @typescript-eslint/unbound-method, @typescript-eslint/no-non-null-assertion */
   }
 }

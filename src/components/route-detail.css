@@ -1,0 +1,64 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  color: var(--color-primary-dark);
+}
+
+.header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75em;
+  background-color: var(--color-background-surface2);
+  padding: 0.6em;
+  border-radius: 0.6em;
+}
+
+.back-button {
+  flex-shrink: 0;
+  --btn-padding: 0.5em;
+  --btn-color: var(--color-primary-gray);
+  --btn-hover-color: var(--color-background-surface2-hover);
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  display: flex;
+  flex-direction: row;
+  align-items: start;
+  gap: 1.2em;
+  padding: 1.2em 0.6em 1em 1.2em;
+  border-bottom: 1px solid var(--color-border-separator);
+}
+
+.step-icon {
+  flex-shrink: 0;
+  color: var(--color-primary-gray);
+}
+
+.step-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  min-width: 0;
+}
+
+.step-instruction {
+  font-size: 1.075em;
+}
+
+.step-length {
+  color: var(--color-primary-gray);
+}
