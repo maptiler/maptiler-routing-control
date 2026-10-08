@@ -6,6 +6,7 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import "@maptiler/geocoding-control";
 import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
+import { Map as SDKMap, config } from "@maptiler/sdk";
 import { localeConverter, t, type Translations } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
 import type { Avoidances, BicycleOptions, CarOptions, Locale, Location, PedestrianOptions, Profile, ProfileDisplayMode, SimpleLocale, TruckOptions } from "../types.ts";
@@ -87,6 +88,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
   @property({ type: Object }) departureTime?: Date;
   @property({ converter: localeConverter }) locale?: Locale;
   @property({ type: Object }) geocodingLanguage?: SimpleLocale;
+  @property() session?: boolean | null;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM
   @state() locations: InternalLocation[] = [{ id: 1 }, { id: 2 }];
@@ -443,6 +445,11 @@ export class MaptilerRoutingConfiguration extends LitElement {
                     .placeholder=${first ? t("locationPlaceholderFrom", this.locale) : last ? t("locationPlaceholderTo", this.locale) : t("locationPlaceholderStop", this.locale)}
                     .types=${["municipality", "municipal_district", "locality", "neighbourhood", "place", "postal_code", "address", "road", "poi"]}
                     .language=${this.geocodingLanguage}
+                    .adjustUrl=${(url: URL) => {
+                      if (config.session ? this.session !== false : this.session === true) {
+                        url.searchParams.append("mtsid", SDKMap.prototype.getMaptilerSessionId());
+                      }
+                    }}
                     @pick=${(event: MaptilerGeocoderEvent.PickEvent) => {
                       this.updateLocation(id, event.detail.feature);
                     }}

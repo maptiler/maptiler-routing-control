@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
-import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
+import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
 import { DEFAULT_LOCALE, localeConverter, resolveLocale, t } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
 import type { ApiErrorCode, DistanceUnit, Locale, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
@@ -94,7 +94,9 @@ export class MaptilerRoutingRouter extends LitElement {
           profileOptions: this.input.profileOptions,
         },
         {
-          signal: this.abortController.signal,
+          fetchExtras: {
+            signal: this.abortController.signal,
+          },
         },
       );
     } catch (err: unknown) {

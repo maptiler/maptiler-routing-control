@@ -8,7 +8,7 @@ import type {
   RoutingPedestrianOptions,
   RoutingProfile,
   RoutingTruckOptions,
-} from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
+} from "@maptiler/sdk";
 
 export type Location = Pick<RoutingLocation, "lon" | "lat">;
 export type SimpleLocale = RoutingInstructionsLanguage;

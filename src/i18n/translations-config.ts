@@ -23,7 +23,7 @@ class TranslationsConfig {
   }
 }
 
-/** Global, singleton translations config — set overrides once before rendering, similar to `@maptiler/client`'s `config`. */
+/** Global, singleton translations config — set overrides once before rendering, similar to `@maptiler/sdk`'s `config`. */
 export const translationsConfig = new TranslationsConfig();
 
 export function t(key: keyof Translations, locale?: Locale): string {
