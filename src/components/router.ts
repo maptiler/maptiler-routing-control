@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { cache } from "lit/directives/cache.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
 import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.ts";
@@ -221,63 +222,65 @@ export class MaptilerRoutingRouter extends LitElement {
 
   render() {
     /* eslint-disable @typescript-eslint/unbound-method */
-    return this.showDetail
-      ? html`
-          <maptiler-routing-route-detail
-            .route=${this.selectedRoute}
-            .distanceUnit=${this.distanceUnit}
-            .locale=${this.locale}
-            @back=${() => {
-              this.showDetail = false;
-            }}
-          ></maptiler-routing-route-detail>
-        `
-      : html`
-          <maptiler-routing-configuration
-            .apiKey=${config.apiKey}
-            .locale=${this.locale}
-            .geocodingLanguage=${this.#apiLanguage}
-            .profileDisplayMode=${this.profileDisplayMode}
-            .profiles=${this.profiles}
-            @configvalid=${this.#handleConfigurationValid}
-            @configinvalid=${this.#handleConfigurationInvalid}
-          ></maptiler-routing-configuration>
+    return cache(
+      this.showDetail
+        ? html`
+            <maptiler-routing-route-detail
+              .route=${this.selectedRoute}
+              .distanceUnit=${this.distanceUnit}
+              .locale=${this.locale}
+              @back=${() => {
+                this.showDetail = false;
+              }}
+            ></maptiler-routing-route-detail>
+          `
+        : html`
+            <maptiler-routing-configuration
+              .apiKey=${config.apiKey}
+              .locale=${this.locale}
+              .geocodingLanguage=${this.#apiLanguage}
+              .profileDisplayMode=${this.profileDisplayMode}
+              .profiles=${this.profiles}
+              @configvalid=${this.#handleConfigurationValid}
+              @configinvalid=${this.#handleConfigurationInvalid}
+            ></maptiler-routing-configuration>
 
-          <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
+            <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
 
-          ${this.errorCode
-            ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
-            : this.routes.length > 0
-              ? this.routes.map(
-                  (route) => html`
-                    <maptiler-routing-route-tile
-                      ?selected=${route === this.selectedRoute}
-                      .route=${route}
-                      .distanceUnit=${this.distanceUnit}
-                      .locale=${this.locale}
-                      .profile=${this.input?.profile}
-                      .departureTime=${this.input?.departureTime}
-                      @outerclick=${() => {
-                        this.#handleRouteTileOuterClick(route);
-                      }}
-                      @innerclick=${() => {
-                        this.#handleRouteTileInnerClick(route);
-                      }}
-                    ></maptiler-routing-route-tile>
-                  `,
-                )
-              : this.#isLoading
-                ? html`
-                    ${[0, 1, 2].map(
-                      () => html`
-                        <maptiler-routing-skeleton
-                          class="route-tile-skeleton ${this.input?.profile === "car" || this.input?.profile === "truck" ? "with-notes" : ""}"
-                        ></maptiler-routing-skeleton>
-                      `,
-                    )}
-                  `
-                : nothing}
-        `;
+            ${this.errorCode
+              ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
+              : this.routes.length > 0
+                ? this.routes.map(
+                    (route) => html`
+                      <maptiler-routing-route-tile
+                        ?selected=${route === this.selectedRoute}
+                        .route=${route}
+                        .distanceUnit=${this.distanceUnit}
+                        .locale=${this.locale}
+                        .profile=${this.input?.profile}
+                        .departureTime=${this.input?.departureTime}
+                        @outerclick=${() => {
+                          this.#handleRouteTileOuterClick(route);
+                        }}
+                        @innerclick=${() => {
+                          this.#handleRouteTileInnerClick(route);
+                        }}
+                      ></maptiler-routing-route-tile>
+                    `,
+                  )
+                : this.#isLoading
+                  ? html`
+                      ${[0, 1, 2].map(
+                        () => html`
+                          <maptiler-routing-skeleton
+                            class="route-tile-skeleton ${this.input?.profile === "car" || this.input?.profile === "truck" ? "with-notes" : ""}"
+                          ></maptiler-routing-skeleton>
+                        `,
+                      )}
+                    `
+                  : nothing}
+          `,
+    );
     /* eslint-enable @typescript-eslint/unbound-method */
   }
 }
