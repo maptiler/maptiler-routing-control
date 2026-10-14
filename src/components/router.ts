@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
-import { DEFAULT_LOCALE, localeConverter, resolveLocale, t } from "../i18n/index.ts";
+import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
 import type { ApiErrorCode, DistanceUnit, Locale, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
@@ -39,7 +39,14 @@ export class MaptilerRoutingRouter extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: String }) distanceUnit: DistanceUnit = "km";
+  #distanceUnit?: DistanceUnit;
+  @property({ type: String })
+  get distanceUnit(): DistanceUnit {
+    return this.#distanceUnit ?? resolveDistanceUnit(this.locale);
+  }
+  set distanceUnit(value: DistanceUnit) {
+    this.#distanceUnit = value;
+  }
   @property({ converter: localeConverter }) locale: Locale = DEFAULT_LOCALE;
   @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
   #profiles: Profile[] = [...ALL_PROFILES];
@@ -158,7 +165,7 @@ export class MaptilerRoutingRouter extends LitElement {
     if (!this.#isInitialized) return;
 
     if ((["input", "distanceUnit", "locale"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
-      if (this.input) {
+      if (this.input && this.input.locations.length >= 2) {
         void this.#requestRoutes();
       } else {
         this.result = undefined;

@@ -22,7 +22,7 @@ export type MaptilerRoutingControlOptions = {
   /**
    * Unit used for distances in the UI and requested from the API.
    *
-   * Default: `"km"`.
+   * Default: `"mi"` if locale is set to United States/Myanmar/Liberia, `"km"` otherwise.
    */
   distanceUnit?: DistanceUnit;
 
