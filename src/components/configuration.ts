@@ -9,7 +9,19 @@ import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control
 import { Map as SDKMap, config } from "@maptiler/sdk";
 import { localeConverter, t, type Translations } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
-import type { Avoidances, BicycleOptions, CarOptions, Locale, Location, PedestrianOptions, Profile, ProfileDisplayMode, SimpleLocale, TruckOptions } from "../types.ts";
+import type {
+  Avoidances,
+  BicycleOptions,
+  CarOptions,
+  Locale,
+  Location,
+  PedestrianOptions,
+  Profile,
+  ProfileDisplayMode,
+  ProfileSelection,
+  SimpleLocale,
+  TruckOptions,
+} from "../types.ts";
 import styles from "./configuration.css?inline";
 
 import "./button-set.ts";
@@ -35,15 +47,8 @@ const PROFILE_LABEL_KEYS: Record<Profile, keyof Translations> = {
 };
 
 export declare namespace MaptilerRoutingConfiguration {
-  export interface Config {
-    locations: Array<Location | undefined>;
-    profile: Profile;
-    departureTime?: string;
-    profileOptions: CarOptions | TruckOptions | BicycleOptions | PedestrianOptions;
-  }
-  export interface ValidConfig extends Config {
-    locations: Location[];
-  }
+  export type Config = { locations: Array<Location | undefined>; departureTime?: string } & ProfileSelection;
+  export type ValidConfig = { locations: Location[]; departureTime?: string } & ProfileSelection;
 
   export type ConfigChangeEvent = CustomEvent<Config>;
   export type ConfigValidEvent = CustomEvent<ValidConfig>;
@@ -279,11 +284,11 @@ export class MaptilerRoutingConfiguration extends LitElement {
     this.departureTime = event.detail.value;
   }
 
-  #getActiveProfileOptions(): CarOptions | TruckOptions | BicycleOptions | PedestrianOptions {
-    if (this.profile === "truck") return { ...this.truckOptions, avoidances: this.avoidances };
-    if (this.profile === "bicycle") return this.bicycleOptions;
-    if (this.profile === "pedestrian") return this.pedestrianOptions;
-    return { ...this.carOptions, avoidances: this.avoidances };
+  #getProfileSelection(): ProfileSelection {
+    if (this.profile === "truck") return { profile: "truck", profileOptions: { ...this.truckOptions, avoidances: this.avoidances } };
+    if (this.profile === "bicycle") return { profile: "bicycle", profileOptions: this.bicycleOptions };
+    if (this.profile === "pedestrian") return { profile: "pedestrian", profileOptions: this.pedestrianOptions };
+    return { profile: "car", profileOptions: { ...this.carOptions, avoidances: this.avoidances } };
   }
 
   #handleCarOptionsModeChange(event: CustomEvent<{ value: CarOptions["mode"] }>) {
@@ -340,9 +345,8 @@ export class MaptilerRoutingConfiguration extends LitElement {
         new CustomEvent("configchange", {
           detail: {
             locations: transformedLocations,
-            profile: this.profile,
             departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
-            profileOptions: this.#getActiveProfileOptions(),
+            ...this.#getProfileSelection(),
           },
           bubbles: true,
           composed: true,
@@ -354,9 +358,8 @@ export class MaptilerRoutingConfiguration extends LitElement {
           new CustomEvent("configvalid", {
             detail: {
               locations: transformedLocations,
-              profile: this.profile,
               departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
-              profileOptions: this.#getActiveProfileOptions(),
+              ...this.#getProfileSelection(),
             },
             bubbles: true,
             composed: true,
@@ -367,9 +370,8 @@ export class MaptilerRoutingConfiguration extends LitElement {
           new CustomEvent("configinvalid", {
             detail: {
               locations: transformedLocations,
-              profile: this.profile,
               departureTime: this.departureTime && this.#getDepartureTimeAsISOString(this.departureTime),
-              profileOptions: this.#getActiveProfileOptions(),
+              ...this.#getProfileSelection(),
             },
             bubbles: true,
             composed: true,

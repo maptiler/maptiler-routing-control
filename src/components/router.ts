@@ -90,15 +90,12 @@ export class MaptilerRoutingRouter extends LitElement {
 
       this.result = await routing.directionsPost(
         {
-          locations: this.input.locations,
-          profile: this.input.profile,
+          ...this.input,
           response: {
             units: this.distanceUnit,
             language: this.#apiLanguage,
             alternates: 2,
           },
-          departureTime: this.input.departureTime,
-          profileOptions: this.input.profileOptions,
         },
         {
           fetchExtras: {

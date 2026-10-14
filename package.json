@@ -55,7 +55,7 @@
   "devDependencies": {
     "@canvas/image-data": "^1.1.0",
     "@maptiler/geocoding-control": "3.1.0-rc.3",
-    "@maptiler/sdk": "^4.2.0-rc.1",
+    "@maptiler/sdk": "5.0.0-beta.m-r.1",
     "@types/node": "ts5.9",
     "@vitest/browser-playwright": "^4.1.8",
     "dotenv": "^16.6.1",
@@ -75,7 +75,7 @@
     "vitest": "^4.1.8"
   },
   "peerDependencies": {
-    "@maptiler/sdk": "^4.2.0-rc.1"
+    "@maptiler/sdk": "5.0.0-beta.m-r.1"
   },
   "overrides": {
     "@maptiler/geocoding-control": {

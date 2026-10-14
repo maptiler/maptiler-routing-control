@@ -7,6 +7,7 @@ import type {
   RoutingLocation,
   RoutingPedestrianOptions,
   RoutingProfile,
+  RoutingProfileSelection,
   RoutingTruckOptions,
 } from "@maptiler/sdk";
 
@@ -22,6 +23,7 @@ export type TruckOptions = RoutingTruckOptions;
 export type BicycleOptions = RoutingBicycleOptions & { type: NonNullable<RoutingBicycleOptions["type"]> };
 export type PedestrianOptions = RoutingPedestrianOptions;
 export type Avoidances = RoutingAvoidances;
+export type ProfileSelection = Required<RoutingProfileSelection<CarOptions, TruckOptions, BicycleOptions, PedestrianOptions>>;
 
 // @TODO consider moving this to client.js, although it is not part of OpenApi definitions
 export type ApiErrorCode =
