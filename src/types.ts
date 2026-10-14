@@ -1,16 +1,34 @@
 import type {
+  MapTilerMarkerElementOptions,
+  MapTilerMarkerSVGOptions,
   RoutingAvoidances,
+  RoutingBBox,
   RoutingBicycleOptions,
   RoutingCarOptions,
   RoutingDistanceUnit,
   RoutingInstructionsLanguage,
   RoutingLocation,
+  RoutingManeuverType,
   RoutingPedestrianOptions,
   RoutingProfile,
   RoutingProfileSelection,
+  RoutingRoute,
+  RoutingRouteLeg,
+  RoutingRouteManeuver,
+  RoutingRouteStep,
+  RoutingSummary,
   RoutingTruckOptions,
 } from "@maptiler/sdk";
 
+export type { Position } from "geojson";
+
+export type Route = RoutingRoute;
+export type RouteSummary = RoutingSummary;
+export type RouteLeg = RoutingRouteLeg;
+export type RouteStep = RoutingRouteStep;
+export type RouteManeuver = RoutingRouteManeuver;
+export type ManeuverType = RoutingManeuverType;
+export type BoundingBox = RoutingBBox;
 export type Location = Pick<RoutingLocation, "lon" | "lat">;
 export type SimpleLocale = RoutingInstructionsLanguage;
 export type ExtendedLocale = `${RoutingInstructionsLanguage}-${string}`;
@@ -24,6 +42,8 @@ export type BicycleOptions = RoutingBicycleOptions & { type: NonNullable<Routing
 export type PedestrianOptions = RoutingPedestrianOptions;
 export type Avoidances = RoutingAvoidances;
 export type ProfileSelection = Required<RoutingProfileSelection<CarOptions, TruckOptions, BicycleOptions, PedestrianOptions>>;
+
+export type MarkerStyle = MapTilerMarkerSVGOptions | MapTilerMarkerElementOptions;
 
 // @TODO consider moving this to client.js, although it is not part of OpenApi definitions
 export type ApiErrorCode =

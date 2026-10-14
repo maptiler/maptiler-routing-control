@@ -2,10 +2,7 @@ import { LitElement, css, svg } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { choose } from "lit/directives/choose.js";
 
-import type { RoutingRouteManeuver } from "@maptiler/sdk";
-
-/** Derived from the SDK so the cases below can't drift from the API's maneuver list. */
-export type ManeuverType = NonNullable<RoutingRouteManeuver["type"]>;
+import type { ManeuverType } from "../../types.ts";
 
 @customElement("maptiler-routing-maneuver-icon")
 export class MaptilerRoutingManeuverIconElement extends LitElement {
