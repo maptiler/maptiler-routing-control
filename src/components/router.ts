@@ -14,6 +14,22 @@ import "./route-detail.ts";
 import "./route-tile.ts";
 import "./skeleton.ts";
 
+export declare namespace MaptilerRoutingRouter {
+  export interface RoutesChange {
+    /** Every route found, the main one first, followed by any alternates. */
+    routes: RoutingRoute[];
+  }
+
+  export interface RouteSelect {
+    /** The route that is now selected. */
+    route: RoutingRoute;
+  }
+
+  export type RoutesChangeEvent = CustomEvent<RoutesChange>;
+  export type RoutesClearEvent = CustomEvent<void>;
+  export type RouteSelectEvent = CustomEvent<RouteSelect>;
+}
+
 type Prop = keyof MaptilerRoutingRouter;
 
 @customElement("maptiler-routing-router")
@@ -64,6 +80,20 @@ export class MaptilerRoutingRouter extends LitElement {
 
   protected firstUpdated() {
     this.#isInitialized = true;
+  }
+
+  /**
+   * Selects one of the routes found, named either by the route itself or by its position in `routes`. Anything
+   * that names none of them - an index out of range, a route from elsewhere - leaves nothing selected.
+   *
+   * A selection made here is reported as `routeselect`, the same as one made by a click on the results.
+   */
+  selectRoute(routeOrIndex: RoutingRoute | number) {
+    if (typeof routeOrIndex === "number") {
+      this.selectedRoute = this.routes[routeOrIndex];
+    } else {
+      this.selectedRoute = this.routes.includes(routeOrIndex) ? routeOrIndex : undefined;
+    }
   }
 
   #handleConfigurationValid(e: MaptilerRoutingConfiguration.ConfigValidEvent) {
@@ -146,8 +176,18 @@ export class MaptilerRoutingRouter extends LitElement {
       if (this.result) {
         this.abortController = undefined;
         this.selectedRoute = this.result.route;
+
+        this.dispatchEvent(
+          new CustomEvent("routeschange", {
+            detail: { routes: this.routes },
+            bubbles: true,
+            composed: true,
+          }) satisfies MaptilerRoutingRouter.RoutesChangeEvent,
+        );
       } else {
         this.selectedRoute = undefined;
+
+        this.dispatchEvent(new CustomEvent("routesclear", { bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesClearEvent);
       }
     }
 
@@ -157,6 +197,18 @@ export class MaptilerRoutingRouter extends LitElement {
 
     if ((["selectedRoute"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
       this.showDetail = false;
+
+      if (this.selectedRoute) {
+        this.dispatchEvent(
+          new CustomEvent("routeselect", {
+            detail: { route: this.selectedRoute },
+            bubbles: true,
+            composed: true,
+          }) satisfies MaptilerRoutingRouter.RouteSelectEvent,
+        );
+      } else {
+        // Covered by `routesclear` above
+      }
     }
   }
 
