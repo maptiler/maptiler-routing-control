@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import styles from "./button.css?inline";
@@ -24,7 +24,7 @@ export class MaptilerRoutingButton extends LitElement {
     });
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     return html`
       <button ?disabled=${this.disabled} part="button" aria-label=${this.ariaLabel ?? nothing}>
         <slot name="icon-start"></slot>

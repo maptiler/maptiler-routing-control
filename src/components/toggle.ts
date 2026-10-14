@@ -34,7 +34,7 @@ export class MaptilerRoutingToggle extends LitElement {
     this.dispatchEvent(new CustomEvent("change"));
   }
 
-  willUpdate() {
+  protected willUpdate() {
     this.setAttribute("aria-checked", this.checked ? "true" : "false");
   }
 }

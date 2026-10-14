@@ -1,4 +1,4 @@
-import { LitElement, css, html, unsafeCSS } from "lit";
+import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { formatDate, formatDateTime, formatTime } from "../format.ts";
@@ -66,7 +66,7 @@ export class MaptilerRoutingDepartureTime extends LitElement {
     this.departureTime = undefined;
   }
 
-  willUpdate(changedProperties: Map<Prop, unknown>) {
+  protected willUpdate(changedProperties: Map<Prop, unknown>) {
     if (!this.#isInitialized) return;
 
     if ((["departureTime"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
@@ -74,7 +74,7 @@ export class MaptilerRoutingDepartureTime extends LitElement {
     }
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     const departureTime = this.departureTime ?? new Date();
     const now = new Date();
     const isToday = departureTime.getFullYear() === now.getFullYear() && departureTime.getMonth() === now.getMonth() && departureTime.getDate() === now.getDate();

@@ -1,4 +1,4 @@
-import { LitElement, css, html, unsafeCSS } from "lit";
+import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import "./button.ts";
@@ -35,7 +35,7 @@ export class MaptilerRoutingDropdown extends LitElement {
     }
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
       <maptiler-routing-button part="button" class="trigger-button" ?disabled=${this.disabled} ?selected=${this.open} @click=${this.toggle} aria-expanded=${this.open}>

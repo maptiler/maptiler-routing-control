@@ -1,4 +1,4 @@
-import { LitElement, css, svg } from "lit";
+import { LitElement, css, svg, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { choose } from "lit/directives/choose.js";
 
@@ -19,7 +19,7 @@ export class MaptilerRoutingCaretIconElement extends LitElement {
 
   @property({ type: String, reflect: true }) type: CaretType = "left";
 
-  render() {
+  protected render(): TemplateResult | symbol {
     return svg`
       <svg width="16" height="16" viewBox="0 0 16 16">
         ${choose(this.type, [

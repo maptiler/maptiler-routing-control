@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { cache } from "lit/directives/cache.js";
 
@@ -164,7 +164,7 @@ export class MaptilerRoutingRouter extends LitElement {
     }
   }
 
-  willUpdate(changedProperties: Map<Prop, unknown>) {
+  protected willUpdate(changedProperties: Map<Prop, unknown>) {
     if (!this.#isInitialized) return;
 
     if ((["input", "distanceUnit", "locale"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
@@ -220,9 +220,9 @@ export class MaptilerRoutingRouter extends LitElement {
     }
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     /* eslint-disable @typescript-eslint/unbound-method */
-    return cache(
+    return html`${cache(
       this.showDetail
         ? html`
             <maptiler-routing-route-detail
@@ -280,7 +280,7 @@ export class MaptilerRoutingRouter extends LitElement {
                     `
                   : nothing}
           `,
-    );
+    )}`;
     /* eslint-enable @typescript-eslint/unbound-method */
   }
 }

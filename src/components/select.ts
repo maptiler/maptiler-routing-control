@@ -1,4 +1,4 @@
-import { LitElement, css, html, unsafeCSS } from "lit";
+import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import "./button.ts";
@@ -48,7 +48,7 @@ export class MaptilerRoutingSelect extends LitElement {
     );
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     /* eslint-disable @typescript-eslint/unbound-method */
     const displayOption = this.options.find((o) => o.value === this.value) ?? (this.options[0] as SelectOption | undefined);
 

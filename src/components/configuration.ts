@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -323,7 +323,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
     return `${String(date.getFullYear())}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
   }
 
-  willUpdate(changedProperties: Map<Prop, unknown>) {
+  protected willUpdate(changedProperties: Map<Prop, unknown>) {
     if ((["profiles", "profile"] satisfies Prop[]).some((prop) => changedProperties.has(prop)) && !this.profiles.includes(this.profile)) {
       this.profile = this.profiles[0];
     }
@@ -381,7 +381,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
     }
   }
 
-  updated() {
+  protected updated() {
     if (this.#pendingFirstRects) {
       this.#animateLocationReorder(this.#pendingFirstRects);
       this.#pendingFirstRects = undefined;
@@ -394,7 +394,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
     }
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
       <maptiler-routing-button-set class=${classMap({ profile: true, "profile-grid": this.profileDisplayMode === "both" && this.profiles.length === 4 })}>

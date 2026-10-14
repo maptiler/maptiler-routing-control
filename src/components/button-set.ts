@@ -1,4 +1,4 @@
-import { LitElement, css, html, unsafeCSS } from "lit";
+import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
 import styles from "./button-set.css?inline";
@@ -10,7 +10,7 @@ export class MaptilerRoutingButtonSet extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  render() {
+  protected render(): TemplateResult | symbol {
     return html`<slot></slot>`;
   }
 }

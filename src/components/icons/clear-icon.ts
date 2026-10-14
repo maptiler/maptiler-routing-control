@@ -1,4 +1,4 @@
-import { LitElement, css, svg } from "lit";
+import { LitElement, css, svg, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
 @customElement("maptiler-routing-clear-icon")
@@ -16,7 +16,7 @@ export class MaptilerRoutingClearIconElement extends LitElement {
     }
   `;
 
-  render() {
+  protected render(): TemplateResult | symbol {
     return svg`
       <svg width="16" height="16" viewBox="0 0 16 16">
         <path d="M12 4L4 12M4 4L12 12"/>

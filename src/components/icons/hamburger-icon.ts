@@ -1,4 +1,4 @@
-import { LitElement, css, svg } from "lit";
+import { LitElement, css, svg, type TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
 @customElement("maptiler-routing-hamburger-icon")
@@ -16,7 +16,7 @@ export class MaptilerRoutingHamburgerIconElement extends LitElement {
     }
   `;
 
-  render() {
+  protected render(): TemplateResult | symbol {
     return svg`
       <svg width="24" height="24" viewBox="0 0 24 24">
         <path d="M19 7L5 7" />
