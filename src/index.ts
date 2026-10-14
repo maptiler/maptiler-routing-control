@@ -24,6 +24,7 @@ export * from "./components/select";
 export * from "./components/skeleton";
 export * from "./components/toggle";
 export * from "./controls/routing-control";
+export * from "./controls/routing-control-events";
 export * from "./controls/routing-control-options";
 export * from "./format";
 export * from "./i18n";

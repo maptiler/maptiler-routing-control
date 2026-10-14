@@ -1,3 +1,5 @@
+import type { DistanceUnit, Locale, Profile, ProfileDisplayMode } from "../types.ts";
+
 export type MaptilerRoutingControlOptions = {
   /**
    * Maptiler API key.
@@ -16,4 +18,32 @@ export type MaptilerRoutingControlOptions = {
    * Default: `true`.
    */
   session?: boolean;
+
+  /**
+   * Unit used for distances in the UI and requested from the API.
+   *
+   * Default: `"km"`.
+   */
+  distanceUnit?: DistanceUnit;
+
+  /**
+   * Locale (or fallback list of locales) used for the UI and for instructions requested from the API.
+   *
+   * Default: The same language as the connected map uses, falling back to English.
+   */
+  locale?: Locale;
+
+  /**
+   * Whether the means-of-transport buttons show an icon, a label, or both.
+   *
+   * Default: `"both"`.
+   */
+  profileDisplayMode?: ProfileDisplayMode;
+
+  /**
+   * Which means of transport to offer, in the given order.
+   *
+   * Default: all of them - `["car", "truck", "bicycle", "pedestrian"]`.
+   */
+  profiles?: Profile[];
 };
