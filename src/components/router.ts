@@ -46,6 +46,11 @@ export class MaptilerRoutingRouter extends LitElement {
   @state() showDetail: boolean = false;
   @state() errorCode?: ApiErrorCode;
 
+  /** Every route found, the main one first */
+  get routes(): RoutingRoute[] {
+    return this.result ? [this.result.route, ...(this.result.alternates ?? [])] : [];
+  }
+
   get #apiLanguage(): SimpleLocale {
     return resolveLocale(this.locale);
   }
@@ -156,7 +161,7 @@ export class MaptilerRoutingRouter extends LitElement {
   }
 
   render() {
-    /* eslint-disable @typescript-eslint/unbound-method, @typescript-eslint/no-non-null-assertion */
+    /* eslint-disable @typescript-eslint/unbound-method */
     return this.showDetail
       ? html`
           <maptiler-routing-route-detail
@@ -183,41 +188,25 @@ export class MaptilerRoutingRouter extends LitElement {
 
           ${this.errorCode
             ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
-            : this.result !== undefined
-              ? html`
-                  <maptiler-routing-route-tile
-                    ?selected=${this.result.route === this.selectedRoute}
-                    .route=${this.result.route}
-                    .distanceUnit=${this.distanceUnit}
-                    .locale=${this.locale}
-                    .profile=${this.input?.profile}
-                    .departureTime=${this.input?.departureTime}
-                    @outerclick=${() => {
-                      this.#handleRouteTileOuterClick(this.result!.route);
-                    }}
-                    @innerclick=${() => {
-                      this.#handleRouteTileInnerClick(this.result!.route);
-                    }}
-                  ></maptiler-routing-route-tile>
-                  ${this.result.alternates?.map(
-                    (route) => html`
-                      <maptiler-routing-route-tile
-                        ?selected=${route === this.selectedRoute}
-                        .route=${route}
-                        .distanceUnit=${this.distanceUnit}
-                        .locale=${this.locale}
-                        .profile=${this.input?.profile}
-                        .departureTime=${this.input?.departureTime}
-                        @outerclick=${() => {
-                          this.#handleRouteTileOuterClick(route);
-                        }}
-                        @innerclick=${() => {
-                          this.#handleRouteTileInnerClick(route);
-                        }}
-                      ></maptiler-routing-route-tile>
-                    `,
-                  )}
-                `
+            : this.routes.length > 0
+              ? this.routes.map(
+                  (route) => html`
+                    <maptiler-routing-route-tile
+                      ?selected=${route === this.selectedRoute}
+                      .route=${route}
+                      .distanceUnit=${this.distanceUnit}
+                      .locale=${this.locale}
+                      .profile=${this.input?.profile}
+                      .departureTime=${this.input?.departureTime}
+                      @outerclick=${() => {
+                        this.#handleRouteTileOuterClick(route);
+                      }}
+                      @innerclick=${() => {
+                        this.#handleRouteTileInnerClick(route);
+                      }}
+                    ></maptiler-routing-route-tile>
+                  `,
+                )
               : this.#isLoading
                 ? html`
                     ${[0, 1, 2].map(
@@ -230,7 +219,7 @@ export class MaptilerRoutingRouter extends LitElement {
                   `
                 : nothing}
         `;
-    /* eslint-enable @typescript-eslint/unbound-method, @typescript-eslint/no-non-null-assertion */
+    /* eslint-enable @typescript-eslint/unbound-method */
   }
 }
 
