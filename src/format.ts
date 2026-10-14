@@ -9,9 +9,11 @@ const METERS_PER_KILOMETER = 1000;
  */
 export function formatDistance(length: number, distanceUnit: DistanceUnit, locale?: Locale): string {
   const metric = distanceUnit !== "mi";
+  const subUnitsPerUnit = metric ? METERS_PER_KILOMETER : FEET_PER_MILE;
+  const subUnits = Math.round(length * subUnitsPerUnit);
 
-  if (length < 1) {
-    return (length * (metric ? METERS_PER_KILOMETER : FEET_PER_MILE)).toLocaleString(locale, {
+  if (subUnits < subUnitsPerUnit) {
+    return subUnits.toLocaleString(locale, {
       style: "unit",
       unit: metric ? "meter" : "foot",
       maximumFractionDigits: 0,
@@ -36,28 +38,29 @@ function formatUnit(value: number, unit: "second" | "minute" | "hour" | "day", l
  * @TODO use Intl.DurationFormat instead if we switch to TypeScript >=6.0.0 before release
  */
 export function formatDuration(duration: number, locale?: Locale): string {
-  if (duration < 60) {
-    return formatUnit(Math.round(duration), "second", locale);
+  const totalSeconds = Math.round(duration);
+  if (totalSeconds < 60) {
+    return formatUnit(totalSeconds, "second", locale);
   }
 
-  if (duration < 60 * 60) {
-    const minutes = Math.floor(duration / 60);
-    const seconds = Math.round(duration % 60);
+  if (totalSeconds < 60 * 60) {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
     if (seconds === 0) return formatUnit(minutes, "minute", locale);
     return `${formatUnit(minutes, "minute", locale)} ${formatUnit(seconds, "second", locale)}`;
   }
 
-  const totalMinutes = Math.round(duration / 60);
+  const totalMinutes = Math.round(totalSeconds / 60);
   if (totalMinutes < 24 * 60) {
     const hours = Math.floor(totalMinutes / 60);
-    const minutes = Math.round(totalMinutes % 60);
+    const minutes = totalMinutes % 60;
     if (minutes === 0) return formatUnit(hours, "hour", locale);
     return `${formatUnit(hours, "hour", locale)} ${formatUnit(minutes, "minute", locale)}`;
   }
 
   const totalHours = Math.round(totalMinutes / 60);
   const days = Math.floor(totalHours / 24);
-  const hours = Math.round(totalHours % 24);
+  const hours = totalHours % 24;
   if (hours === 0) return formatUnit(days, "day", locale);
   return `${formatUnit(days, "day", locale)} ${formatUnit(hours, "hour", locale)}`;
 }
