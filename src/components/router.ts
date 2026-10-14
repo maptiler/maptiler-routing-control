@@ -101,6 +101,8 @@ export class MaptilerRoutingRouter extends LitElement {
     } else {
       this.selectedRoute = this.routes.includes(routeOrIndex) ? routeOrIndex : undefined;
     }
+
+    this.showDetail = false;
   }
 
   #handleConfigurationValid(e: MaptilerRoutingConfiguration.ConfigValidEvent) {
@@ -203,8 +205,6 @@ export class MaptilerRoutingRouter extends LitElement {
     }
 
     if ((["selectedRoute"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
-      this.showDetail = false;
-
       if (this.selectedRoute) {
         this.dispatchEvent(
           new CustomEvent("routeselect", {
