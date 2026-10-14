@@ -1,4 +1,4 @@
-import type { DistanceUnit, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.ts";
+import type { DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.ts";
 
 export type MaptilerRoutingControlOptions = {
   /**
@@ -80,4 +80,17 @@ export type MaptilerRoutingControlOptions = {
    * Default: a smaller circle in the route colour.
    */
   waypointMarkerStyle?: MarkerStyle;
+
+  /**
+   * Whether the map follows the selected route - the main one when results arrive, and whichever route is
+   * picked out of them afterwards.
+   *
+   * - `false` leaves the camera where it is.
+   * - `true` moves it with the default padding and animation.
+   * - An object is handed to the map's `fitBounds`, which is what the move is made with, and replaces whichever
+   *   of the defaults it names.
+   *
+   * Default: `true`.
+   */
+  flyTo?: boolean | FitBoundsOptions;
 };

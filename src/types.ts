@@ -18,6 +18,7 @@ import type {
   RoutingRouteStep,
   RoutingSummary,
   RoutingTruckOptions,
+  Map as SDKMap,
 } from "@maptiler/sdk";
 
 export type { Position } from "geojson";
@@ -44,6 +45,7 @@ export type Avoidances = RoutingAvoidances;
 export type ProfileSelection = Required<RoutingProfileSelection<CarOptions, TruckOptions, BicycleOptions, PedestrianOptions>>;
 
 export type MarkerStyle = MapTilerMarkerSVGOptions | MapTilerMarkerElementOptions;
+export type FitBoundsOptions = NonNullable<Parameters<SDKMap["fitBounds"]>[1]>;
 
 // @TODO consider moving this to client.js, although it is not part of OpenApi definitions
 export type ApiErrorCode =

@@ -1,4 +1,4 @@
-import { Evented, Marker, type IControl, type Map as SDKMap } from "@maptiler/sdk";
+import { Evented, helpers, Marker, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
 import type { ExtendedLocale, MarkerStyle, Position, Route } from "../types.ts";
 import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.ts";
@@ -253,10 +253,29 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
   /** The selection is drawn out of the same set as the alternates, so both are applied together and synced once. */
   #setRoutes(routes: Route[], selectedRoute: Route | undefined) {
+    const hasNewSelection = selectedRoute && selectedRoute !== this.#selectedRoute;
+
     this.#routes = routes;
     this.#selectedRoute = selectedRoute;
     this.#setRouteMarkers(selectedRoute);
     void this.#syncRouteLines();
+
+    if (hasNewSelection) this.#fitRoute(selectedRoute);
+  }
+
+  /** Moves the map to hold the route given */
+  #fitRoute(route: Route) {
+    const map = this.#map;
+    const { flyTo = true } = this.#options;
+
+    if (!map || !flyTo) return;
+
+    // A route carries its own bounding box, in the `[minLon, minLat, maxLon, maxLat]` order `fitBounds` takes.
+    map.fitBounds(route.summary.bbox, {
+      padding: 50,
+      maxZoom: 16,
+      ...(typeof flyTo === "object" ? flyTo : {}),
+    });
   }
 
   /** Each route as a single LineString - the legs are drawn together as one. */
