@@ -58,6 +58,8 @@ export interface Translations {
   locationUnreachableNote: string;
   invalidKey: string;
   invalidKeyNote: string;
+  backToResults: string;
+  routeOverview: string;
 }
 
 /** Built-in translations for every language supported by the MapTiler Routing API. Override via `translationsConfig`. */
@@ -119,6 +121,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Опитайте да изберете точка по-близо до път.",
     invalidKey: "Маршрутизирането е недостъпно",
     invalidKeyNote: "API ключът за MapTiler липсва или е невалиден.",
+    backToResults: "Назад към резултатите",
+    routeOverview: "Преглед на маршрута",
   },
   ca: {
     profileCar: "Cotxe",
@@ -177,6 +181,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Proveu de triar un punt més a prop d'una carretera.",
     invalidKey: "Enrutament no disponible",
     invalidKeyNote: "La clau API de MapTiler falta o no és vàlida.",
+    backToResults: "Torna als resultats",
+    routeOverview: "Resum de la ruta",
   },
   cs: {
     profileCar: "Auto",
@@ -235,6 +241,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Zkuste zvolit bod blíže k silnici.",
     invalidKey: "Plánování tras není dostupné",
     invalidKeyNote: "Chybí API klíč MapTiler nebo je neplatný.",
+    backToResults: "Zpět na výsledky",
+    routeOverview: "Přehled trasy",
   },
   da: {
     profileCar: "Bil",
@@ -293,6 +301,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Prøv at vælge et punkt tættere på en vej.",
     invalidKey: "Ruteplanlægning er ikke tilgængelig",
     invalidKeyNote: "MapTiler-API-nøglen mangler eller er ugyldig.",
+    backToResults: "Tilbage til resultater",
+    routeOverview: "Ruteoversigt",
   },
   de: {
     profileCar: "Auto",
@@ -351,6 +361,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Wählen Sie einen Punkt näher an einer Straße.",
     invalidKey: "Routing nicht verfügbar",
     invalidKeyNote: "Der MapTiler-API-Schlüssel fehlt oder ist ungültig.",
+    backToResults: "Zurück zu den Ergebnissen",
+    routeOverview: "Routenübersicht",
   },
   el: {
     profileCar: "Αυτοκίνητο",
@@ -409,6 +421,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Δοκιμάστε να επιλέξετε ένα σημείο πιο κοντά σε δρόμο.",
     invalidKey: "Η δρομολόγηση δεν είναι διαθέσιμη",
     invalidKeyNote: "Το κλειδί API του MapTiler λείπει ή δεν είναι έγκυρο.",
+    backToResults: "Επιστροφή στα αποτελέσματα",
+    routeOverview: "Επισκόπηση διαδρομής",
   },
   en: {
     profileCar: "Car",
@@ -467,6 +481,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Try picking a point closer to a road.",
     invalidKey: "Routing unavailable",
     invalidKeyNote: "The MapTiler API key is missing or invalid.",
+    backToResults: "Back to results",
+    routeOverview: "Route overview",
   },
   es: {
     profileCar: "Coche",
@@ -525,6 +541,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Prueba a elegir un punto más cerca de una carretera.",
     invalidKey: "Enrutamiento no disponible",
     invalidKeyNote: "Falta la clave de API de MapTiler o no es válida.",
+    backToResults: "Volver a los resultados",
+    routeOverview: "Resumen de la ruta",
   },
   et: {
     profileCar: "Auto",
@@ -583,6 +601,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Proovi valida tee lähedal asuv punkt.",
     invalidKey: "Marsruutimine pole saadaval",
     invalidKeyNote: "MapTileri API-võti puudub või on vale.",
+    backToResults: "Tagasi tulemuste juurde",
+    routeOverview: "Marsruudi ülevaade",
   },
   fi: {
     profileCar: "Auto",
@@ -641,6 +661,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Kokeile valita piste lähempää tietä.",
     invalidKey: "Reititys ei ole käytettävissä",
     invalidKeyNote: "MapTilerin API-avain puuttuu tai on virheellinen.",
+    backToResults: "Takaisin tuloksiin",
+    routeOverview: "Reitin yhteenveto",
   },
   fr: {
     profileCar: "Voiture",
@@ -699,6 +721,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Essayez de choisir un point plus proche d'une route.",
     invalidKey: "Itinéraires indisponibles",
     invalidKeyNote: "La clé API MapTiler est manquante ou invalide.",
+    backToResults: "Retour aux résultats",
+    routeOverview: "Aperçu de l'itinéraire",
   },
   hi: {
     profileCar: "कार",
@@ -757,6 +781,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "सड़क के नज़दीक कोई बिंदु चुनकर देखें।",
     invalidKey: "मार्ग निर्धारण उपलब्ध नहीं है",
     invalidKeyNote: "MapTiler API कुंजी मौजूद नहीं है या अमान्य है।",
+    backToResults: "परिणामों पर वापस जाएँ",
+    routeOverview: "मार्ग का विवरण",
   },
   hu: {
     profileCar: "Autó",
@@ -815,6 +841,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Próbáljon úthoz közelebbi pontot választani.",
     invalidKey: "Az útvonaltervezés nem érhető el",
     invalidKeyNote: "A MapTiler API-kulcs hiányzik vagy érvénytelen.",
+    backToResults: "Vissza az eredményekhez",
+    routeOverview: "Útvonal áttekintése",
   },
   it: {
     profileCar: "Auto",
@@ -873,6 +901,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Prova a scegliere un punto più vicino a una strada.",
     invalidKey: "Percorsi non disponibili",
     invalidKeyNote: "La chiave API di MapTiler è mancante o non valida.",
+    backToResults: "Torna ai risultati",
+    routeOverview: "Panoramica del percorso",
   },
   ja: {
     profileCar: "車",
@@ -931,6 +961,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "道路に近い地点を選んでみてください。",
     invalidKey: "ルート検索を利用できません",
     invalidKeyNote: "MapTiler APIキーが設定されていないか無効です。",
+    backToResults: "検索結果に戻る",
+    routeOverview: "ルートの概要",
   },
   nb: {
     profileCar: "Bil",
@@ -989,6 +1021,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Prøv å velge et punkt nærmere en vei.",
     invalidKey: "Ruteplanlegging er utilgjengelig",
     invalidKeyNote: "MapTiler-API-nøkkelen mangler eller er ugyldig.",
+    backToResults: "Tilbake til resultatene",
+    routeOverview: "Ruteoversikt",
   },
   nl: {
     profileCar: "Auto",
@@ -1047,6 +1081,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Probeer een punt dichter bij een weg te kiezen.",
     invalidKey: "Routeplanning niet beschikbaar",
     invalidKeyNote: "De MapTiler API-sleutel ontbreekt of is ongeldig.",
+    backToResults: "Terug naar resultaten",
+    routeOverview: "Routeoverzicht",
   },
   pl: {
     profileCar: "Samochód",
@@ -1105,6 +1141,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Spróbuj wybrać punkt bliżej drogi.",
     invalidKey: "Wyznaczanie tras niedostępne",
     invalidKeyNote: "Brak klucza API MapTiler lub jest nieprawidłowy.",
+    backToResults: "Powrót do wyników",
+    routeOverview: "Przegląd trasy",
   },
   pt: {
     profileCar: "Carro",
@@ -1163,6 +1201,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Experimente escolher um ponto mais próximo de uma estrada.",
     invalidKey: "Encaminhamento indisponível",
     invalidKeyNote: "A chave da API MapTiler está em falta ou é inválida.",
+    backToResults: "Voltar aos resultados",
+    routeOverview: "Resumo da rota",
   },
   ro: {
     profileCar: "Mașină",
@@ -1221,6 +1261,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Încearcă să alegi un punct mai aproape de un drum.",
     invalidKey: "Rutare indisponibilă",
     invalidKeyNote: "Cheia API MapTiler lipsește sau este invalidă.",
+    backToResults: "Înapoi la rezultate",
+    routeOverview: "Prezentare generală a rutei",
   },
   ru: {
     profileCar: "Машина",
@@ -1279,6 +1321,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Попробуйте выбрать точку ближе к дороге.",
     invalidKey: "Построение маршрутов недоступно",
     invalidKeyNote: "API-ключ MapTiler отсутствует или недействителен.",
+    backToResults: "Назад к результатам",
+    routeOverview: "Обзор маршрута",
   },
   sk: {
     profileCar: "Auto",
@@ -1337,6 +1381,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Skúste zvoliť bod bližšie k ceste.",
     invalidKey: "Plánovanie trás nie je dostupné",
     invalidKeyNote: "Chýba API kľúč MapTiler alebo je neplatný.",
+    backToResults: "Späť na výsledky",
+    routeOverview: "Prehľad trasy",
   },
   sl: {
     profileCar: "Avto",
@@ -1395,6 +1441,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Poskusite izbrati točko bližje cesti.",
     invalidKey: "Načrtovanje poti ni na voljo",
     invalidKeyNote: "Ključ API MapTiler manjka ali ni veljaven.",
+    backToResults: "Nazaj na rezultate",
+    routeOverview: "Pregled poti",
   },
   sv: {
     profileCar: "Bil",
@@ -1453,6 +1501,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Prova att välja en punkt närmare en väg.",
     invalidKey: "Ruttplanering är inte tillgänglig",
     invalidKeyNote: "MapTiler-API-nyckeln saknas eller är ogiltig.",
+    backToResults: "Tillbaka till resultaten",
+    routeOverview: "Ruttöversikt",
   },
   tr: {
     profileCar: "Araba",
@@ -1511,6 +1561,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Yola daha yakın bir nokta seçmeyi deneyin.",
     invalidKey: "Rota oluşturma kullanılamıyor",
     invalidKeyNote: "MapTiler API anahtarı eksik veya geçersiz.",
+    backToResults: "Sonuçlara dön",
+    routeOverview: "Rota özeti",
   },
   uk: {
     profileCar: "Автомобіль",
@@ -1569,5 +1621,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     locationUnreachableNote: "Спробуйте вибрати точку ближче до дороги.",
     invalidKey: "Прокладання маршрутів недоступне",
     invalidKeyNote: "Ключ API MapTiler відсутній або недійсний.",
+    backToResults: "Назад до результатів",
+    routeOverview: "Огляд маршруту",
   },
 };

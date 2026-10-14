@@ -16,6 +16,7 @@
         --color-primary-gray: #6b7c93;
         --color-border-emphasis: #c1cfe4;
         --color-border-focus: #3170fe;
+        --color-border-separator: #e1eaff;
         --color-background-surface1: #ffffff;
         --color-background-surface2: #f2f6ff;
         --color-background-surface1-hover: #f2f6ff;
@@ -28,12 +29,16 @@
 
       maptiler-routing-router {
         min-height: calc(100vh - 16px);
+        margin-inline: 1em;
       }
     </style>
   </head>
 
   <body>
     <maptiler-routing-router></maptiler-routing-router>
+    <maptiler-routing-router locale="uk" profileDisplayMode="text"></maptiler-routing-router>
+    <maptiler-routing-router locale="ja" profiles="bicycle,pedestrian"></maptiler-routing-router>
+    <maptiler-routing-router locale="el" profileDisplayMode="icon" distanceUnit="mi"></maptiler-routing-router>
 
     <script type="module" src="/src/10-router.ts"></script>
   </body>

@@ -1,10 +1,128 @@
-import { Evented, type IControl, type Map as SDKMap } from "@maptiler/sdk";
+import { Evented, helpers, Marker, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
-import { MaptilerRoutingControlOptions } from "./routing-control-options";
+import type { ExtendedLocale, MarkerStyle, Position, Route } from "../types.ts";
+import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.ts";
+import type { MaptilerRoutingControlOptions } from "./routing-control-options.ts";
+
+import "../components/router.ts";
+import type { MaptilerRoutingRouter } from "../components/router.ts";
+
+/**
+ * The alternates are a separate source and layer rather than one source styled per feature, because the polyline
+ * helper takes plain style values and cannot express a data-driven colour. They are also created first, so the
+ * selected route always draws on top without any `beforeId` juggling.
+ */
+const ALTERNATES_SOURCE_ID = "maptiler-routing-alternates";
+const ALTERNATES_LAYER_ID = "maptiler-routing-alternates-line";
+const ROUTE_SOURCE_ID = "maptiler-routing-route";
+const ROUTE_LAYER_ID = "maptiler-routing-route-line";
+
+/**
+ * A drawn line is a thin thing to hit, so the alternates get a second, much wider line that is never seen and
+ * takes the clicks instead. Only `visibility` and the zoom range keep a layer out of a hit test - what a line
+ * is tested against is its `line-width`, with opacity playing no part - so the layer can be fully transparent.
+ */
+const ALTERNATES_HIT_LAYER_ID = "maptiler-routing-alternates-hit";
+const ALTERNATES_HIT_LINE_WIDTH = 20;
+
+/** Where a drawn line sits in `#routes`, carried on the feature so that a click on it finds its way back. */
+const ROUTE_INDEX_PROPERTY = "routeIndex";
+
+/** The selected route and the alternates each have a colour of their own, used by both their line and markers. */
+const ROUTE_COLOR = "#3170fe";
+const ALTERNATE_COLOR = "#6b7c93";
+const MARKER_CONTRAST_COLOR = "#ffffff";
+
+const ROUTE_LINE_STYLE = {
+  lineColor: ROUTE_COLOR,
+  lineWidth: 5,
+  lineCap: "round",
+  outline: true,
+  outlineColor: MARKER_CONTRAST_COLOR,
+  outlineWidth: 1.5,
+} as const;
+
+const ALTERNATE_LINE_STYLE = {
+  lineColor: ALTERNATE_COLOR,
+  lineWidth: 4,
+  lineOpacity: 0.7,
+  lineCap: "round",
+  outline: true,
+  outlineColor: MARKER_CONTRAST_COLOR,
+  outlineWidth: 1,
+} as const;
+
+/**
+ * Where a marker sits in the stack. The SDK writes a numeric `priority` to the marker element's `z-index`, so
+ * this is what keeps the waypoints from covering the ends of the route; it is also the order the collision
+ * engine resolves overlaps in, which wants the same answer.
+ */
+const START_END_MARKER_PRIORITY = 2;
+const WAYPOINT_MARKER_PRIORITY = 1;
+
+/**
+ * Defaults for the three kinds of marker: the ends of the route stand out, the waypoints in between are the same
+ * mark one size down. Each is replaced wholesale by its option, so none of them is merged into a user style.
+ */
+const START_MARKER_STYLE = {
+  shape: "circle",
+  size: "s",
+  outerColor: ROUTE_COLOR,
+  innerColor: MARKER_CONTRAST_COLOR,
+  priority: START_END_MARKER_PRIORITY,
+} as const satisfies DefaultMarkerStyle;
+const END_MARKER_STYLE = {
+  shape: "maptiler",
+  size: "m",
+  outerColor: ROUTE_COLOR,
+  innerColor: MARKER_CONTRAST_COLOR,
+  priority: START_END_MARKER_PRIORITY,
+} as const satisfies DefaultMarkerStyle;
+const WAYPOINT_MARKER_STYLE = {
+  shape: "circle",
+  size: "xs",
+  outerColor: ROUTE_COLOR,
+  innerColor: MARKER_CONTRAST_COLOR,
+  priority: WAYPOINT_MARKER_PRIORITY,
+} as const satisfies DefaultMarkerStyle;
+
+/** Marker styling is a construction-time option in the SDK, so changing any of these means building new ones. */
+const MARKER_STYLE_OPTIONS = ["startMarkerStyle", "endMarkerStyle", "waypointMarkerStyle"] as const satisfies (keyof MaptilerRoutingControlOptions)[];
+
+/** A built-in style, which always places its marker in the stack - unlike a style coming from the options. */
+type DefaultMarkerStyle = MarkerStyle & { priority: number };
+
+/**
+ * A style from the options replaces the matching default rather than extending it, with `priority` as the one
+ * exception: it decides the stacking order, which is the control's business and not a matter of looks.
+ */
+function resolveMarkerStyle(style: MarkerStyle | undefined, defaultStyle: DefaultMarkerStyle): MarkerStyle {
+  return { ...(style ?? defaultStyle), priority: style?.priority ?? defaultStyle.priority };
+}
+
+/**
+ * The two `Marker` constructor overloads are mutually exclusive - one takes a ready-made element, the other the
+ * built-in shape options - so a style that could be either has to be told apart before it is passed on.
+ */
+function createMarker(style: MarkerStyle): Marker {
+  return style.element ? new Marker(style) : new Marker(style);
+}
+
+/**
+ * What a listener bound to a layer is handed. The SDK re-exports `MapMouseEvent` but not MapLibre's layer event
+ * type, and `maplibre-gl` is only a transitive dependency here, so the `features` the delegate adds to the event
+ * are spelled out instead.
+ */
+type LayerMouseEvent = MapMouseEvent & { features?: { properties: Record<string, unknown> }[] };
+
+type Subscription = ReturnType<Evented["on"]>;
+type Listener = Parameters<Evented["on"]>[1];
 
 export class MaptilerRoutingControl extends Evented implements IControl {
   #options: MaptilerRoutingControlOptions = {};
   #map?: SDKMap;
+  #element?: MaptilerRoutingRouter;
+  #container?: HTMLDivElement;
 
   constructor(options: MaptilerRoutingControlOptions = {}) {
     super();
@@ -18,69 +136,326 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     this.#map.telemetry.registerModule(name, version);
 
     const options = this.getOptions();
-    const { /*primaryLanguage,*/ apiKey } = map.getSdkConfig();
+    const { primaryLanguage, apiKey } = map.getSdkConfig();
 
     if (options.apiKey === undefined) {
       this.setOptions({ apiKey });
     }
 
-    // if (options.language === undefined) {
-    //   const match = primaryLanguage.code?.match(/^([a-z]{2,3})($|_|-)/);
-    //   if (match) {
-    //     this.setOptions({ language: match[1] });
-    //   }
-    // }
+    if (options.locale === undefined && primaryLanguage.code) {
+      this.setOptions({ locale: primaryLanguage.code as ExtendedLocale });
+    }
 
-    // this.#element = map._container.ownerDocument.createElement("maptiler-geocoder");
-    // this.#element.classList.add("maplibregl-geocoder");
+    this.#element = map._container.ownerDocument.createElement("maptiler-routing-router");
+    this.#setElementOptions();
+    this.#addEventListeners();
 
-    // this.#setElementOptions();
-    // this.#addEventListeners();
+    this.#container = map._container.ownerDocument.createElement("div");
+    this.#container.classList.add("maplibregl-ctrl", "maplibregl-ctrl-group", "maptiler-ctrl-routing");
+    this.#container.appendChild(this.#element);
 
-    const div = map._container.ownerDocument.createElement("div");
-    // div.classList.add("maplibregl-ctrl-geocoder", "maplibregl-ctrl", "maplibregl-ctrl-group");
-    // div.style.position = "relative";
-    // div.style.zIndex = "3";
-    // div.appendChild(this.#element as Node);
-    // setTimeout(() => this.#element?.setOptions({ openListOnTop: div.matches(".maplibregl-ctrl-bottom-left *, .maplibregl-ctrl-bottom-right *") }));
-
-    // div.classList.add("maptiler-ctrl-geocoder");
-    // div.querySelector("maptiler-geocoder")?.classList.add("maptiler-geocoder");
-    return div;
+    return this.#container;
   }
 
   /** @internal Not to be called directly */
   onRemove(): void {
-    // this.#removeEventListeners();
-    // this.#removeElements();
+    this.#removeEventListeners();
+    this.#removeRouteMarkers();
+    this.#removeRouteLines();
+    this.#element?.remove();
+    this.#container?.remove();
+
     this.#map = undefined;
-    // this.#element = undefined;
+    this.#element = undefined;
+    this.#container = undefined;
   }
 
+  /** Get copy of the control options. */
   getOptions(): MaptilerRoutingControlOptions {
     return { ...this.#options };
   }
 
+  /** Update the control options. */
   setOptions(options: MaptilerRoutingControlOptions) {
-    // const originalAdjustUrl = options.adjustUrl;
-    Object.assign(this.#options, {
-      ...options,
-      // adjustUrl: (url: URL) => {
-      //   originalAdjustUrl?.(url);
-      //   const opts = this.getOptions();
-      //   if (
-      //     (config.session ? options.session !== false : options.session === true) &&
-      //     this.#map &&
-      //     (!opts.apiUrl || new URL(opts.apiUrl).host === new URL(import.meta.env.VITE_API_URL).host) //
-      //   ) {
-      //     url.searchParams.append("mtsid", this.#map.getMaptilerSessionId());
-      //   }
-      // },
-    });
-    // this.#setElementOptions();
+    Object.assign(this.#options, options);
+    this.#setElementOptions();
+
+    if (MARKER_STYLE_OPTIONS.some((option) => option in options)) {
+      this.#removeRouteMarkers();
+      this.#setRouteMarkers(this.#selectedRoute);
+    }
   }
 
-  // declare on: EventHandlingMethod<Subscription>;
-  // declare off: EventHandlingMethod<this>;
-  // declare once: EventOnceHandlingMethod<this>;
+  /** Push all applicable options onto underlying element */
+  #setElementOptions() {
+    if (!this.#element) return;
+
+    const { distanceUnit, locale, profileDisplayMode, profiles } = this.#options;
+
+    if (distanceUnit !== undefined) this.#element.distanceUnit = distanceUnit;
+    if (locale !== undefined) this.#element.locale = locale;
+    if (profileDisplayMode !== undefined) this.#element.profileDisplayMode = profileDisplayMode;
+    if (profiles !== undefined) this.#element.profiles = profiles;
+  }
+
+  #routes: Route[] = [];
+  #selectedRoute?: Route;
+  #startMarker?: Marker;
+  #endMarker?: Marker;
+  #waypointMarkers: Marker[] = [];
+  #lineLayerIds = new Map<string, string[]>();
+  #hasAlternateListeners = false;
+
+  #elementEventListeners = {
+    routeselect: (event: MaptilerRoutingRouter.RouteSelectEvent) => {
+      this.#setRoutes(this.#routes, event.detail.route);
+      this.#dispatch("routeselect", { route: event.detail.route });
+    },
+    routeschange: (event: MaptilerRoutingRouter.RoutesChangeEvent) => {
+      this.#setRoutes(event.detail.routes, event.detail.routes[0]);
+      this.#dispatch("routeschange", { routes: event.detail.routes });
+    },
+    routesclear: () => {
+      this.#setRoutes([], undefined);
+      this.#dispatch("routesclear");
+    },
+  };
+
+  /** A style switch wipes every source and layer, so the route has to be put back. */
+  #handleStyleData = () => {
+    void this.#syncRouteLines();
+  };
+
+  #addEventListeners() {
+    if (!this.#element || !this.#map) return;
+
+    for (const [type, listener] of Object.entries(this.#elementEventListeners)) {
+      this.#element.addEventListener(type, listener as EventListener);
+    }
+
+    this.#map.on("styledata", this.#handleStyleData);
+  }
+
+  #removeEventListeners() {
+    if (!this.#element || !this.#map) return;
+
+    for (const [type, listener] of Object.entries(this.#elementEventListeners)) {
+      this.#element.removeEventListener(type, listener as EventListener);
+    }
+
+    this.#map.off("styledata", this.#handleStyleData);
+    this.#removeAlternateListeners();
+  }
+
+  #dispatch<E extends MaptilerRoutingControlEventName>(type: E, detail?: Omit<MaptilerRoutingControlEventType[E], "type" | "target">): this {
+    return super.fire(type, detail);
+  }
+
+  /** The selection is drawn out of the same set as the alternates, so both are applied together and synced once. */
+  #setRoutes(routes: Route[], selectedRoute: Route | undefined) {
+    const hasNewSelection = selectedRoute && selectedRoute !== this.#selectedRoute;
+
+    this.#routes = routes;
+    this.#selectedRoute = selectedRoute;
+    this.#setRouteMarkers(selectedRoute);
+    void this.#syncRouteLines();
+
+    if (hasNewSelection) this.#fitRoute(selectedRoute);
+  }
+
+  /** Moves the map to hold the route given */
+  #fitRoute(route: Route) {
+    const map = this.#map;
+    const { flyTo = true } = this.#options;
+
+    if (!map || !flyTo) return;
+
+    // A route carries its own bounding box, in the `[minLon, minLat, maxLon, maxLat]` order `fitBounds` takes.
+    map.fitBounds(route.summary.bbox, {
+      padding: 50,
+      maxZoom: 16,
+      ...(typeof flyTo === "object" ? flyTo : {}),
+    });
+  }
+
+  /** Each route as a single LineString - the legs are drawn together as one. */
+  #getLineData(routes: Route[]): GeoJSON.FeatureCollection {
+    return {
+      type: "FeatureCollection",
+      features: routes
+        .map((route) => ({ route, coordinates: route.legs.flatMap((leg) => leg.geometry) }))
+        .filter(({ coordinates }) => coordinates.length > 0)
+        .map(({ route, coordinates }) => ({
+          type: "Feature",
+          properties: { [ROUTE_INDEX_PROPERTY]: this.#routes.indexOf(route) },
+          geometry: { type: "LineString", coordinates },
+        })),
+    };
+  }
+
+  async #syncRouteLines() {
+    const map = this.#map;
+    if (!map) return;
+
+    // `addSource`/`addLayer` throw before the style is ready, and `addPolyline` does no waiting of its own.
+    if (!map.isStyleLoaded()) {
+      void map.once("load", () => void this.#syncRouteLines());
+      return;
+    }
+
+    // Alternates first so they end up underneath; both layers are created even when there is nothing to show,
+    // which keeps that ordering fixed for the lifetime of the style.
+    await this.#syncLine(ALTERNATES_SOURCE_ID, ALTERNATES_LAYER_ID, ALTERNATE_LINE_STYLE, this.#getLineData(this.#routes.filter((route) => route !== this.#selectedRoute)));
+    await this.#syncLine(ROUTE_SOURCE_ID, ROUTE_LAYER_ID, ROUTE_LINE_STYLE, this.#getLineData(this.#selectedRoute ? [this.#selectedRoute] : []));
+  }
+
+  async #syncLine(sourceId: string, layerId: string, style: object, data: GeoJSON.FeatureCollection) {
+    const map = this.#map;
+    if (!map) return;
+
+    // `addPolyline` only ever adds - it throws on a duplicate layer id and ignores `data` for an existing
+    // source - so it runs once and every later change goes through `setData`.
+    if (map.getLayer(layerId)) {
+      await map.getSource<GeoJSONSource>(sourceId)?.setData(data);
+      return;
+    }
+
+    const { polylineLayerId, polylineOutlineLayerId } = await helpers.addPolyline(map, { sourceId, layerId, data, ...style });
+    const createdLayerIds = [polylineLayerId, polylineOutlineLayerId].filter(Boolean);
+
+    if (sourceId === ALTERNATES_SOURCE_ID) {
+      map.addLayer({
+        id: ALTERNATES_HIT_LAYER_ID,
+        type: "line",
+        source: sourceId,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-width": ALTERNATES_HIT_LINE_WIDTH, "line-opacity": 0 },
+      });
+
+      createdLayerIds.push(ALTERNATES_HIT_LAYER_ID);
+      this.#addAlternateListeners();
+    }
+
+    this.#lineLayerIds.set(sourceId, createdLayerIds);
+  }
+
+  #addAlternateListeners() {
+    const map = this.#map;
+    if (!map || this.#hasAlternateListeners) return;
+
+    this.#hasAlternateListeners = true;
+
+    map.on("click", ALTERNATES_HIT_LAYER_ID, this.#handleAlternateClick);
+    map.on("mouseenter", ALTERNATES_HIT_LAYER_ID, this.#handleAlternateEnter);
+    map.on("mouseleave", ALTERNATES_HIT_LAYER_ID, this.#handleAlternateLeave);
+  }
+
+  #removeAlternateListeners() {
+    const map = this.#map;
+    if (!map || !this.#hasAlternateListeners) return;
+
+    map.off("click", ALTERNATES_HIT_LAYER_ID, this.#handleAlternateClick);
+    map.off("mouseenter", ALTERNATES_HIT_LAYER_ID, this.#handleAlternateEnter);
+    map.off("mouseleave", ALTERNATES_HIT_LAYER_ID, this.#handleAlternateLeave);
+
+    this.#hasAlternateListeners = false;
+    this.#setCursor("");
+  }
+
+  #handleAlternateClick = (event: LayerMouseEvent) => {
+    const index = event.features?.[0]?.properties[ROUTE_INDEX_PROPERTY];
+    if (typeof index === "number") this.#element?.selectRoute(index);
+  };
+
+  #handleAlternateEnter = () => {
+    this.#setCursor("pointer");
+  };
+
+  #handleAlternateLeave = () => {
+    this.#setCursor("");
+  };
+
+  #setCursor(cursor: string) {
+    const canvas = this.#map?.getCanvas();
+    if (canvas) canvas.style.cursor = cursor;
+  }
+
+  #removeRouteLines() {
+    const map = this.#map;
+    if (!map) return;
+
+    for (const [sourceId, layerIds] of this.#lineLayerIds) {
+      for (const layerId of layerIds) {
+        if (map.getLayer(layerId)) map.removeLayer(layerId);
+      }
+
+      if (map.getSource(sourceId)) map.removeSource(sourceId);
+    }
+
+    this.#lineLayerIds.clear();
+  }
+
+  /**
+   * Places a marker at each end of the route and one at every waypoint in between. A leg ends where the next one
+   * starts, so each leg but the last contributes one waypoint. The coordinates come from the route geometry
+   * rather than from the locations the user picked, so the markers sit where the route joins the road network.
+   */
+  #setRouteMarkers(route?: Route) {
+    const legs = route?.legs ?? [];
+    const { startMarkerStyle, endMarkerStyle, waypointMarkerStyle } = this.#options;
+
+    this.#startMarker = this.#setMarker(this.#startMarker, resolveMarkerStyle(startMarkerStyle, START_MARKER_STYLE), legs.at(0)?.geometry.at(0));
+    this.#endMarker = this.#setMarker(this.#endMarker, resolveMarkerStyle(endMarkerStyle, END_MARKER_STYLE), legs.at(-1)?.geometry.at(-1));
+
+    const waypoints = legs.slice(0, -1).map((leg) => leg.geometry.at(-1));
+
+    for (const marker of this.#waypointMarkers.splice(waypoints.length)) marker.remove();
+
+    this.#waypointMarkers = waypoints
+      .map((position, index) => this.#setMarker(this.#waypointMarkers[index], resolveMarkerStyle(waypointMarkerStyle, WAYPOINT_MARKER_STYLE), position))
+      .filter((marker) => marker !== undefined);
+  }
+
+  #setMarker(marker: Marker | undefined, style: MarkerStyle, position?: Position): Marker | undefined {
+    if (!this.#map || !position) {
+      marker?.remove();
+      return undefined;
+    }
+
+    const lngLat: [number, number] = [position[0], position[1]];
+    const nextMarker = (marker ?? createMarker(style)).setLngLat(lngLat);
+
+    this.#map.addMarker(nextMarker);
+
+    return nextMarker;
+  }
+
+  #removeRouteMarkers() {
+    for (const marker of [this.#startMarker, this.#endMarker, ...this.#waypointMarkers]) marker?.remove();
+
+    this.#startMarker = undefined;
+    this.#endMarker = undefined;
+    this.#waypointMarkers = [];
+  }
+
+  // Typed overloads for the control's own events, following the SDK `Map`'s approach: add a narrow overload per
+  // event map entry, then keep the inherited signature as a fallback so nothing is lost by overriding.
+  override on<T extends MaptilerRoutingControlEventName>(type: T, listener: (event: MaptilerRoutingControlEventType[T]) => void): Subscription;
+  override on(type: string, listener: Listener): Subscription;
+  override on(type: string, listener: Listener): Subscription {
+    return super.on(type, listener);
+  }
+
+  override once<T extends MaptilerRoutingControlEventName>(type: T, listener: (event: MaptilerRoutingControlEventType[T]) => void): this;
+  override once<T extends MaptilerRoutingControlEventName>(type: T): Promise<MaptilerRoutingControlEventType[T]>;
+  override once(type: string, listener?: Listener): this | Promise<unknown>;
+  override once(type: string, listener?: Listener): this | Promise<unknown> {
+    return listener ? super.once(type, listener) : super.once(type);
+  }
+
+  override off<T extends MaptilerRoutingControlEventName>(type: T, listener: (event: MaptilerRoutingControlEventType[T]) => void): this;
+  override off(type: string, listener: Listener): this;
+  override off(type: string, listener: Listener): this {
+    return super.off(type, listener);
+  }
 }

@@ -1,8 +1,9 @@
 import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { cache } from "lit/directives/cache.js";
 
-import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
-import { DEFAULT_LOCALE, localeConverter, resolveLocale, t } from "../i18n/index.ts";
+import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
+import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
 import type { ApiErrorCode, DistanceUnit, Locale, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
@@ -10,8 +11,25 @@ import styles from "./router.css?inline";
 import "./configuration.ts";
 import type { MaptilerRoutingConfiguration } from "./configuration.ts";
 import "./error.ts";
+import "./route-detail.ts";
 import "./route-tile.ts";
 import "./skeleton.ts";
+
+export declare namespace MaptilerRoutingRouter {
+  export interface RoutesChange {
+    /** Every route found, the main one first, followed by any alternates. */
+    routes: RoutingRoute[];
+  }
+
+  export interface RouteSelect {
+    /** The route that is now selected. */
+    route: RoutingRoute;
+  }
+
+  export type RoutesChangeEvent = CustomEvent<RoutesChange>;
+  export type RoutesClearEvent = CustomEvent<void>;
+  export type RouteSelectEvent = CustomEvent<RouteSelect>;
+}
 
 type Prop = keyof MaptilerRoutingRouter;
 
@@ -22,7 +40,14 @@ export class MaptilerRoutingRouter extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: String }) distanceUnit: DistanceUnit = "km";
+  #distanceUnit?: DistanceUnit;
+  @property({ type: String })
+  get distanceUnit(): DistanceUnit {
+    return this.#distanceUnit ?? resolveDistanceUnit(this.locale);
+  }
+  set distanceUnit(value: DistanceUnit) {
+    this.#distanceUnit = value;
+  }
   @property({ converter: localeConverter }) locale: Locale = DEFAULT_LOCALE;
   @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
   #profiles: Profile[] = [...ALL_PROFILES];
@@ -42,7 +67,13 @@ export class MaptilerRoutingRouter extends LitElement {
   @state() abortController?: AbortController;
   @state() result?: RoutingResponse;
   @state() selectedRoute?: RoutingRoute;
+  @state() showDetail: boolean = false;
   @state() errorCode?: ApiErrorCode;
+
+  /** Every route found, the main one first */
+  get routes(): RoutingRoute[] {
+    return this.result ? [this.result.route, ...(this.result.alternates ?? [])] : [];
+  }
 
   get #apiLanguage(): SimpleLocale {
     return resolveLocale(this.locale);
@@ -59,6 +90,22 @@ export class MaptilerRoutingRouter extends LitElement {
     this.#isInitialized = true;
   }
 
+  /**
+   * Selects one of the routes found, named either by the route itself or by its position in `routes`. Anything
+   * that names none of them - an index out of range, a route from elsewhere - leaves nothing selected.
+   *
+   * A selection made here is reported as `routeselect`, the same as one made by a click on the results.
+   */
+  selectRoute(routeOrIndex: RoutingRoute | number) {
+    if (typeof routeOrIndex === "number") {
+      this.selectedRoute = this.routes[routeOrIndex];
+    } else {
+      this.selectedRoute = this.routes.includes(routeOrIndex) ? routeOrIndex : undefined;
+    }
+
+    this.showDetail = false;
+  }
+
   #handleConfigurationValid(e: MaptilerRoutingConfiguration.ConfigValidEvent) {
     this.input = e.detail;
   }
@@ -69,6 +116,11 @@ export class MaptilerRoutingRouter extends LitElement {
 
   #handleRouteTileOuterClick(route: RoutingRoute) {
     this.selectedRoute = route;
+  }
+
+  #handleRouteTileInnerClick(route: RoutingRoute) {
+    this.selectedRoute = route;
+    this.showDetail = true;
   }
 
   async #requestRoutes() {
@@ -83,18 +135,17 @@ export class MaptilerRoutingRouter extends LitElement {
 
       this.result = await routing.directionsPost(
         {
-          locations: this.input.locations,
-          profile: this.input.profile,
+          ...this.input,
           response: {
             units: this.distanceUnit,
             language: this.#apiLanguage,
             alternates: 2,
           },
-          departureTime: this.input.departureTime,
-          profileOptions: this.input.profileOptions,
         },
         {
-          signal: this.abortController.signal,
+          fetchExtras: {
+            signal: this.abortController.signal,
+          },
         },
       );
     } catch (err: unknown) {
@@ -117,7 +168,7 @@ export class MaptilerRoutingRouter extends LitElement {
     if (!this.#isInitialized) return;
 
     if ((["input", "distanceUnit", "locale"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
-      if (this.input) {
+      if (this.input && this.input.locations.length >= 2) {
         void this.#requestRoutes();
       } else {
         this.result = undefined;
@@ -135,81 +186,102 @@ export class MaptilerRoutingRouter extends LitElement {
       if (this.result) {
         this.abortController = undefined;
         this.selectedRoute = this.result.route;
+
+        this.dispatchEvent(
+          new CustomEvent("routeschange", {
+            detail: { routes: this.routes },
+            bubbles: true,
+            composed: true,
+          }) satisfies MaptilerRoutingRouter.RoutesChangeEvent,
+        );
       } else {
         this.selectedRoute = undefined;
+
+        this.dispatchEvent(new CustomEvent("routesclear", { bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesClearEvent);
       }
     }
 
     if ((["errorCode"] satisfies Prop[]).some((prop) => changedProperties.has(prop)) && this.errorCode) {
       this.abortController = undefined;
     }
+
+    if ((["selectedRoute"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
+      if (this.selectedRoute) {
+        this.dispatchEvent(
+          new CustomEvent("routeselect", {
+            detail: { route: this.selectedRoute },
+            bubbles: true,
+            composed: true,
+          }) satisfies MaptilerRoutingRouter.RouteSelectEvent,
+        );
+      } else {
+        // Covered by `routesclear` above
+      }
+    }
   }
 
   render() {
-    /* eslint-disable @typescript-eslint/unbound-method, @typescript-eslint/no-non-null-assertion */
-    return html`
-      <maptiler-routing-configuration
-        .apiKey=${config.apiKey}
-        .locale=${this.locale}
-        .geocodingLanguage=${this.#apiLanguage}
-        .profileDisplayMode=${this.profileDisplayMode}
-        .profiles=${this.profiles}
-        @configvalid=${this.#handleConfigurationValid}
-        @configinvalid=${this.#handleConfigurationInvalid}
-      ></maptiler-routing-configuration>
+    /* eslint-disable @typescript-eslint/unbound-method */
+    return cache(
+      this.showDetail
+        ? html`
+            <maptiler-routing-route-detail
+              .route=${this.selectedRoute}
+              .distanceUnit=${this.distanceUnit}
+              .locale=${this.locale}
+              @back=${() => {
+                this.showDetail = false;
+              }}
+            ></maptiler-routing-route-detail>
+          `
+        : html`
+            <maptiler-routing-configuration
+              .apiKey=${config.apiKey}
+              .locale=${this.locale}
+              .geocodingLanguage=${this.#apiLanguage}
+              .profileDisplayMode=${this.profileDisplayMode}
+              .profiles=${this.profiles}
+              @configvalid=${this.#handleConfigurationValid}
+              @configinvalid=${this.#handleConfigurationInvalid}
+            ></maptiler-routing-configuration>
 
-      <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
+            <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
 
-      ${this.errorCode
-        ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
-        : this.result !== undefined
-          ? html`
-              <maptiler-routing-route-tile
-                ?selected=${this.result.route === this.selectedRoute}
-                .route=${this.result.route}
-                .distanceUnit=${this.distanceUnit}
-                .locale=${this.locale}
-                .profile=${this.input?.profile}
-                .departureTime=${this.input?.departureTime}
-                @outerclick=${() => {
-                  this.#handleRouteTileOuterClick(this.result!.route);
-                }}
-                @innerclick=${() => {
-                  console.log("SSD clicked on route inner", this.result?.route);
-                }}
-              ></maptiler-routing-route-tile>
-              ${this.result.alternates?.map(
-                (route) => html`
-                  <maptiler-routing-route-tile
-                    ?selected=${route === this.selectedRoute}
-                    .route=${route}
-                    .distanceUnit=${this.distanceUnit}
-                    .locale=${this.locale}
-                    .profile=${this.input?.profile}
-                    .departureTime=${this.input?.departureTime}
-                    @outerclick=${() => {
-                      this.#handleRouteTileOuterClick(route);
-                    }}
-                    @innerclick=${() => {
-                      console.log("SSD clicked on route inner", route);
-                    }}
-                  ></maptiler-routing-route-tile>
-                `,
-              )}
-            `
-          : this.#isLoading
-            ? html`
-                ${[0, 1, 2].map(
-                  () => html`
-                    <maptiler-routing-skeleton
-                      class="route-tile-skeleton ${this.input?.profile === "car" || this.input?.profile === "truck" ? "with-notes" : ""}"
-                    ></maptiler-routing-skeleton>
-                  `,
-                )}
-              `
-            : nothing}
-    `;
-    /* eslint-enable @typescript-eslint/unbound-method, @typescript-eslint/no-non-null-assertion */
+            ${this.errorCode
+              ? html`<maptiler-routing-error .code=${this.errorCode} .locale=${this.locale}></maptiler-routing-error>`
+              : this.routes.length > 0
+                ? this.routes.map(
+                    (route) => html`
+                      <maptiler-routing-route-tile
+                        ?selected=${route === this.selectedRoute}
+                        .route=${route}
+                        .distanceUnit=${this.distanceUnit}
+                        .locale=${this.locale}
+                        .profile=${this.input?.profile}
+                        .departureTime=${this.input?.departureTime}
+                        @outerclick=${() => {
+                          this.#handleRouteTileOuterClick(route);
+                        }}
+                        @innerclick=${() => {
+                          this.#handleRouteTileInnerClick(route);
+                        }}
+                      ></maptiler-routing-route-tile>
+                    `,
+                  )
+                : this.#isLoading
+                  ? html`
+                      ${[0, 1, 2].map(
+                        () => html`
+                          <maptiler-routing-skeleton
+                            class="route-tile-skeleton ${this.input?.profile === "car" || this.input?.profile === "truck" ? "with-notes" : ""}"
+                          ></maptiler-routing-skeleton>
+                        `,
+                      )}
+                    `
+                  : nothing}
+          `,
+    );
+    /* eslint-enable @typescript-eslint/unbound-method */
   }
 }
 

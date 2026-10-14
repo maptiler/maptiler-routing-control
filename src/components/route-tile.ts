@@ -1,7 +1,8 @@
 import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import { type RoutingRoute } from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
+import { type RoutingRoute } from "@maptiler/sdk";
+import { formatDistance, formatDuration, formatTime } from "../format.ts";
 import { localeConverter, t } from "../i18n/index.ts";
 import type { DistanceUnit, Locale, Profile } from "../types.ts";
 import styles from "./route-tile.css?inline";
@@ -33,40 +34,14 @@ export class MaptilerRoutingRouteTile extends LitElement {
     this.dispatchEvent(new CustomEvent("innerclick"));
   }
 
-  #getFormattedDuration(duration: number) {
-    // @TODO use Intl.DurationFormat instead if we switch to TypeScript >=6.0.0 before release
-
-    /* eslint-disable @typescript-eslint/restrict-template-expressions */
-    if (duration < 60) {
-      return `${Math.round(duration)}s`;
-    }
-    if (duration < 60 * 60) {
-      if (Math.round(duration % 60) === 0) return `${Math.floor(duration / 60)}m`;
-      return `${Math.floor(duration / 60)}m ${Math.round(duration % 60)}s`;
-    }
-    duration = Math.round(duration / 60);
-    if (duration < 24 * 60) {
-      if (Math.round(duration % 60) === 0) return `${Math.floor(duration / 60)}h`;
-      return `${Math.floor(duration / 60)}h ${Math.round(duration % 60)}m`;
-    }
-    duration = Math.round(duration / 60);
-    if (Math.round(duration % 24) === 0) return `${Math.floor(duration / 24)}d`;
-    return `${Math.floor(duration / 24)}d ${Math.round(duration % 24)}h`;
-    /* eslint-enable @typescript-eslint/restrict-template-expressions */
-  }
-
   render() {
     if (!this.route) return nothing;
 
-    const totalTime = this.#getFormattedDuration(this.route.summary.totalTime);
+    const totalTime = formatDuration(this.route.summary.totalTime, this.locale);
     const arrivalDate = this.departureTime ? new Date(this.departureTime) : new Date();
     arrivalDate.setSeconds(arrivalDate.getSeconds() + this.route.summary.totalTime);
-    const arrival = arrivalDate.toLocaleTimeString(this.locale, { hour: "numeric", minute: "numeric" });
-    const totalLength = this.route.summary.totalLength.toLocaleString(this.locale, {
-      style: "unit",
-      maximumFractionDigits: 1,
-      unit: this.distanceUnit === "mi" ? "mile" : "kilometer",
-    });
+    const arrival = formatTime(arrivalDate, this.locale);
+    const totalLength = formatDistance(this.route.summary.totalLength, this.distanceUnit, this.locale);
     const notes = [
       this.route.summary.highway ? t("usesHighway", this.locale) : undefined,
       this.route.summary.toll ? t("tollsRequired", this.locale) : t("noTollsRequired", this.locale),

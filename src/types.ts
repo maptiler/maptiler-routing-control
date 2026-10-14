@@ -1,15 +1,35 @@
 import type {
+  MapTilerMarkerElementOptions,
+  MapTilerMarkerSVGOptions,
   RoutingAvoidances,
+  RoutingBBox,
   RoutingBicycleOptions,
   RoutingCarOptions,
   RoutingDistanceUnit,
   RoutingInstructionsLanguage,
   RoutingLocation,
+  RoutingManeuverType,
   RoutingPedestrianOptions,
   RoutingProfile,
+  RoutingProfileSelection,
+  RoutingRoute,
+  RoutingRouteLeg,
+  RoutingRouteManeuver,
+  RoutingRouteStep,
+  RoutingSummary,
   RoutingTruckOptions,
-} from "@maptiler/client"; // @TODO replace with @maptiler/sdk when routing is available there
+  Map as SDKMap,
+} from "@maptiler/sdk";
 
+export type { Position } from "geojson";
+
+export type Route = RoutingRoute;
+export type RouteSummary = RoutingSummary;
+export type RouteLeg = RoutingRouteLeg;
+export type RouteStep = RoutingRouteStep;
+export type RouteManeuver = RoutingRouteManeuver;
+export type ManeuverType = RoutingManeuverType;
+export type BoundingBox = RoutingBBox;
 export type Location = Pick<RoutingLocation, "lon" | "lat">;
 export type SimpleLocale = RoutingInstructionsLanguage;
 export type ExtendedLocale = `${RoutingInstructionsLanguage}-${string}`;
@@ -22,6 +42,10 @@ export type TruckOptions = RoutingTruckOptions;
 export type BicycleOptions = RoutingBicycleOptions & { type: NonNullable<RoutingBicycleOptions["type"]> };
 export type PedestrianOptions = RoutingPedestrianOptions;
 export type Avoidances = RoutingAvoidances;
+export type ProfileSelection = Required<RoutingProfileSelection<CarOptions, TruckOptions, BicycleOptions, PedestrianOptions>>;
+
+export type MarkerStyle = MapTilerMarkerSVGOptions | MapTilerMarkerElementOptions;
+export type FitBoundsOptions = NonNullable<Parameters<SDKMap["fitBounds"]>[1]>;
 
 // @TODO consider moving this to client.js, although it is not part of OpenApi definitions
 export type ApiErrorCode =

@@ -1,6 +1,7 @@
 import { LitElement, css, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
+import { formatDate, formatDateTime, formatTime } from "../format.ts";
 import { localeConverter, t } from "../i18n/index.ts";
 import type { Locale } from "../types.ts";
 import styles from "./departure-time.css?inline";
@@ -78,9 +79,9 @@ export class MaptilerRoutingDepartureTime extends LitElement {
     const now = new Date();
     const isToday = departureTime.getFullYear() === now.getFullYear() && departureTime.getMonth() === now.getMonth() && departureTime.getDate() === now.getDate();
     const isNow = isToday && departureTime.getHours() === now.getHours() && departureTime.getMinutes() === now.getMinutes();
-    const formattedDateTime = departureTime.toLocaleString(this.locale, { day: "numeric", month: "numeric", hour: "numeric", minute: "numeric" });
-    const formattedDate = departureTime.toLocaleDateString(this.locale, { day: "numeric", month: "numeric" });
-    const formattedTime = departureTime.toLocaleTimeString(this.locale, { hour: "numeric", minute: "numeric" });
+    const formattedDateTime = formatDateTime(departureTime, this.locale);
+    const formattedDate = formatDate(departureTime, this.locale);
+    const formattedTime = formatTime(departureTime, this.locale);
 
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`

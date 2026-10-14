@@ -1,3 +1,5 @@
+import type { DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.ts";
+
 export type MaptilerRoutingControlOptions = {
   /**
    * Maptiler API key.
@@ -16,4 +18,79 @@ export type MaptilerRoutingControlOptions = {
    * Default: `true`.
    */
   session?: boolean;
+
+  /**
+   * Unit used for distances in the UI and requested from the API.
+   *
+   * Default: `"mi"` if locale is set to United States/Myanmar/Liberia, `"km"` otherwise.
+   */
+  distanceUnit?: DistanceUnit;
+
+  /**
+   * Locale (or fallback list of locales) used for the UI and for instructions requested from the API.
+   *
+   * Default: The same language as the connected map uses, falling back to English.
+   */
+  locale?: Locale;
+
+  /**
+   * Whether the means-of-transport buttons show an icon, a label, or both.
+   *
+   * Default: `"both"`.
+   */
+  profileDisplayMode?: ProfileDisplayMode;
+
+  /**
+   * Which means of transport to offer, in the given order.
+   *
+   * Default: all of them - `["car", "truck", "bicycle", "pedestrian"]`.
+   */
+  profiles?: Profile[];
+
+  /**
+   * Styling of the marker at the start of the selected route.
+   *
+   * Replaces the default style rather than extending it, so a style that only names a colour also drops the
+   * default shape and size. The exception is `priority`, which the control supplies to keep the ends of the
+   * route stacked above the waypoints in between - pass your own to take the stacking over.
+   *
+   * Default: a small circle in the route colour.
+   */
+  startMarkerStyle?: MarkerStyle;
+
+  /**
+   * Styling of the marker at the end of the selected route.
+   *
+   * Replaces the default style rather than extending it, so a style that only names a colour also drops the
+   * default shape and size. The exception is `priority`, which the control supplies to keep the ends of the
+   * route stacked above the waypoints in between - pass your own to take the stacking over.
+   *
+   * Default: a pin in the route colour.
+   */
+  endMarkerStyle?: MarkerStyle;
+
+  /**
+   * Styling of the markers at the waypoints of the selected route - the stops it passes through between its
+   * start and its end. Every waypoint is drawn alike.
+   *
+   * Replaces the default style rather than extending it, so a style that only names a colour also drops the
+   * default shape and size. The exception is `priority`, which the control supplies to keep the ends of the
+   * route stacked above the waypoints in between - pass your own to take the stacking over.
+   *
+   * Default: a smaller circle in the route colour.
+   */
+  waypointMarkerStyle?: MarkerStyle;
+
+  /**
+   * Whether the map follows the selected route - the main one when results arrive, and whichever route is
+   * picked out of them afterwards.
+   *
+   * - `false` leaves the camera where it is.
+   * - `true` moves it with the default padding and animation.
+   * - An object is handed to the map's `fitBounds`, which is what the move is made with, and replaces whichever
+   *   of the defaults it names.
+   *
+   * Default: `true`.
+   */
+  flyTo?: boolean | FitBoundsOptions;
 };

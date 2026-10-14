@@ -50,14 +50,13 @@
     }
   },
   "dependencies": {
+    "@maptiler/geocoding-control": "3.1.0-rc.3",
+    "@types/geojson": "^7946.0.16",
     "lit": "^3.3.3"
   },
-  "// @TODO": "remove @maptiler/client dependency and override after routing is available in SDK + set min SDK version to the first version that has routing available",
   "devDependencies": {
     "@canvas/image-data": "^1.1.0",
-    "@maptiler/client": "3.1.0-rc.4",
-    "@maptiler/geocoding-control": "3.1.0-rc.3",
-    "@maptiler/sdk": "^4.0.0",
+    "@maptiler/sdk": "5.0.0-beta.m-r.1",
     "@types/node": "ts5.9",
     "@vitest/browser-playwright": "^4.1.8",
     "dotenv": "^16.6.1",
@@ -77,9 +76,11 @@
     "vitest": "^4.1.8"
   },
   "peerDependencies": {
-    "@maptiler/sdk": "4"
+    "@maptiler/sdk": "5.0.0-beta.m-r.1"
   },
   "overrides": {
-    "@maptiler/client": "$@maptiler/client"
+    "@maptiler/geocoding-control": {
+      "@maptiler/sdk": "$@maptiler/sdk"
+    }
   }
 }

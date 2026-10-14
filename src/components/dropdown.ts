@@ -46,7 +46,7 @@ export class MaptilerRoutingDropdown extends LitElement {
         </svg>
       </maptiler-routing-button>
 
-      <div class="dropdown-content" part="content">
+      <div class="dropdown-content" tabindex="-1" part="content">
         <slot></slot>
       </div>
     `;
