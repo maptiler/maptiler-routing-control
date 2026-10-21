@@ -1,4 +1,4 @@
-import { Evented, helpers, Marker, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
+import { Evented, getAdaptiveColorsForStyle, helpers, Marker, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
 import { formatDuration } from "../format.ts";
 import { t } from "../i18n/index.ts";
@@ -33,27 +33,21 @@ const ALTERNATES_HIT_LINE_WIDTH = 20;
 /** Where a drawn line sits in `#routes`, carried on the feature so that a click on it finds its way back. */
 const ROUTE_INDEX_PROPERTY = "routeIndex";
 
-/** The selected route and the alternates each have a colour of their own, used by both their line and markers. */
-const ROUTE_COLOR = "#3170fe";
-const ALTERNATE_COLOR = "#6b7c93";
-const MARKER_CONTRAST_COLOR = "#ffffff";
+const ALTERNATE_COLOR_PROPERTY = "--color-background-accent-muted";
+const FALLBACK_COLORS = getAdaptiveColorsForStyle("");
 
 const ROUTE_LINE_STYLE = {
-  lineColor: ROUTE_COLOR,
   lineWidth: 5,
   lineCap: "round",
   outline: true,
-  outlineColor: MARKER_CONTRAST_COLOR,
   outlineWidth: 1.5,
 } as const;
 
 const ALTERNATE_LINE_STYLE = {
-  lineColor: ALTERNATE_COLOR,
   lineWidth: 4,
   lineOpacity: 0.7,
   lineCap: "round",
   outline: true,
-  outlineColor: MARKER_CONTRAST_COLOR,
   outlineWidth: 1,
 } as const;
 
@@ -69,27 +63,23 @@ const ALTERNATE_LABEL_PRIORITY = 1;
 
 /**
  * Defaults for the three kinds of marker: the ends of the route stand out, the waypoints in between are the same
- * mark one size down. Each is replaced wholesale by its option, so none of them is merged into a user style.
+ * mark one size down. No colours, deliberately - left unset, the SDK takes them from the map style and takes
+ * them again whenever the style changes. Each is replaced wholesale by its option, so none of them is merged
+ * into a user style.
  */
 const START_MARKER_STYLE = {
   shape: "circle",
   size: "s",
-  outerColor: ROUTE_COLOR,
-  innerColor: MARKER_CONTRAST_COLOR,
   priority: START_END_MARKER_PRIORITY,
 } as const satisfies DefaultMarkerStyle;
 const END_MARKER_STYLE = {
   shape: "maptiler",
   size: "m",
-  outerColor: ROUTE_COLOR,
-  innerColor: MARKER_CONTRAST_COLOR,
   priority: START_END_MARKER_PRIORITY,
 } as const satisfies DefaultMarkerStyle;
 const WAYPOINT_MARKER_STYLE = {
   shape: "circle",
   size: "xs",
-  outerColor: ROUTE_COLOR,
-  innerColor: MARKER_CONTRAST_COLOR,
   priority: WAYPOINT_MARKER_PRIORITY,
 } as const satisfies DefaultMarkerStyle;
 
@@ -162,6 +152,13 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #toggleButton?: HTMLButtonElement;
   #toggleButtonIcon?: MaptilerRoutingToggleIconElement;
   #isCollapsed = false;
+  get #styleColors() {
+    return this.#map?.getAdaptiveColorsForCurrentStyle() ?? FALLBACK_COLORS;
+  }
+  get #alternateColor(): string {
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+    return (this.#element && getComputedStyle(this.#element).getPropertyValue(ALTERNATE_COLOR_PROPERTY).trim()) || this.#styleColors.innerColor;
+  }
 
   constructor(options: MaptilerRoutingControlOptions = {}) {
     super();
@@ -422,7 +419,10 @@ export class MaptilerRoutingControl extends Evented implements IControl {
       // route itself is passed rather than a position in a list, which only the element could make sense of.
       element.addEventListener("click", () => this.#element?.selectRoute(route));
 
-      const marker = new Marker({ element, contentColor: MARKER_CONTRAST_COLOR }).setLngLat([position[0], position[1]]);
+      const marker = new Marker({ element }).setLngLat([position[0], position[1]]);
+
+      // Workaround for getting non-inverted colour CSS properties
+      marker.setShape("square");
 
       map.addMarker(marker);
       this.#labelMarkers.push({ route, marker });
@@ -436,7 +436,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     for (const { route, marker } of this.#labelMarkers) {
       const isSelected = route === this.#selectedRoute;
 
-      marker.setOuterColor(isSelected ? ROUTE_COLOR : ALTERNATE_COLOR);
+      marker.setInnerColor(isSelected ? undefined : this.#alternateColor);
       marker.setPriority(isSelected ? SELECTED_LABEL_PRIORITY : ALTERNATE_LABEL_PRIORITY);
     }
   }
@@ -489,8 +489,20 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
     // Alternates first so they end up underneath; both layers are created even when there is nothing to show,
     // which keeps that ordering fixed for the lifetime of the style.
-    await this.#syncLine(ALTERNATES_SOURCE_ID, ALTERNATES_LAYER_ID, ALTERNATE_LINE_STYLE, this.#getLineData(this.#routes.filter((route) => route !== this.#selectedRoute)));
-    await this.#syncLine(ROUTE_SOURCE_ID, ROUTE_LAYER_ID, ROUTE_LINE_STYLE, this.#getLineData(this.#selectedRoute ? [this.#selectedRoute] : []));
+    const { innerColor, outerColor } = this.#styleColors;
+
+    await this.#syncLine(
+      ALTERNATES_SOURCE_ID,
+      ALTERNATES_LAYER_ID,
+      { ...ALTERNATE_LINE_STYLE, lineColor: this.#alternateColor, outlineColor: outerColor },
+      this.#getLineData(this.#routes.filter((route) => route !== this.#selectedRoute)),
+    );
+    await this.#syncLine(
+      ROUTE_SOURCE_ID,
+      ROUTE_LAYER_ID,
+      { ...ROUTE_LINE_STYLE, lineColor: innerColor, outlineColor: outerColor },
+      this.#getLineData(this.#selectedRoute ? [this.#selectedRoute] : []),
+    );
   }
 
   async #syncLine(sourceId: string, layerId: string, style: object, data: GeoJSON.FeatureCollection) {

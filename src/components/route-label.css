@@ -6,9 +6,9 @@
   border-radius: 0.25rem;
 
   /* Written onto the element by the SDK from the marker's colours, so the control restyles by setting those. */
-  background: var(--marker-outer-color, #3170fe);
-  color: var(--marker-content-color, #ffffff);
-  box-shadow: 0 0 0 var(--route-label-outline-width, 0.125rem) var(--marker-content-color, #ffffff);
+  background: var(--marker-inner-color);
+  color: var(--marker-content-color);
+  box-shadow: 0 0 0 var(--route-label-outline-width, 0.125rem) var(--marker-outer-color);
 
   font-size: 0.8125rem;
   font-weight: 600;
@@ -20,6 +20,6 @@
 }
 
 :host(:focus-visible) {
-  outline: 0.125rem solid var(--marker-outer-color, #3170fe);
+  outline: 0.125rem solid var(--marker-inner-color);
   outline-offset: var(--route-label-outline-width, 0.125rem);
 }
