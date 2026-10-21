@@ -2,7 +2,7 @@ import { Evented, helpers, Marker, type GeoJSONSource, type IControl, type MapMo
 import { name, version } from "../../package.json";
 import { formatDuration } from "../format.ts";
 import { t } from "../i18n/index.ts";
-import type { ExtendedLocale, MarkerStyle, Position, Route } from "../types.ts";
+import type { ExtendedLocale, Location, MarkerStyle, Position, Route } from "../types.ts";
 import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.ts";
 import type { MaptilerRoutingControlOptions } from "./routing-control-options.ts";
 
@@ -184,7 +184,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   /** @internal Not to be called directly */
   onRemove(): void {
     this.#removeEventListeners();
-    this.#removeRouteMarkers();
+    this.#removeLocationMarkers();
     this.#removeRouteLabels();
     this.#removeRouteLines();
     this.#element?.remove();
@@ -206,8 +206,8 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     this.#setElementOptions();
 
     if (MARKER_STYLE_OPTIONS.some((option) => option in options)) {
-      this.#removeRouteMarkers();
-      this.#setRouteMarkers(this.#selectedRoute);
+      this.#removeLocationMarkers();
+      this.#setLocationMarkers(this.#locations);
     }
   }
 
@@ -223,16 +223,22 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     if (profiles !== undefined) this.#element.profiles = profiles;
   }
 
+  #locations: Array<Location | undefined> = [];
   #routes: Route[] = [];
   #selectedRoute?: Route;
   #startMarker?: Marker;
   #endMarker?: Marker;
-  #waypointMarkers: Marker[] = [];
+  #waypointMarkers: Array<Marker | undefined> = [];
   #labelMarkers: { route: Route; marker: Marker }[] = [];
   #lineLayerIds = new Map<string, string[]>();
   #hasAlternateListeners = false;
 
   #elementEventListeners = {
+    locationschange: (event: MaptilerRoutingRouter.LocationsChangeEvent) => {
+      this.#locations = event.detail.locations;
+      this.#setLocationMarkers(this.#locations);
+      this.#dispatch("locationschange", { locations: event.detail.locations });
+    },
     routeselect: (event: MaptilerRoutingRouter.RouteSelectEvent) => {
       this.#setRoutes(this.#routes, event.detail.route);
       this.#dispatch("routeselect", { route: event.detail.route });
@@ -284,7 +290,6 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
     this.#routes = routes;
     this.#selectedRoute = selectedRoute;
-    this.#setRouteMarkers(selectedRoute);
     void this.#syncRouteLines();
 
     if (hasNewRoutes) this.#setRouteLabels(routes);
@@ -472,33 +477,30 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   }
 
   /**
-   * Places a marker at each end of the route and one at every waypoint in between. A leg ends where the next one
-   * starts, so each leg but the last contributes one waypoint. The coordinates come from the route geometry
-   * rather than from the locations the user picked, so the markers sit where the route joins the road network.
+   * Places a marker on each picked location - the first the start, the last the end, the rest waypoints along
+   * the way. These are the places that were asked for rather than the ones a route was found between, so they
+   * appear as they are picked, before there is any route, and stay where the user put them.
    */
-  #setRouteMarkers(route?: Route) {
-    const legs = route?.legs ?? [];
+  #setLocationMarkers(locations: Array<Location | undefined>) {
     const { startMarkerStyle, endMarkerStyle, waypointMarkerStyle } = this.#options;
+    const [start, ...rest] = locations;
+    const end = rest.pop();
 
-    this.#startMarker = this.#setMarker(this.#startMarker, resolveMarkerStyle(startMarkerStyle, START_MARKER_STYLE), legs.at(0)?.geometry.at(0));
-    this.#endMarker = this.#setMarker(this.#endMarker, resolveMarkerStyle(endMarkerStyle, END_MARKER_STYLE), legs.at(-1)?.geometry.at(-1));
+    this.#startMarker = this.#setMarker(this.#startMarker, resolveMarkerStyle(startMarkerStyle, START_MARKER_STYLE), start);
+    this.#endMarker = this.#setMarker(this.#endMarker, resolveMarkerStyle(endMarkerStyle, END_MARKER_STYLE), end);
 
-    const waypoints = legs.slice(0, -1).map((leg) => leg.geometry.at(-1));
+    for (const marker of this.#waypointMarkers.splice(rest.length)) marker?.remove();
 
-    for (const marker of this.#waypointMarkers.splice(waypoints.length)) marker.remove();
-
-    this.#waypointMarkers = waypoints
-      .map((position, index) => this.#setMarker(this.#waypointMarkers[index], resolveMarkerStyle(waypointMarkerStyle, WAYPOINT_MARKER_STYLE), position))
-      .filter((marker) => marker !== undefined);
+    this.#waypointMarkers = rest.map((location, index) => this.#setMarker(this.#waypointMarkers[index], resolveMarkerStyle(waypointMarkerStyle, WAYPOINT_MARKER_STYLE), location));
   }
 
-  #setMarker(marker: Marker | undefined, style: MarkerStyle, position?: Position): Marker | undefined {
-    if (!this.#map || !position) {
+  #setMarker(marker: Marker | undefined, style: MarkerStyle, location?: Location): Marker | undefined {
+    if (!this.#map || !location) {
       marker?.remove();
       return undefined;
     }
 
-    const lngLat: [number, number] = [position[0], position[1]];
+    const lngLat: [number, number] = [location.lon, location.lat];
     const nextMarker = (marker ?? createMarker(style)).setLngLat(lngLat);
 
     this.#map.addMarker(nextMarker);
@@ -506,7 +508,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     return nextMarker;
   }
 
-  #removeRouteMarkers() {
+  #removeLocationMarkers() {
     for (const marker of [this.#startMarker, this.#endMarker, ...this.#waypointMarkers]) marker?.remove();
 
     this.#startMarker = undefined;

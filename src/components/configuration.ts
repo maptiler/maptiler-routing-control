@@ -46,6 +46,13 @@ const PROFILE_LABEL_KEYS: Record<Profile, keyof Translations> = {
   pedestrian: "profilePedestrian",
 };
 
+function transformInternalLocationsToLocations(locations: InternalLocation[]): Array<Location | undefined> {
+  return locations.map(({ lon, lat }) => (lon !== undefined && lat !== undefined ? { lon, lat } : undefined));
+}
+
+const DEFAULT_INTERNAL_LOCATIONS: InternalLocation[] = [{ id: 1 }, { id: 2 }];
+export const DEFAULT_LOCATIONS: Array<Location | undefined> = transformInternalLocationsToLocations(DEFAULT_INTERNAL_LOCATIONS);
+
 export declare namespace MaptilerRoutingConfiguration {
   export type Config = { locations: Array<Location | undefined>; departureTime?: string } & ProfileSelection;
   export type ValidConfig = { locations: Location[]; departureTime?: string } & ProfileSelection;
@@ -96,7 +103,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
   @property() session?: boolean | null;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM
-  @state() locations: InternalLocation[] = [{ id: 1 }, { id: 2 }];
+  @state() locations: InternalLocation[] = DEFAULT_INTERNAL_LOCATIONS;
   #nextLocationId = 3;
 
   // drag & drop properties
@@ -339,7 +346,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
         changedProperties.has(prop),
       )
     ) {
-      const transformedLocations = this.locations.map(({ lon, lat }) => (lon !== undefined && lat !== undefined ? { lon, lat } : undefined));
+      const transformedLocations = transformInternalLocationsToLocations(this.locations);
 
       this.dispatchEvent(
         new CustomEvent("configchange", {

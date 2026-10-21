@@ -16,6 +16,10 @@ const control = new MaptilerRoutingControl();
 
 map.addControl(control, "top-left");
 
+control.on("locationschange", (event) => {
+  console.log("locationschange", event.locations);
+});
+
 control.on("routeselect", (event) => {
   console.log("routeselect", event.route);
 });

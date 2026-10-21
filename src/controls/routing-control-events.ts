@@ -1,4 +1,4 @@
-import type { Route } from "../types.ts";
+import type { Location, Route } from "../types.ts";
 import type { MaptilerRoutingControl } from "./routing-control.ts";
 
 /**
@@ -12,6 +12,8 @@ export type RoutingControlEvent<TType extends string, TProps extends object = ob
 
 /** Events fired by the control */
 export type MaptilerRoutingControlEventType = {
+  /** Fired when locations picked by user change. Entry is `undefined` if that particular place hasn't been picked yet. */
+  locationschange: RoutingControlEvent<"locationschange", { locations: Array<Location | undefined> }>;
   /** Fired when a route becomes the selected one. */
   routeselect: RoutingControlEvent<"routeselect", { route: Route }>;
   /** Fired when a new set of routes is found, the main one first. */
@@ -20,6 +22,7 @@ export type MaptilerRoutingControlEventType = {
   routesclear: RoutingControlEvent<"routesclear">;
 };
 
+export type LocationsChangeEvent = MaptilerRoutingControlEventType["locationschange"];
 export type RouteSelectEvent = MaptilerRoutingControlEventType["routeselect"];
 export type RoutesChangeEvent = MaptilerRoutingControlEventType["routeschange"];
 export type RoutesClearEvent = MaptilerRoutingControlEventType["routesclear"];
