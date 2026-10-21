@@ -30,6 +30,11 @@ export class MaptilerRoutingError extends LitElement {
   @property({ type: String }) code?: ApiErrorCode;
   @property({ converter: localeConverter }) locale?: Locale;
 
+  connectedCallback() {
+    super.connectedCallback();
+    this.setAttribute("role", "alert");
+  }
+
   protected render(): TemplateResult | symbol {
     const { heading, note } = (this.code && ERROR_TEXTS[this.code]) ?? FALLBACK_ERROR_TEXT;
 

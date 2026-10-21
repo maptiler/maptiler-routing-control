@@ -1,4 +1,5 @@
-import { Map as SDKMap, config } from "@maptiler/sdk";
+import { MapStyle, Map as SDKMap, config } from "@maptiler/sdk";
+import "@maptiler/sdk/dist/maptiler-sdk.css";
 import { MaptilerRoutingControl } from "../../src/controls/routing-control.ts";
 
 import { getApiKey } from "./demo-utils.ts";

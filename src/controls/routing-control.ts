@@ -1,9 +1,12 @@
 import { Evented, helpers, Marker, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
+import { formatDuration } from "../format.ts";
+import { t } from "../i18n/index.ts";
 import type { ExtendedLocale, MarkerStyle, Position, Route } from "../types.ts";
 import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.ts";
 import type { MaptilerRoutingControlOptions } from "./routing-control-options.ts";
 
+import "../components/route-label.ts";
 import "../components/router.ts";
 import type { MaptilerRoutingRouter } from "../components/router.ts";
 
@@ -53,12 +56,14 @@ const ALTERNATE_LINE_STYLE = {
 } as const;
 
 /**
- * Where a marker sits in the stack. The SDK writes a numeric `priority` to the marker element's `z-index`, so
- * this is what keeps the waypoints from covering the ends of the route; it is also the order the collision
- * engine resolves overlaps in, which wants the same answer.
+ * Where each thing the control puts on the map sits in the stack, highest on top. The SDK writes a numeric
+ * `priority` to the marker element's `z-index`, so this is what keeps a waypoint or a label from covering the
+ * ends of the route; it is also the order the collision engine resolves overlaps in, which wants the same answer.
  */
-const START_END_MARKER_PRIORITY = 2;
-const WAYPOINT_MARKER_PRIORITY = 1;
+const START_END_MARKER_PRIORITY = 4;
+const WAYPOINT_MARKER_PRIORITY = 3;
+const SELECTED_LABEL_PRIORITY = 2;
+const ALTERNATE_LABEL_PRIORITY = 1;
 
 /**
  * Defaults for the three kinds of marker: the ends of the route stand out, the waypoints in between are the same
@@ -98,6 +103,25 @@ type DefaultMarkerStyle = MarkerStyle & { priority: number };
  */
 function resolveMarkerStyle(style: MarkerStyle | undefined, defaultStyle: DefaultMarkerStyle): MarkerStyle {
   return { ...(style ?? defaultStyle), priority: style?.priority ?? defaultStyle.priority };
+}
+
+/** Get a distance between two points where longitude is worth less the further from the equator. */
+function getDistance(from: Position, to: Position): number {
+  const scale = Math.cos((((from[1] + to[1]) / 2) * Math.PI) / 180);
+  return Math.hypot((to[0] - from[0]) * scale, to[1] - from[1]);
+}
+
+/** Get a point half the drawn length along a line. */
+function getMidpoint(positions: Position[]): Position | undefined {
+  const lengths = positions.map((position, index) => (index === 0 ? 0 : getDistance(positions[index - 1], position)));
+  let remaining = lengths.reduce((total, length) => total + length, 0) / 2;
+
+  for (const [index, length] of lengths.entries()) {
+    remaining -= length;
+    if (remaining <= 0) return positions[index];
+  }
+
+  return positions.at(-1);
 }
 
 /**
@@ -161,6 +185,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   onRemove(): void {
     this.#removeEventListeners();
     this.#removeRouteMarkers();
+    this.#removeRouteLabels();
     this.#removeRouteLines();
     this.#element?.remove();
     this.#container?.remove();
@@ -203,6 +228,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #startMarker?: Marker;
   #endMarker?: Marker;
   #waypointMarkers: Marker[] = [];
+  #labelMarkers: { route: Route; marker: Marker }[] = [];
   #lineLayerIds = new Map<string, string[]>();
   #hasAlternateListeners = false;
 
@@ -253,6 +279,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
   /** The selection is drawn out of the same set as the alternates, so both are applied together and synced once. */
   #setRoutes(routes: Route[], selectedRoute: Route | undefined) {
+    const hasNewRoutes = routes !== this.#routes;
     const hasNewSelection = selectedRoute && selectedRoute !== this.#selectedRoute;
 
     this.#routes = routes;
@@ -260,7 +287,56 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     this.#setRouteMarkers(selectedRoute);
     void this.#syncRouteLines();
 
+    if (hasNewRoutes) this.#setRouteLabels(routes);
+    else this.#styleRouteLabels();
+
     if (hasNewSelection) this.#fitRoute(selectedRoute);
+  }
+
+  /** Gives every route a label at the middle of its line saying how long it takes. */
+  #setRouteLabels(routes: Route[]) {
+    const map = this.#map;
+
+    this.#removeRouteLabels();
+
+    if (!map) return;
+
+    for (const route of routes) {
+      const position = getMidpoint(route.legs.flatMap((leg) => leg.geometry));
+
+      if (!position) continue;
+
+      const element = map._container.ownerDocument.createElement("maptiler-routing-route-label");
+
+      element.label = formatDuration(route.summary.totalTime, this.#element?.locale);
+      element.action = t("selectRoute", this.#element?.locale);
+      // A label belongs to its line, so clicking one asks for the same thing clicking the line asks for. The
+      // route itself is passed rather than a position in a list, which only the element could make sense of.
+      element.addEventListener("click", () => this.#element?.selectRoute(route));
+
+      const marker = new Marker({ element, contentColor: MARKER_CONTRAST_COLOR }).setLngLat([position[0], position[1]]);
+
+      map.addMarker(marker);
+      this.#labelMarkers.push({ route, marker });
+    }
+
+    this.#styleRouteLabels();
+  }
+
+  /** A label is coloured like the line it sits on, so a change of selection recolours rather than rebuilds. */
+  #styleRouteLabels() {
+    for (const { route, marker } of this.#labelMarkers) {
+      const isSelected = route === this.#selectedRoute;
+
+      marker.setOuterColor(isSelected ? ROUTE_COLOR : ALTERNATE_COLOR);
+      marker.setPriority(isSelected ? SELECTED_LABEL_PRIORITY : ALTERNATE_LABEL_PRIORITY);
+    }
+  }
+
+  #removeRouteLabels() {
+    for (const { marker } of this.#labelMarkers) marker.remove();
+
+    this.#labelMarkers = [];
   }
 
   /** Moves the map to hold the route given */

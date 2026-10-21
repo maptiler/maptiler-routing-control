@@ -18,6 +18,7 @@ export * from "./components/icons/trash-can-icon";
 export * from "./components/marker";
 export * from "./components/number-input";
 export * from "./components/route-detail";
+export * from "./components/route-label";
 export * from "./components/route-tile";
 export * from "./components/router";
 export * from "./components/select";
