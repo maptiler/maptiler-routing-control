@@ -13,3 +13,61 @@
   --color-icon-emphasis: #98b7ff;
   --color-icon-emphasis-focus: #3170fe;
 }
+
+.maptiler-routing-layout {
+  display: flex;
+  flex-direction: row;
+}
+
+.maptiler-routing-layout-map {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.maptiler-routing-panel {
+  display: flex;
+  flex: 0 0 auto;
+  overflow: hidden;
+
+  width: var(--maptiler-routing-panel-width, 25rem);
+  max-width: 100%;
+
+  transition:
+    width 0.25s ease,
+    visibility 0s;
+}
+
+.maptiler-routing-layout-right .maptiler-routing-panel {
+  justify-content: flex-start;
+}
+
+.maptiler-routing-layout-left .maptiler-routing-panel {
+  justify-content: flex-end;
+}
+
+.maptiler-routing-panel > * {
+  flex: 0 0 auto;
+}
+
+.maptiler-routing-panel-collapsed {
+  width: 0;
+  visibility: hidden;
+
+  transition:
+    width 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maptiler-routing-panel,
+  .maptiler-routing-panel-collapsed {
+    transition: none;
+  }
+}
+
+.maptiler-ctrl-routing {
+  --maptiler-routing-max-height: 70vh;
+}

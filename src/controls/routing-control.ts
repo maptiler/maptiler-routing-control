@@ -6,6 +6,8 @@ import type { ExtendedLocale, Location, MarkerStyle, Position, Route } from "../
 import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.ts";
 import type { MaptilerRoutingControlOptions } from "./routing-control-options.ts";
 
+import "../components/icons/toggle-icon.ts";
+import type { MaptilerRoutingToggleIconElement } from "../components/icons/toggle-icon.ts";
 import "../components/route-label.ts";
 import "../components/router.ts";
 import type { MaptilerRoutingRouter } from "../components/router.ts";
@@ -139,6 +141,15 @@ function createMarker(style: MarkerStyle): Marker {
  */
 type LayerMouseEvent = MapMouseEvent & { features?: { properties: Record<string, unknown> }[] };
 
+/** Classes the stylesheet lays the panel out with - see `style.css`, which a page is expected to load. */
+const LAYOUT_CLASS = "maptiler-routing-layout";
+const MAP_CLASS = "maptiler-routing-layout-map";
+const PANEL_CLASS = "maptiler-routing-panel";
+const COLLAPSED_CLASS = "maptiler-routing-panel-collapsed";
+
+/** Panels are told apart so that a toggle can point at the one it opens, however many maps a page has. */
+let nextPanelId = 1;
+
 type Subscription = ReturnType<Evented["on"]>;
 type Listener = Parameters<Evented["on"]>[1];
 
@@ -146,7 +157,11 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #options: MaptilerRoutingControlOptions = {};
   #map?: SDKMap;
   #element?: MaptilerRoutingRouter;
-  #container?: HTMLDivElement;
+  #container?: HTMLElement;
+  #panel?: HTMLDivElement;
+  #toggleButton?: HTMLButtonElement;
+  #toggleButtonIcon?: MaptilerRoutingToggleIconElement;
+  #isCollapsed = false;
 
   constructor(options: MaptilerRoutingControlOptions = {}) {
     super();
@@ -170,13 +185,65 @@ export class MaptilerRoutingControl extends Evented implements IControl {
       this.setOptions({ locale: primaryLanguage.code as ExtendedLocale });
     }
 
-    this.#element = map._container.ownerDocument.createElement("maptiler-routing-router");
+    const mapContainer = this.#map.getContainer();
+    const ownerDocument = mapContainer.ownerDocument;
+    this.#element = ownerDocument.createElement("maptiler-routing-router");
     this.#setElementOptions();
     this.#addEventListeners();
 
-    this.#container = map._container.ownerDocument.createElement("div");
-    this.#container.classList.add("maplibregl-ctrl", "maplibregl-ctrl-group", "maptiler-ctrl-routing");
-    this.#container.appendChild(this.#element);
+    if (options.placement === "control") {
+      this.#container = ownerDocument.createElement("div");
+      this.#container.classList.add("maplibregl-ctrl", "maplibregl-ctrl-group", "maptiler-ctrl-routing");
+      this.#container.appendChild(this.#element);
+    } else if (options.placement === "element") {
+      options.target.appendChild(this.#element);
+
+      // empty div to show nothing in map control space
+      this.#container = ownerDocument.createElement("div");
+    } else {
+      const side = options.side ?? "right";
+      const collapsible = options.collapsible ?? true;
+      const mapContainerParent = mapContainer.parentElement ?? mapContainer;
+
+      this.#panel = ownerDocument.createElement("div");
+      this.#panel.id = `${PANEL_CLASS}-${String(nextPanelId++)}`;
+      this.#panel.classList.add(PANEL_CLASS);
+      this.#panel.tabIndex = -1;
+      this.#panel.appendChild(this.#element);
+
+      mapContainerParent.classList.add(LAYOUT_CLASS, `${LAYOUT_CLASS}-${side}`);
+      mapContainer.classList.add(MAP_CLASS);
+
+      if (side === "left") {
+        mapContainerParent.insertBefore(this.#panel, mapContainer);
+      } else {
+        mapContainer.after(this.#panel);
+      }
+
+      if (collapsible) {
+        this.#toggleButton = ownerDocument.createElement("button");
+        this.#toggleButton.type = "button";
+        this.#toggleButton.classList.add("maptiler-routing-toggle-button");
+        this.#toggleButton.setAttribute("aria-controls", this.#panel.id);
+        this.#toggleButtonIcon = ownerDocument.createElement("maptiler-routing-toggle-icon");
+        this.#toggleButton.appendChild(this.#toggleButtonIcon);
+        this.#toggleButton.addEventListener("click", () => {
+          this.#setCollapsed(!this.#isCollapsed);
+          if (this.#isCollapsed) this.#toggleButton?.focus();
+          else this.#panel?.focus();
+        });
+
+        this.#container = ownerDocument.createElement("div");
+        this.#container.classList.add("maplibregl-ctrl", "maplibregl-ctrl-group", "maptiler-routing-toggle");
+        this.#container.appendChild(this.#toggleButton);
+
+        this.#setCollapsed(true);
+        this.#syncToggle();
+      } else {
+        // empty div to show nothing in map control space
+        this.#container = ownerDocument.createElement("div");
+      }
+    }
 
     return this.#container;
   }
@@ -189,10 +256,45 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     this.#removeRouteLines();
     this.#element?.remove();
     this.#container?.remove();
+    this.#panel?.remove();
+
+    const mapContainer = this.#map?.getContainer();
+
+    mapContainer?.classList.remove(MAP_CLASS);
+    mapContainer?.parentElement?.classList.remove(LAYOUT_CLASS, `${LAYOUT_CLASS}-left`, `${LAYOUT_CLASS}-right`);
 
     this.#map = undefined;
     this.#element = undefined;
     this.#container = undefined;
+    this.#panel = undefined;
+    this.#toggleButton = undefined;
+  }
+
+  #setCollapsed(collapsed: boolean) {
+    this.#isCollapsed = collapsed;
+
+    if (this.#panel) {
+      this.#panel.classList.toggle(COLLAPSED_CLASS, collapsed);
+      // Out of the tab order and out of the reading order while it is not there to be read.
+      this.#panel.inert = collapsed;
+    }
+
+    this.#syncToggle();
+  }
+
+  /** The button says what pressing it would do, which is the opposite of what the panel is doing now. */
+  #syncToggle() {
+    if (!this.#toggleButton) return;
+
+    const label = t(this.#isCollapsed ? "showDirections" : "hideDirections", this.#element?.locale);
+
+    this.#toggleButton.setAttribute("aria-expanded", String(!this.#isCollapsed));
+    this.#toggleButton.setAttribute("aria-label", label);
+    this.#toggleButton.title = label;
+
+    if (this.#toggleButtonIcon) {
+      this.#toggleButtonIcon.collapsed = this.#isCollapsed;
+    }
   }
 
   /** Get copy of the control options. */
@@ -204,6 +306,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   setOptions(options: MaptilerRoutingControlOptions) {
     Object.assign(this.#options, options);
     this.#setElementOptions();
+    this.#syncToggle();
 
     if (MARKER_STYLE_OPTIONS.some((option) => option in options)) {
       this.#removeLocationMarkers();
@@ -311,7 +414,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
       if (!position) continue;
 
-      const element = map._container.ownerDocument.createElement("maptiler-routing-route-label");
+      const element = map.getContainer().ownerDocument.createElement("maptiler-routing-route-label");
 
       element.label = formatDuration(route.summary.totalTime, this.#element?.locale);
       element.action = t("selectRoute", this.#element?.locale);
