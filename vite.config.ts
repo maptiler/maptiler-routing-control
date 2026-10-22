@@ -13,6 +13,7 @@ export default defineConfig({
     emptyOutDir: false,
     lib: {
       fileName: () => (umd ? "maptiler-routing-control.umd.js" : "maptiler-routing-control.mjs"),
+      cssFileName: "maptiler-routing-control",
       entry: "src/index.ts",
       name: "maptilerRouting",
     },

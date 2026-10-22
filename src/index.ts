@@ -1,4 +1,7 @@
 /** @module @maptiler/routing-control */
+
+import "./style.css";
+
 export * from "./components/button";
 export * from "./components/button-set";
 export * from "./components/configuration";

@@ -41,12 +41,19 @@
   },
   "module": "dist/maptiler-routing-control.mjs",
   "types": "dist/src/index.d.ts",
+  "style": "dist/maptiler-routing-control.css",
   "main": "dist/maptiler-routing-control.mjs",
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
       "import": "./dist/maptiler-routing-control.mjs",
       "require": "./dist/maptiler-routing-control.umd.js"
+    },
+    "./dist/maptiler-routing-control.css": {
+      "import": "./dist/maptiler-routing-control.css"
+    },
+    "./style.css": {
+      "import": "./dist/maptiler-routing-control.css"
     }
   },
   "files": [
