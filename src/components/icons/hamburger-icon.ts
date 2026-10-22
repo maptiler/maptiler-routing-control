@@ -10,7 +10,7 @@ export class MaptilerRoutingHamburgerIconElement extends LitElement {
     }
 
     path {
-      stroke: var(--color-icon, currentColor);
+      stroke: var(--mt-routing-icon-color, currentColor);
       stroke-width: 2px;
       stroke-linecap: round;
     }

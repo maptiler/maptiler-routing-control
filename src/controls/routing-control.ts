@@ -33,7 +33,7 @@ const ALTERNATES_HIT_LINE_WIDTH = 20;
 /** Where a drawn line sits in `#routes`, carried on the feature so that a click on it finds its way back. */
 const ROUTE_INDEX_PROPERTY = "routeIndex";
 
-const ALTERNATE_COLOR_PROPERTY = "--color-background-accent-muted";
+const ALTERNATE_COLOR_PROPERTY = "--mt-routing-color-background-accent-muted";
 const FALLBACK_COLORS = getAdaptiveColorsForStyle("");
 
 const ROUTE_LINE_STYLE = {

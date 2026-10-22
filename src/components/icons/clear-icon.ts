@@ -10,7 +10,7 @@ export class MaptilerRoutingClearIconElement extends LitElement {
     }
 
     path {
-      stroke: var(--color-icon, currentColor);
+      stroke: var(--mt-routing-icon-color, currentColor);
       stroke-width: 1.6px;
       stroke-linecap: round;
     }

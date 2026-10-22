@@ -10,7 +10,7 @@ export class MaptilerRoutingAddIconElement extends LitElement {
     }
 
     path {
-      fill: var(--color-icon, currentColor);
+      fill: var(--mt-routing-icon-color, currentColor);
     }
   `;
 

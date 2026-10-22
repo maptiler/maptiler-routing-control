@@ -1,4 +1,5 @@
 import "../../src";
+import "../../src/style.css";
 
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const select = document.querySelector("maptiler-routing-select")!;

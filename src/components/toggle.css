@@ -2,7 +2,7 @@
   box-sizing: border-box;
   display: inline-block;
   user-select: none;
-  background-color: var(--toggle-track-bg, var(--color-background-neutral));
+  background-color: var(--mt-routing-toggle-track-bg, var(--mt-routing-color-background-neutral));
   border-radius: 2em;
   padding: 0.15em;
   transition-duration: 300ms;
@@ -11,7 +11,7 @@
 }
 
 :host([checked]) {
-  background-color: var(--toggle-thumb-bg-checked, var(--color-background-accent));
+  background-color: var(--mt-routing-toggle-thumb-bg-checked, var(--mt-routing-color-background-accent));
 }
 
 :host::after {
@@ -19,7 +19,7 @@
   display: block;
   width: 0.9em;
   height: 0.9em;
-  background-color: var(--toggle-thumb-bg, var(--color-background-surface1));
+  background-color: var(--mt-routing-toggle-thumb-bg, var(--mt-routing-color-background-surface1));
   border-radius: 0.6em;
   margin-inline: 0 1.2em;
   transition-duration: 300ms;

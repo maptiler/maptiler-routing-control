@@ -1,4 +1,5 @@
 import "../../src";
+import "../../src/style.css";
 
 import { getApiKey } from "./demo-utils";
 

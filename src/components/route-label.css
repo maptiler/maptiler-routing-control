@@ -8,7 +8,7 @@
   /* Written onto the element by the SDK from the marker's colours, so the control restyles by setting those. */
   background: var(--marker-inner-color);
   color: var(--marker-content-color);
-  box-shadow: 0 0 0 var(--route-label-outline-width, 0.125rem) var(--marker-outer-color);
+  box-shadow: 0 0 0 var(--mt-routing-route-label-outline-width, 0.125rem) var(--marker-outer-color);
 
   font-size: 0.8125rem;
   font-weight: 600;
@@ -21,5 +21,5 @@
 
 :host(:focus-visible) {
   outline: 0.125rem solid var(--marker-inner-color);
-  outline-offset: var(--route-label-outline-width, 0.125rem);
+  outline-offset: var(--mt-routing-route-label-outline-width, 0.125rem);
 }

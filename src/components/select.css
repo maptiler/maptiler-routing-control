@@ -13,7 +13,7 @@
 .trigger-button {
   width: 100%;
   height: 100%;
-  --btn-border-radius: 0.5em;
+  --mt-routing-button-border-radius: 0.5em;
 }
 
 .trigger-button > div {
@@ -24,8 +24,8 @@
 }
 
 :host([open]) .trigger-button {
-  --btn-border-radius: 0.5rem 0.5rem 0 0;
-  --btn-border-width: 1px 1px 0 1px;
+  --mt-routing-button-border-radius: 0.5rem 0.5rem 0 0;
+  --mt-routing-button-border-width: 1px 1px 0 1px;
 }
 
 :host([open]) .trigger-button::after {
@@ -37,12 +37,12 @@
   right: 1px;
   height: 1px;
   z-index: 11;
-  background: var(--btn-selected-bg, var(--color-background-surface2));
+  background: var(--mt-routing-button-selected-bg, var(--mt-routing-color-background-surface2));
 }
 
 .caret {
-  width: var(--btn-icon-size, 1.2em);
-  height: var(--btn-icon-size, 1.2em);
+  width: var(--mt-routing-button-icon-size, 1.2em);
+  height: var(--mt-routing-button-icon-size, 1.2em);
   margin-left: auto;
 }
 
@@ -60,8 +60,8 @@
   z-index: 10;
   box-sizing: border-box;
 
-  background-color: var(--color-background-surface1);
-  border: 1px solid var(--color-border-emphasis);
+  background-color: var(--mt-routing-color-background-surface1);
+  border: 1px solid var(--mt-routing-color-border-emphasis);
   border-radius: 0 0 0.5em 0.5em;
 
   flex-direction: column;
@@ -77,13 +77,13 @@
   width: 100%;
   box-sizing: border-box;
 
-  padding: var(--btn-padding, 0.5em 1em);
-  font-family: var(--btn-font-family, inherit);
-  font-size: var(--btn-font-size, 1rem);
-  font-weight: var(--btn-font-weight, 500);
+  padding: var(--mt-routing-button-padding, 0.5em 1em);
+  font-family: var(--mt-routing-button-font-family, inherit);
+  font-size: var(--mt-routing-button-font-size, 1rem);
+  font-weight: var(--mt-routing-button-font-weight, 500);
 
   cursor: pointer;
-  color: var(--btn-color, var(--color-primary-gray));
+  color: var(--mt-routing-button-color, var(--mt-routing-color-primary-gray));
   background-color: transparent;
 
   border: none;
@@ -95,14 +95,14 @@
 }
 
 .option:hover {
-  color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-hover-bg, var(--color-background-surface1-hover));
+  color: var(--mt-routing-button-hover-color, var(--mt-routing-button-color, var(--mt-routing-color-primary-gray)));
+  background-color: var(--mt-routing-button-hover-bg, var(--mt-routing-color-background-surface1-hover));
 }
 
 .option.selected {
   font-weight: 700;
-  color: var(--color-primary-dark);
-  background-color: var(--color-background-surface2);
+  color: var(--mt-routing-color-primary-dark);
+  background-color: var(--mt-routing-color-background-surface2);
 }
 
 .option:last-child {

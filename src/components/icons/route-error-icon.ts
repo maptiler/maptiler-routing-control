@@ -8,8 +8,8 @@ export class MaptilerRoutingRouteErrorIconElement extends LitElement {
     svg {
       display: block;
 
-      --error-icon-gradient-start: #f3f3f4;
-      --error-icon-gradient-end: #dfe6f9;
+      --mt-routing-error-icon-gradient-start: #f3f3f4;
+      --mt-routing-error-icon-gradient-end: #dfe6f9;
     }
 
     .route {
@@ -17,11 +17,11 @@ export class MaptilerRoutingRouteErrorIconElement extends LitElement {
     }
 
     .icon-circle {
-      fill: var(--color-background-accent);
+      fill: var(--mt-routing-color-background-accent);
     }
 
     .icon-cross {
-      fill: var(--color-background-surface1);
+      fill: var(--mt-routing-color-background-surface1);
     }
   `;
 
@@ -33,8 +33,8 @@ export class MaptilerRoutingRouteErrorIconElement extends LitElement {
         <path class="icon-cross" d="M55.6348 9.75724L51.3922 13.9999L55.6348 18.2425L54.2425 19.6348L49.9999 15.3922L45.7572 19.6348L44.365 18.2425L48.6076 13.9999L44.365 9.75724L45.7572 8.36494L49.9999 12.6076L54.2425 8.36494L55.6348 9.75724Z"/>
         <defs>
           <linearGradient id="mt_routing_route_error_icon_gradient" x1="3" x2="52" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="var(--error-icon-gradient-start)"/>
-            <stop offset="1" stop-color="var(--error-icon-gradient-end)"/>
+            <stop offset="0" stop-color="var(--mt-routing-error-icon-gradient-start)"/>
+            <stop offset="1" stop-color="var(--mt-routing-error-icon-gradient-end)"/>
           </linearGradient>
         </defs>
       </svg>

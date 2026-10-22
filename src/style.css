@@ -1,18 +1,18 @@
 :root {
-  --color-primary-dark: #333359;
-  --color-primary-gray: #6b7c93;
-  --color-border-emphasis: #c1cfe4;
-  --color-border-focus: #3170fe;
-  --color-border-separator: #e1eaff;
-  --color-background-surface1: #ffffff;
-  --color-background-surface2: #f2f6ff;
-  --color-background-surface1-hover: #f2f6ff;
-  --color-background-surface2-hover: #e4ecff;
-  --color-background-accent: #3170fe;
-  --color-background-accent-muted: #98b7ff;
-  --color-background-neutral: #c1cfe4;
-  --color-icon-emphasis: #98b7ff;
-  --color-icon-emphasis-focus: #3170fe;
+  --mt-routing-color-primary-dark: #333359;
+  --mt-routing-color-primary-gray: #6b7c93;
+  --mt-routing-color-border-emphasis: #c1cfe4;
+  --mt-routing-color-border-focus: #3170fe;
+  --mt-routing-color-border-separator: #e1eaff;
+  --mt-routing-color-background-surface1: #ffffff;
+  --mt-routing-color-background-surface2: #f2f6ff;
+  --mt-routing-color-background-surface1-hover: #f2f6ff;
+  --mt-routing-color-background-surface2-hover: #e4ecff;
+  --mt-routing-color-background-accent: #3170fe;
+  --mt-routing-color-background-accent-muted: #98b7ff;
+  --mt-routing-color-background-neutral: #c1cfe4;
+  --mt-routing-color-icon-emphasis: #98b7ff;
+  --mt-routing-color-icon-emphasis-focus: #3170fe;
 }
 
 .maptiler-routing-layout {
@@ -33,7 +33,7 @@
   flex: 0 0 auto;
   overflow: hidden;
 
-  width: var(--maptiler-routing-panel-width, 25rem);
+  width: var(--mt-routing-panel-width, 25rem);
   max-width: 100%;
 
   transition:
@@ -70,5 +70,5 @@
 }
 
 .maptiler-ctrl-routing {
-  --maptiler-routing-max-height: 70vh;
+  --mt-routing-max-height: 70vh;
 }

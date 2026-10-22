@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  background: var(--color-background-surface1);
+  background: var(--mt-routing-color-background-surface1);
 }
 
 .visually-hidden {
@@ -26,9 +26,9 @@
 .profile maptiler-routing-button {
   flex: 1 1 auto;
 
-  --btn-font-size: 0.875rem;
-  --btn-padding: 0.6em;
-  --btn-gap: 0.6em;
+  --mt-routing-button-font-size: 0.875rem;
+  --mt-routing-button-padding: 0.6em;
+  --mt-routing-button-gap: 0.6em;
 }
 
 .profile maptiler-routing-profile-icon {
@@ -44,9 +44,9 @@
 maptiler-routing-select,
 maptiler-routing-dropdown,
 maptiler-routing-departure-time {
-  --btn-color: var(--color-primary-dark);
-  --btn-font-size: 0.875rem;
-  --btn-padding: 0.625rem;
+  --mt-routing-button-color: var(--mt-routing-color-primary-dark);
+  --mt-routing-button-font-size: 0.875rem;
+  --mt-routing-button-padding: 0.625rem;
 }
 
 .location-list {
@@ -68,43 +68,43 @@ maptiler-geocoder {
 
   --size-width: 292px;
   --size-input-min-height: 42px;
-  --color-input: var(--color-primary-dark);
+  --color-input: var(--mt-routing-color-primary-dark);
 }
 
 maptiler-geocoder::part(input-group) {
-  border: var(--color-border-emphasis) solid 1px;
-  background-color: var(--color-background-surface1);
+  border: var(--mt-routing-color-border-emphasis) solid 1px;
+  background-color: var(--mt-routing-color-background-surface1);
 }
 
 maptiler-geocoder:hover::part(input-group) {
-  background-color: var(--color-background-surface1-hover);
+  background-color: var(--mt-routing-color-background-surface1-hover);
 }
 
 maptiler-geocoder::part(input-group):focus-within {
-  background-color: var(--color-background-surface1-hover);
-  border-color: var(--color-border-focus);
+  background-color: var(--mt-routing-color-background-surface1-hover);
+  border-color: var(--mt-routing-color-border-focus);
   outline: 0;
 }
 
 maptiler-geocoder::part(input)::placeholder {
-  color: var(--color-primary-gray);
+  color: var(--mt-routing-color-primary-gray);
 }
 
 maptiler-geocoder maptiler-routing-pin-icon {
-  color: var(--color-icon-emphasis);
+  color: var(--mt-routing-color-icon-emphasis);
   align-self: center;
 }
 
 maptiler-geocoder:focus-within maptiler-routing-pin-icon {
-  color: var(--color-icon-emphasis-focus);
+  color: var(--mt-routing-color-icon-emphasis-focus);
 }
 
 .hamburger-icon-button {
   flex: 0 0 auto;
   margin-left: -4px;
   margin-right: -4px;
-  --btn-padding: 0.25em;
-  --btn-color: var(--color-border-emphasis);
+  --mt-routing-button-padding: 0.25em;
+  --mt-routing-button-color: var(--mt-routing-color-border-emphasis);
 }
 
 .hamburger-icon-button::part(button) {
@@ -124,7 +124,7 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
 .location.dragging {
   position: relative;
   z-index: 5;
-  background: var(--color-background-surface1);
+  background: var(--mt-routing-color-background-surface1);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -135,20 +135,20 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
  * re-match it mid-drag.
  */
 .location.dragging .hamburger-icon-button::part(button) {
-  color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-hover-bg, var(--color-background-surface1-hover));
+  color: var(--mt-routing-button-hover-color, var(--mt-routing-button-color, var(--mt-routing-color-primary-gray)));
+  background-color: var(--mt-routing-button-hover-bg, var(--mt-routing-color-background-surface1-hover));
   cursor: grabbing;
   pointer-events: none;
 }
 
 .delete-icon-button {
   flex: 0 0 auto;
-  --btn-padding: 0.25em;
+  --mt-routing-button-padding: 0.25em;
 }
 
 .add-location-button {
   margin-left: 32px;
-  --btn-color: var(--color-border-focus);
+  --mt-routing-button-color: var(--mt-routing-color-border-focus);
 }
 
 .profile-config {
@@ -180,7 +180,7 @@ maptiler-geocoder:focus-within maptiler-routing-pin-icon {
   max-width: 15em;
   padding: 0.6em 0.825em;
   white-space: normal;
-  color: var(--color-primary-gray);
+  color: var(--mt-routing-color-primary-gray);
 }
 
 .option-note-content {

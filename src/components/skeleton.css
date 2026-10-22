@@ -1,9 +1,14 @@
 :host {
   display: block;
-  border-radius: var(--skeleton-border-radius, 0.25em);
-  background: linear-gradient(100deg, var(--color-background-surface2-hover) 0%, var(--color-background-surface2) 50%, var(--color-background-surface2-hover) 100%);
+  border-radius: var(--mt-routing-skeleton-border-radius, 0.25em);
+  background: linear-gradient(
+    100deg,
+    var(--mt-routing-color-background-surface2-hover) 0%,
+    var(--mt-routing-color-background-surface2) 50%,
+    var(--mt-routing-color-background-surface2-hover) 100%
+  );
   background-size: 300% 100%;
-  animation: maptiler-routing-skeleton-shimmer var(--skeleton-animation-duration, 1.6s) ease-in-out infinite;
+  animation: maptiler-routing-skeleton-shimmer var(--mt-routing-skeleton-animation-duration, 1.6s) ease-in-out infinite;
 }
 
 @keyframes maptiler-routing-skeleton-shimmer {

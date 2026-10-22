@@ -2,13 +2,13 @@
   box-sizing: border-box;
   display: inline-flex;
   flex-direction: row;
-  gap: var(--btnset-gap, 0.5em);
-  padding: var(--btnset-padding, 0.25em);
-  background-color: var(--btnset-bg, var(--color-background-surface2));
+  gap: var(--mt-routing-button-set-gap, 0.5em);
+  padding: var(--mt-routing-button-set-padding, 0.25em);
+  background-color: var(--mt-routing-button-set-bg, var(--mt-routing-color-background-surface2));
 
-  --btn-border-style: none;
-  --btn-color: var(--color-primary-dark);
-  --btn-bg: transparent;
-  --btn-hover-bg: var(--color-background-surface2-hover);
-  --btn-selected-bg: var(--color-background-surface1);
+  --mt-routing-button-border-style: none;
+  --mt-routing-button-color: var(--mt-routing-color-primary-dark);
+  --mt-routing-button-bg: transparent;
+  --mt-routing-button-hover-bg: var(--mt-routing-color-background-surface2-hover);
+  --mt-routing-button-selected-bg: var(--mt-routing-color-background-surface1);
 }
