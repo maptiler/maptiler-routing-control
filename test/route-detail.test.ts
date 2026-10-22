@@ -1,0 +1,69 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import "../src/components/route-detail";
+import type { MaptilerRoutingRouteDetail } from "../src/components/route-detail";
+import { $, $$, mount, settle, text, unmountAll } from "./support/dom";
+import { createLeg, createRoute, createStep } from "./support/fixtures";
+
+describe("maptiler-routing-route-detail", () => {
+  let element: MaptilerRoutingRouteDetail;
+
+  beforeEach(async () => {
+    unmountAll();
+    element = await mount<MaptilerRoutingRouteDetail>("maptiler-routing-route-detail", { locale: "en" });
+  });
+
+  it("shows nothing at all without a route", () => {
+    expect(text(element)).toBe("");
+  });
+
+  it("lists every step of the way, legs and all", async () => {
+    element.route = createRoute({
+      legs: [createLeg({ steps: [createStep(), createStep()] }), createLeg({ steps: [createStep()] })],
+    });
+    await settle(element);
+
+    expect($$(element, ".step")).toHaveLength(3);
+  });
+
+  it("says what to do, falling back to the street and then to nothing", async () => {
+    element.route = createRoute({
+      legs: [
+        createLeg({
+          steps: [
+            createStep({ maneuver: { type: "turn-left", instruction: "Turn left onto Dlouhá" } }),
+            createStep({ maneuver: { type: "turn-left" }, streetName: "Dlouhá" }),
+            createStep({ maneuver: undefined, streetName: undefined }),
+          ],
+        }),
+      ],
+    });
+    await settle(element);
+
+    expect($$(element, ".step-instruction").map((step) => step.textContent.trim())).toEqual(["Turn left onto Dlouhá", "Dlouhá", ""]);
+  });
+
+  it("says how far each step runs, in the unit it was given", async () => {
+    element.route = createRoute({ legs: [createLeg({ steps: [createStep({ length: 0.4 })] })] });
+    await settle(element);
+
+    expect(text(element, ".step-length")).toBe("400 m");
+
+    element.distanceUnit = "mi";
+    await settle(element);
+
+    expect(text(element, ".step-length")).toBe("2,112 ft");
+  });
+
+  it("offers a way back to the results", async () => {
+    element.route = createRoute();
+    await settle(element);
+
+    const heard: string[] = [];
+
+    element.addEventListener("back", () => heard.push("back"));
+    $(element, ".back-button").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    expect(heard).toEqual(["back"]);
+    expect(text(element, ".heading")).toBe("Route overview");
+  });
+});
