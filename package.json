@@ -49,6 +49,9 @@
       "require": "./dist/maptiler-routing-control.umd.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "dependencies": {
     "@maptiler/geocoding-control": "3.1.0-rc.3",
     "@types/geojson": "^7946.0.16",

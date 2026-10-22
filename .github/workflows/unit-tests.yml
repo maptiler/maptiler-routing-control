@@ -1,18 +1,34 @@
 name: Unit tests
 
-on: [pull_request]
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, next]
+    paths:
+      - "src/**"
+      - "test/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "vite.config-test.ts"
 
 jobs:
-  unit-tests:
-    runs-on: ubuntu-latest
+  run-unit-tests:
+    timeout-minutes: 20
+    runs-on: ubuntu-slim
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Check out Git repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 24
+          cache: "npm"
+          cache-dependency-path: ./package-lock.json
+          node-version: lts/*
 
       - name: Install Node.js dependencies
         run: npm ci
