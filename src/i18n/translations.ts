@@ -65,6 +65,7 @@ export interface Translations {
   routeOverview: string;
   exportRoute: string;
   downloadGpx: string;
+  downloadPdf: string;
 }
 
 /** Built-in translations for every language supported by the MapTiler Routing API. Override via `translationsConfig`. */
@@ -133,6 +134,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Преглед на маршрута",
     exportRoute: "Експортиране на маршрута",
     downloadGpx: "Изтегляне на маршрута като GPX",
+    downloadPdf: "Изтегляне на маршрута като PDF",
   },
   ca: {
     profileCar: "Cotxe",
@@ -198,6 +200,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Resum de la ruta",
     exportRoute: "Exporta la ruta",
     downloadGpx: "Descarrega la ruta com a GPX",
+    downloadPdf: "Descarrega la ruta com a PDF",
   },
   cs: {
     profileCar: "Auto",
@@ -263,6 +266,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Přehled trasy",
     exportRoute: "Exportovat trasu",
     downloadGpx: "Stáhnout trasu jako GPX",
+    downloadPdf: "Stáhnout trasu jako PDF",
   },
   da: {
     profileCar: "Bil",
@@ -328,6 +332,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Ruteoversigt",
     exportRoute: "Eksportér ruten",
     downloadGpx: "Download ruten som GPX",
+    downloadPdf: "Download ruten som PDF",
   },
   de: {
     profileCar: "Auto",
@@ -393,6 +398,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Routenübersicht",
     exportRoute: "Route exportieren",
     downloadGpx: "Route als GPX herunterladen",
+    downloadPdf: "Route als PDF herunterladen",
   },
   el: {
     profileCar: "Αυτοκίνητο",
@@ -458,6 +464,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Επισκόπηση διαδρομής",
     exportRoute: "Εξαγωγή διαδρομής",
     downloadGpx: "Λήψη διαδρομής ως GPX",
+    downloadPdf: "Λήψη διαδρομής ως PDF",
   },
   en: {
     profileCar: "Car",
@@ -523,6 +530,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Route overview",
     exportRoute: "Export route",
     downloadGpx: "Download route as GPX",
+    downloadPdf: "Download route as PDF",
   },
   es: {
     profileCar: "Coche",
@@ -588,6 +596,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Resumen de la ruta",
     exportRoute: "Exportar ruta",
     downloadGpx: "Descargar ruta como GPX",
+    downloadPdf: "Descargar ruta como PDF",
   },
   et: {
     profileCar: "Auto",
@@ -653,6 +662,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Marsruudi ülevaade",
     exportRoute: "Ekspordi marsruut",
     downloadGpx: "Laadi marsruut alla GPX-ina",
+    downloadPdf: "Laadi marsruut alla PDF-ina",
   },
   fi: {
     profileCar: "Auto",
@@ -718,6 +728,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Reitin yhteenveto",
     exportRoute: "Vie reitti",
     downloadGpx: "Lataa reitti GPX-muodossa",
+    downloadPdf: "Lataa reitti PDF-muodossa",
   },
   fr: {
     profileCar: "Voiture",
@@ -783,6 +794,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Aperçu de l'itinéraire",
     exportRoute: "Exporter l'itinéraire",
     downloadGpx: "Télécharger l'itinéraire en GPX",
+    downloadPdf: "Télécharger l'itinéraire en PDF",
   },
   hi: {
     profileCar: "कार",
@@ -848,6 +860,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "मार्ग का विवरण",
     exportRoute: "मार्ग निर्यात करें",
     downloadGpx: "मार्ग को GPX के रूप में डाउनलोड करें",
+    downloadPdf: "मार्ग को PDF के रूप में डाउनलोड करें",
   },
   hu: {
     profileCar: "Autó",
@@ -913,6 +926,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Útvonal áttekintése",
     exportRoute: "Útvonal exportálása",
     downloadGpx: "Útvonal letöltése GPX-ként",
+    downloadPdf: "Útvonal letöltése PDF-ként",
   },
   it: {
     profileCar: "Auto",
@@ -978,6 +992,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Panoramica del percorso",
     exportRoute: "Esporta percorso",
     downloadGpx: "Scarica il percorso in GPX",
+    downloadPdf: "Scarica il percorso in PDF",
   },
   ja: {
     profileCar: "車",
@@ -1043,6 +1058,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "ルートの概要",
     exportRoute: "ルートをエクスポート",
     downloadGpx: "ルートを GPX でダウンロード",
+    downloadPdf: "ルートを PDF でダウンロード",
   },
   nb: {
     profileCar: "Bil",
@@ -1108,6 +1124,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Ruteoversikt",
     exportRoute: "Eksporter ruten",
     downloadGpx: "Last ned ruten som GPX",
+    downloadPdf: "Last ned ruten som PDF",
   },
   nl: {
     profileCar: "Auto",
@@ -1173,6 +1190,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Routeoverzicht",
     exportRoute: "Route exporteren",
     downloadGpx: "Route downloaden als GPX",
+    downloadPdf: "Route downloaden als PDF",
   },
   pl: {
     profileCar: "Samochód",
@@ -1238,6 +1256,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Przegląd trasy",
     exportRoute: "Eksportuj trasę",
     downloadGpx: "Pobierz trasę jako GPX",
+    downloadPdf: "Pobierz trasę jako PDF",
   },
   pt: {
     profileCar: "Carro",
@@ -1303,6 +1322,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Resumo da rota",
     exportRoute: "Exportar rota",
     downloadGpx: "Transferir rota como GPX",
+    downloadPdf: "Transferir rota como PDF",
   },
   ro: {
     profileCar: "Mașină",
@@ -1368,6 +1388,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Prezentare generală a rutei",
     exportRoute: "Exportă traseul",
     downloadGpx: "Descarcă traseul ca GPX",
+    downloadPdf: "Descarcă traseul ca PDF",
   },
   ru: {
     profileCar: "Машина",
@@ -1433,6 +1454,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Обзор маршрута",
     exportRoute: "Экспорт маршрута",
     downloadGpx: "Скачать маршрут в GPX",
+    downloadPdf: "Скачать маршрут в PDF",
   },
   sk: {
     profileCar: "Auto",
@@ -1498,6 +1520,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Prehľad trasy",
     exportRoute: "Exportovať trasu",
     downloadGpx: "Stiahnuť trasu ako GPX",
+    downloadPdf: "Stiahnuť trasu ako PDF",
   },
   sl: {
     profileCar: "Avto",
@@ -1563,6 +1586,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Pregled poti",
     exportRoute: "Izvozi pot",
     downloadGpx: "Prenesi pot kot GPX",
+    downloadPdf: "Prenesi pot kot PDF",
   },
   sv: {
     profileCar: "Bil",
@@ -1628,6 +1652,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Ruttöversikt",
     exportRoute: "Exportera rutten",
     downloadGpx: "Ladda ner rutten som GPX",
+    downloadPdf: "Ladda ner rutten som PDF",
   },
   tr: {
     profileCar: "Araba",
@@ -1693,6 +1718,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Rota özeti",
     exportRoute: "Rotayı dışa aktar",
     downloadGpx: "Rotayı GPX olarak indir",
+    downloadPdf: "Rotayı PDF olarak indir",
   },
   uk: {
     profileCar: "Автомобіль",
@@ -1758,5 +1784,6 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     routeOverview: "Огляд маршруту",
     exportRoute: "Експортувати маршрут",
     downloadGpx: "Завантажити маршрут як GPX",
+    downloadPdf: "Завантажити маршрут як PDF",
   },
 };

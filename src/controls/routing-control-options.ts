@@ -1,4 +1,4 @@
-import type { DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.ts";
+import type { CreatePdf, DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.ts";
 
 /**
  * Where the control puts its panel. Settled when the control is added to a map - changing it afterwards has no
@@ -83,6 +83,17 @@ export type MaptilerRoutingControlOptions = MaptilerRoutingControlPlacement & {
    * Default: all of them - `["car", "truck", "bicycle", "pedestrian"]`.
    */
   profiles?: Profile[];
+
+  /**
+   * Makes a PDF of a route, which the route in detail then offers to download alongside its other exports.
+   *
+   * Called with the route when the download is asked for, and expected to resolve to the PDF itself, or to an
+   * address it can be downloaded from. The file is named `route.pdf` - except one at an address on another
+   * origin, which is named, and downloaded rather than opened, only as its server says by `Content-Disposition`.
+   *
+   * Default: none - there is no PDF download.
+   */
+  createPdf?: CreatePdf;
 
   /**
    * Styling of the marker at the start of the selected route.

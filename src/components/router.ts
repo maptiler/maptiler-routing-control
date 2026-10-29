@@ -5,7 +5,7 @@ import { cache } from "lit/directives/cache.js";
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
 import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
-import type { ApiErrorCode, DistanceUnit, Locale, Location, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
+import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
 
 import "./configuration.ts";
@@ -75,6 +75,7 @@ export class MaptilerRoutingRouter extends LitElement {
   set profiles(value: Profile[]) {
     this.#profiles = normalizeProfiles(value);
   }
+  @property({ attribute: false }) createPdf?: CreatePdf;
 
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
     profile: "car",
@@ -268,6 +269,7 @@ export class MaptilerRoutingRouter extends LitElement {
             <maptiler-routing-route-detail
               .route=${this.selectedRoute}
               .name=${this.routeName}
+              .createPdf=${this.createPdf}
               .distanceUnit=${this.distanceUnit}
               .locale=${this.locale}
               @back=${() => {

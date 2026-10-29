@@ -309,12 +309,13 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #setElementOptions() {
     if (!this.#element) return;
 
-    const { distanceUnit, locale, profileDisplayMode, profiles } = this.#options;
+    const { distanceUnit, locale, profileDisplayMode, profiles, createPdf } = this.#options;
 
     if (distanceUnit !== undefined) this.#element.distanceUnit = distanceUnit;
     if (locale !== undefined) this.#element.locale = locale;
     if (profileDisplayMode !== undefined) this.#element.profileDisplayMode = profileDisplayMode;
     if (profiles !== undefined) this.#element.profiles = profiles;
+    this.#element.createPdf = createPdf;
   }
 
   #locations: Array<Location | undefined> = [];

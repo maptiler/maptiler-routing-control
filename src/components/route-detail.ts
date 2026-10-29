@@ -4,7 +4,7 @@ import { customElement, property, query } from "lit/decorators.js";
 import { type RoutingRoute } from "@maptiler/sdk";
 import { formatDistance } from "../format.ts";
 import { localeConverter, t } from "../i18n/index.ts";
-import type { DistanceUnit, Locale, Position, Route } from "../types.ts";
+import type { CreatePdf, DistanceUnit, Locale, Position, Route } from "../types.ts";
 import styles from "./route-detail.css?inline";
 
 import { downloadFile } from "../download.ts";
@@ -29,6 +29,12 @@ export class MaptilerRoutingRouteDetail extends LitElement {
 
   /** What the route is called - where it runs from and to. */
   @property({ type: String }) name?: string;
+
+  /**
+   * Makes a PDF of the route. When given, the export menu offers to download one, which it does once the PDF
+   * is ready. If making it fails, nothing is downloaded and the error is logged.
+   */
+  @property({ attribute: false }) createPdf?: CreatePdf;
 
   @query(".actions") private actions?: MaptilerRoutingDropdown;
 
@@ -60,7 +66,21 @@ export class MaptilerRoutingRouteDetail extends LitElement {
 
     const routeName = this.name ?? this.#getNameFromGeometry(this.route) ?? t("routeOverview", this.locale);
 
-    downloadFile(routeToGpx(this.route, { routeName }), { filename: "route.gpx", type: "application/gpx+xml" }, this.ownerDocument);
+    downloadFile(new Blob([routeToGpx(this.route, { routeName })], { type: "application/gpx+xml" }), "route.gpx", this.ownerDocument);
+  }
+
+  #handlePdfClick() {
+    this.#closeActions();
+
+    if (this.route && this.createPdf) void this.#downloadPdf(this.route, this.createPdf);
+  }
+
+  async #downloadPdf(route: Route, createPdf: CreatePdf) {
+    try {
+      downloadFile(await createPdf(route), "route.pdf", this.ownerDocument);
+    } catch (err: unknown) {
+      console.error("[@maptiler/routing-control] Error when creating a PDF of the route:", err);
+    }
   }
 
   protected render(): TemplateResult | symbol {
@@ -81,6 +101,9 @@ export class MaptilerRoutingRouteDetail extends LitElement {
 
         <maptiler-routing-dropdown plain class="actions" label=${t("exportRoute", this.locale)}>
           <maptiler-routing-button plain class="action" @click=${this.#handleGpxClick}>${t("downloadGpx", this.locale)}</maptiler-routing-button>
+          ${this.createPdf
+            ? html`<maptiler-routing-button plain class="action" @click=${this.#handlePdfClick}>${t("downloadPdf", this.locale)}</maptiler-routing-button>`
+            : nothing}
         </maptiler-routing-dropdown>
       </div>
 

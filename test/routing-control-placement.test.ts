@@ -104,6 +104,27 @@ describe("placement", () => {
   });
 });
 
+describe("options", () => {
+  beforeEach(() => {
+    document.body.innerHTML = `<div id="map"></div>`;
+  });
+
+  it("hands the panel a way of making a PDF, and takes it away again", () => {
+    const createPdf = () => Promise.resolve(new Blob());
+    const control = new MaptilerRoutingControl({ createPdf });
+
+    control.onAdd(createMapStub(document.getElementById("map")!));
+
+    const router = document.querySelector("maptiler-routing-router")!;
+
+    expect(router.createPdf).toBe(createPdf);
+
+    control.setOptions({ createPdf: undefined });
+
+    expect(router.createPdf).toBeUndefined();
+  });
+});
+
 describe("the room the panel is given", () => {
   const makeRoute = () => ({ summary: { totalTime: 3600, totalLength: 5000, bbox: [0, 0, 1, 1] }, legs: [] }) as unknown as RoutingRoute;
 

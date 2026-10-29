@@ -43,6 +43,7 @@ export type BicycleOptions = RoutingBicycleOptions & { type: NonNullable<Routing
 export type PedestrianOptions = RoutingPedestrianOptions;
 export type Avoidances = RoutingAvoidances;
 export type ProfileSelection = Required<RoutingProfileSelection<CarOptions, TruckOptions, BicycleOptions, PedestrianOptions>>;
+export type CreatePdf = (route: Route) => Promise<Blob | string>;
 
 export type MarkerStyle = MapTilerMarkerSVGOptions | MapTilerMarkerElementOptions;
 export type FitBoundsOptions = NonNullable<Parameters<SDKMap["fitBounds"]>[1]>;

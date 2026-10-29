@@ -136,6 +136,19 @@ describe("maptiler-routing-router", () => {
     expect($<MaptilerRoutingRouteDetail>(element, "maptiler-routing-route-detail").name).toBe("Liberec – Jablonec nad Nisou");
   });
 
+  it("hands the detail its way of making a PDF", async () => {
+    const createPdf = () => Promise.resolve(new Blob());
+
+    restore = stubRouting(createRoutes()).restore;
+    element.createPdf = createPdf;
+    await pickPlaces();
+
+    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    await settle(element);
+
+    expect($<MaptilerRoutingRouteDetail>(element, "maptiler-routing-route-detail").createPdf).toBe(createPdf);
+  });
+
   it("leaves the route unnamed where its places were given as coordinates", async () => {
     restore = stubRouting(createRoutes()).restore;
     await pickPlaces();
