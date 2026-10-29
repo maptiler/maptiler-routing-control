@@ -1,4 +1,4 @@
-import { Evented, getAdaptiveColorsForStyle, helpers, Marker, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
+import { Evented, getAdaptiveColorsForStyle, helpers, Marker, math, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
 import { formatDuration } from "../format.ts";
 import { t } from "../i18n/index.ts";
@@ -97,23 +97,17 @@ function resolveMarkerStyle(style: MarkerStyle | undefined, defaultStyle: Defaul
   return { ...(style ?? defaultStyle), priority: style?.priority ?? defaultStyle.priority };
 }
 
-/** Get a distance between two points where longitude is worth less the further from the equator. */
-function getDistance(from: Position, to: Position): number {
-  const scale = Math.cos((((from[1] + to[1]) / 2) * Math.PI) / 180);
-  return Math.hypot((to[0] - from[0]) * scale, to[1] - from[1]);
-}
-
 /** Get a point half the drawn length along a line. */
 function getMidpoint(positions: Position[]): Position | undefined {
-  const lengths = positions.map((position, index) => (index === 0 ? 0 : getDistance(positions[index - 1], position)));
-  let remaining = lengths.reduce((total, length) => total + length, 0) / 2;
+  const distances = math.haversineCumulatedDistanceWgs84(positions);
+  const half = (distances.at(-1) ?? 0) / 2;
+  const index = distances.findIndex((distance) => distance >= half);
+  if (index <= 0) return positions[0];
 
-  for (const [index, length] of lengths.entries()) {
-    remaining -= length;
-    if (remaining <= 0) return positions[index];
-  }
+  const segment = distances[index] - distances[index - 1];
+  if (segment === 0) return positions[index];
 
-  return positions.at(-1);
+  return math.haversineIntermediateWgs84(positions[index - 1], positions[index], (half - distances[index - 1]) / segment);
 }
 
 /**
