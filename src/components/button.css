@@ -9,57 +9,57 @@ button {
   height: 100%;
   align-items: center;
   justify-content: center;
-  gap: var(--btn-gap, 0.5em);
+  gap: var(--mt-routing-button-gap, 0.5em);
 
-  padding: var(--btn-padding, 0.5em 1em);
-  border-width: var(--btn-border-width, 1px);
-  border-style: var(--btn-border-style, solid);
-  border-color: var(--btn-border-color, var(--color-border-emphasis));
-  border-radius: var(--btn-border-radius, 0.25em);
+  padding: var(--mt-routing-button-padding, 0.5em 1em);
+  border-width: var(--mt-routing-button-border-width, 1px);
+  border-style: var(--mt-routing-button-border-style, solid);
+  border-color: var(--mt-routing-button-border-color, var(--mt-routing-color-border-emphasis));
+  border-radius: var(--mt-routing-button-border-radius, 0.25em);
 
-  font-family: var(--btn-font-family, inherit);
-  font-size: var(--btn-font-size, 1rem);
-  font-weight: var(--btn-font-weight, 500);
+  font-family: var(--mt-routing-button-font-family, inherit);
+  font-size: var(--mt-routing-button-font-size, 1rem);
+  font-weight: var(--mt-routing-button-font-weight, 500);
 
   cursor: pointer;
 
   /* Default state */
-  color: var(--btn-color, var(--color-primary-gray));
-  background-color: var(--btn-bg, var(--color-background-surface1));
+  color: var(--mt-routing-button-color, var(--mt-routing-color-primary-gray));
+  background-color: var(--mt-routing-button-bg, var(--mt-routing-color-background-surface1));
 }
 
 /* Plain variant */
 :host([plain]) button {
-  border-width: var(--btn-border-width, 0);
+  border-width: var(--mt-routing-button-border-width, 0);
 }
 
 :host([plain]:not([selected], [disabled])) button:not(:hover) {
-  background-color: var(--btn-bg, transparent);
+  background-color: var(--mt-routing-button-bg, transparent);
 }
 
 /* Hover state */
 button:hover {
-  color: var(--btn-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-hover-bg, var(--color-background-surface1-hover));
+  color: var(--mt-routing-button-hover-color, var(--mt-routing-button-color, var(--mt-routing-color-primary-gray)));
+  background-color: var(--mt-routing-button-hover-bg, var(--mt-routing-color-background-surface1-hover));
 }
 
 /* Selected state */
 :host([selected]) button {
-  color: var(--btn-selected-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-selected-bg, var(--color-background-surface2));
+  color: var(--mt-routing-button-selected-color, var(--mt-routing-button-color, var(--mt-routing-color-primary-gray)));
+  background-color: var(--mt-routing-button-selected-bg, var(--mt-routing-color-background-surface2));
 }
 
 :host([selected]) button:hover {
-  color: var(--btn-selected-hover-color, var(--btn-color, var(--color-primary-gray)));
-  background-color: var(--btn-selected-hover-bg, var(--color-background-surface2-hover));
+  color: var(--mt-routing-button-selected-hover-color, var(--mt-routing-button-color, var(--mt-routing-color-primary-gray)));
+  background-color: var(--mt-routing-button-selected-hover-bg, var(--mt-routing-color-background-surface2-hover));
 }
 
 /* Disabled state */
 :host([disabled]) button {
   border: none;
-  background-color: var(--btn-disabled-bg, transparent);
-  color: var(--btn-disabled-color, var(--btn-color, var(--color-primary-gray)));
-  opacity: var(--btn-disabled-opacity, 0.2);
+  background-color: var(--mt-routing-button-disabled-bg, transparent);
+  color: var(--mt-routing-button-disabled-color, var(--mt-routing-button-color, var(--mt-routing-color-primary-gray)));
+  opacity: var(--mt-routing-button-disabled-opacity, 0.2);
   pointer-events: none;
 }
 
@@ -67,5 +67,5 @@ button:hover {
 ::slotted([slot="icon-start"]),
 ::slotted([slot="icon-end"]) {
   display: inline-flex;
-  font-size: var(--btn-icon-size, 1.2em);
+  font-size: var(--mt-routing-button-icon-size, 1.2em);
 }

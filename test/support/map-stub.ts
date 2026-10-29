@@ -1,0 +1,118 @@
+import { getAdaptiveColorsForStyle, type Marker, type Map as SDKMap } from "@maptiler/sdk";
+
+type Layer = { id: string; source?: string; paint?: Record<string, unknown>; layout?: Record<string, unknown> };
+type Source = { id: string; data: unknown };
+
+export type MapStub = {
+  map: SDKMap;
+  container: HTMLElement;
+  /** Markers in the order they were put on the map, which is the order the control makes them in. */
+  markers: Marker[];
+  layers: Layer[];
+  sources: Source[];
+  fitBounds: Array<{ bounds: unknown; options: unknown }>;
+  listeners: Array<{ type: string; layerIds?: string | string[] }>;
+  /** Says a style change has happened, the way the map would. */
+  changeStyle: (styleId: string) => void;
+  remove: () => void;
+};
+
+/**
+ * As much of a map as the control asks for, and no more: a real one needs WebGL, and what matters here is what
+ * the control does with it. Everything it is told is recorded for a test to look at afterwards.
+ */
+export function createMapStub({ styleId = "streets" }: { styleId?: string } = {}): MapStub {
+  const container = document.createElement("div");
+
+  container.style.width = "800px";
+  container.style.height = "600px";
+  document.body.appendChild(container);
+
+  const markers: Marker[] = [];
+  const layers: Layer[] = [];
+  const sources: Source[] = [];
+  const fitBounds: MapStub["fitBounds"] = [];
+  const listeners: MapStub["listeners"] = [];
+  const handlers = new Map<string, Array<() => void>>();
+  let currentStyle = styleId;
+
+  const map = {
+    telemetry: { registerModule: () => undefined },
+    getSdkConfig: () => ({ primaryLanguage: { code: "en" }, apiKey: "test-key" }),
+    getContainer: () => container,
+    _container: container,
+    getCanvas: () => container,
+
+    on: (type: string, second: unknown, third?: unknown) => {
+      const layerIds = typeof third === "function" ? (second as string | string[]) : undefined;
+      const handler = (typeof third === "function" ? third : second) as () => void;
+
+      listeners.push({ type, layerIds });
+      handlers.set(type, [...(handlers.get(type) ?? []), handler]);
+
+      return { unsubscribe: () => undefined };
+    },
+    off: () => undefined,
+    once: () => undefined,
+
+    addMarker: (marker: Marker) => {
+      if (!markers.includes(marker)) markers.push(marker);
+      if (!marker.getElement().isConnected) container.appendChild(marker.getElement());
+    },
+
+    isStyleLoaded: () => true,
+    getStyleId: () => currentStyle,
+    getAdaptiveColorsForCurrentStyle: () => getAdaptiveColorsForStyle(currentStyle),
+
+    addSource: (id: string, source: { data: unknown }) => sources.push({ id, data: source.data }),
+    getSource: (id: string) => {
+      const source = sources.find((candidate) => candidate.id === id);
+
+      return (
+        source && {
+          setData: (data: unknown) => {
+            source.data = data;
+
+            return Promise.resolve();
+          },
+        }
+      );
+    },
+    removeSource: (id: string) =>
+      sources.splice(
+        sources.findIndex((source) => source.id === id),
+        1,
+      ),
+
+    addLayer: (layer: Layer) => layers.push(layer),
+    getLayer: (id: string) => layers.find((layer) => layer.id === id),
+    removeLayer: (id: string) =>
+      layers.splice(
+        layers.findIndex((layer) => layer.id === id),
+        1,
+      ),
+    setPaintProperty: () => undefined,
+
+    fitBounds: (bounds: unknown, options: unknown) => fitBounds.push({ bounds, options }),
+  } as unknown as SDKMap;
+
+  return {
+    map,
+    container,
+    markers,
+    layers,
+    sources,
+    fitBounds,
+    listeners,
+    changeStyle: (nextStyle: string) => {
+      currentStyle = nextStyle;
+      // A style change takes every source and layer with it, and the map says so.
+      layers.length = 0;
+      sources.length = 0;
+      for (const handler of handlers.get("styledata") ?? []) handler();
+    },
+    remove: () => {
+      container.remove();
+    },
+  };
+}

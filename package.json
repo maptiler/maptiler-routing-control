@@ -41,14 +41,24 @@
   },
   "module": "dist/maptiler-routing-control.mjs",
   "types": "dist/src/index.d.ts",
+  "style": "dist/maptiler-routing-control.css",
   "main": "dist/maptiler-routing-control.mjs",
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
       "import": "./dist/maptiler-routing-control.mjs",
       "require": "./dist/maptiler-routing-control.umd.js"
+    },
+    "./dist/maptiler-routing-control.css": {
+      "import": "./dist/maptiler-routing-control.css"
+    },
+    "./style.css": {
+      "import": "./dist/maptiler-routing-control.css"
     }
   },
+  "files": [
+    "dist"
+  ],
   "dependencies": {
     "@maptiler/geocoding-control": "3.1.0-rc.3",
     "@types/geojson": "^7946.0.16",
@@ -56,10 +66,9 @@
   },
   "devDependencies": {
     "@canvas/image-data": "^1.1.0",
-    "@maptiler/sdk": "5.0.0-beta.m-r.1",
+    "@maptiler/sdk": "5.0.0-beta.m-r.2",
     "@types/node": "ts5.9",
     "@vitest/browser-playwright": "^4.1.8",
-    "dotenv": "^16.6.1",
     "eslint": "^9.39.4",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.6",
@@ -67,7 +76,6 @@
     "husky": "^9.1.7",
     "prettier": "^3.8.3",
     "prettier-plugin-organize-imports": "^4.3.0",
-    "tslib": "^2.8.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.60.1",
     "vite": "^7.3.5",
@@ -76,7 +84,7 @@
     "vitest": "^4.1.8"
   },
   "peerDependencies": {
-    "@maptiler/sdk": "5.0.0-beta.m-r.1"
+    "@maptiler/sdk": "5.0.0-beta.m-r.2"
   },
   "overrides": {
     "@maptiler/geocoding-control": {

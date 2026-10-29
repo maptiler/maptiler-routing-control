@@ -1,4 +1,4 @@
-import { LitElement, css, html, unsafeCSS } from "lit";
+import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { localeConverter, t, type Translations } from "../i18n/index.ts";
@@ -30,7 +30,12 @@ export class MaptilerRoutingError extends LitElement {
   @property({ type: String }) code?: ApiErrorCode;
   @property({ converter: localeConverter }) locale?: Locale;
 
-  render() {
+  connectedCallback() {
+    super.connectedCallback();
+    this.setAttribute("role", "alert");
+  }
+
+  protected render(): TemplateResult | symbol {
     const { heading, note } = (this.code && ERROR_TEXTS[this.code]) ?? FALLBACK_ERROR_TEXT;
 
     return html`

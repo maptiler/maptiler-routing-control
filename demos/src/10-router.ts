@@ -1,4 +1,5 @@
-import "../../src/components/router.ts";
+import "../../src";
+import "../../src/style.css";
 
 import { getApiKey } from "./demo-utils.ts";
 

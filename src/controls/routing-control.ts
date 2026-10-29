@@ -1,9 +1,14 @@
-import { Evented, helpers, Marker, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
+import { Evented, getAdaptiveColorsForStyle, helpers, Marker, math, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
-import type { ExtendedLocale, MarkerStyle, Position, Route } from "../types.ts";
+import { formatDuration } from "../format.ts";
+import { t } from "../i18n/index.ts";
+import type { ExtendedLocale, Location, MarkerStyle, Position, Route } from "../types.ts";
 import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.ts";
 import type { MaptilerRoutingControlOptions } from "./routing-control-options.ts";
 
+import "../components/icons/toggle-icon.ts";
+import type { MaptilerRoutingToggleIconElement } from "../components/icons/toggle-icon.ts";
+import "../components/route-label.ts";
 import "../components/router.ts";
 import type { MaptilerRoutingRouter } from "../components/router.ts";
 
@@ -28,61 +33,53 @@ const ALTERNATES_HIT_LINE_WIDTH = 20;
 /** Where a drawn line sits in `#routes`, carried on the feature so that a click on it finds its way back. */
 const ROUTE_INDEX_PROPERTY = "routeIndex";
 
-/** The selected route and the alternates each have a colour of their own, used by both their line and markers. */
-const ROUTE_COLOR = "#3170fe";
-const ALTERNATE_COLOR = "#6b7c93";
-const MARKER_CONTRAST_COLOR = "#ffffff";
+const ALTERNATE_COLOR_PROPERTY = "--mt-routing-color-background-accent-muted";
+const FALLBACK_COLORS = getAdaptiveColorsForStyle("");
 
 const ROUTE_LINE_STYLE = {
-  lineColor: ROUTE_COLOR,
   lineWidth: 5,
   lineCap: "round",
   outline: true,
-  outlineColor: MARKER_CONTRAST_COLOR,
   outlineWidth: 1.5,
 } as const;
 
 const ALTERNATE_LINE_STYLE = {
-  lineColor: ALTERNATE_COLOR,
   lineWidth: 4,
   lineOpacity: 0.7,
   lineCap: "round",
   outline: true,
-  outlineColor: MARKER_CONTRAST_COLOR,
   outlineWidth: 1,
 } as const;
 
 /**
- * Where a marker sits in the stack. The SDK writes a numeric `priority` to the marker element's `z-index`, so
- * this is what keeps the waypoints from covering the ends of the route; it is also the order the collision
- * engine resolves overlaps in, which wants the same answer.
+ * Where each thing the control puts on the map sits in the stack, highest on top. The SDK writes a numeric
+ * `priority` to the marker element's `z-index`, so this is what keeps a waypoint or a label from covering the
+ * ends of the route; it is also the order the collision engine resolves overlaps in, which wants the same answer.
  */
-const START_END_MARKER_PRIORITY = 2;
-const WAYPOINT_MARKER_PRIORITY = 1;
+const START_END_MARKER_PRIORITY = 4;
+const WAYPOINT_MARKER_PRIORITY = 3;
+const SELECTED_LABEL_PRIORITY = 2;
+const ALTERNATE_LABEL_PRIORITY = 1;
 
 /**
  * Defaults for the three kinds of marker: the ends of the route stand out, the waypoints in between are the same
- * mark one size down. Each is replaced wholesale by its option, so none of them is merged into a user style.
+ * mark one size down. No colours, deliberately - left unset, the SDK takes them from the map style and takes
+ * them again whenever the style changes. Each is replaced wholesale by its option, so none of them is merged
+ * into a user style.
  */
 const START_MARKER_STYLE = {
   shape: "circle",
   size: "s",
-  outerColor: ROUTE_COLOR,
-  innerColor: MARKER_CONTRAST_COLOR,
   priority: START_END_MARKER_PRIORITY,
 } as const satisfies DefaultMarkerStyle;
 const END_MARKER_STYLE = {
   shape: "maptiler",
   size: "m",
-  outerColor: ROUTE_COLOR,
-  innerColor: MARKER_CONTRAST_COLOR,
   priority: START_END_MARKER_PRIORITY,
 } as const satisfies DefaultMarkerStyle;
 const WAYPOINT_MARKER_STYLE = {
   shape: "circle",
   size: "xs",
-  outerColor: ROUTE_COLOR,
-  innerColor: MARKER_CONTRAST_COLOR,
   priority: WAYPOINT_MARKER_PRIORITY,
 } as const satisfies DefaultMarkerStyle;
 
@@ -100,6 +97,19 @@ function resolveMarkerStyle(style: MarkerStyle | undefined, defaultStyle: Defaul
   return { ...(style ?? defaultStyle), priority: style?.priority ?? defaultStyle.priority };
 }
 
+/** Get a point half the drawn length along a line. */
+function getMidpoint(positions: Position[]): Position | undefined {
+  const distances = math.haversineCumulatedDistanceWgs84(positions);
+  const half = (distances.at(-1) ?? 0) / 2;
+  const index = distances.findIndex((distance) => distance >= half);
+  if (index <= 0) return positions[0];
+
+  const segment = distances[index] - distances[index - 1];
+  if (segment === 0) return positions[index];
+
+  return math.haversineIntermediateWgs84(positions[index - 1], positions[index], (half - distances[index - 1]) / segment);
+}
+
 /**
  * The two `Marker` constructor overloads are mutually exclusive - one takes a ready-made element, the other the
  * built-in shape options - so a style that could be either has to be told apart before it is passed on.
@@ -115,6 +125,15 @@ function createMarker(style: MarkerStyle): Marker {
  */
 type LayerMouseEvent = MapMouseEvent & { features?: { properties: Record<string, unknown> }[] };
 
+/** Classes the stylesheet lays the panel out with - see `style.css`, which a page is expected to load. */
+const LAYOUT_CLASS = "maptiler-routing-layout";
+const MAP_CLASS = "maptiler-routing-layout-map";
+const PANEL_CLASS = "maptiler-routing-panel";
+const COLLAPSED_CLASS = "maptiler-routing-panel-collapsed";
+
+/** Panels are told apart so that a toggle can point at the one it opens, however many maps a page has. */
+let nextPanelId = 1;
+
 type Subscription = ReturnType<Evented["on"]>;
 type Listener = Parameters<Evented["on"]>[1];
 
@@ -122,7 +141,18 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #options: MaptilerRoutingControlOptions = {};
   #map?: SDKMap;
   #element?: MaptilerRoutingRouter;
-  #container?: HTMLDivElement;
+  #container?: HTMLElement;
+  #panel?: HTMLDivElement;
+  #toggleButton?: HTMLButtonElement;
+  #toggleButtonIcon?: MaptilerRoutingToggleIconElement;
+  #isCollapsed = false;
+  get #styleColors() {
+    return this.#map?.getAdaptiveColorsForCurrentStyle() ?? FALLBACK_COLORS;
+  }
+  get #alternateColor(): string {
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+    return (this.#element && getComputedStyle(this.#element).getPropertyValue(ALTERNATE_COLOR_PROPERTY).trim()) || this.#styleColors.innerColor;
+  }
 
   constructor(options: MaptilerRoutingControlOptions = {}) {
     super();
@@ -146,13 +176,65 @@ export class MaptilerRoutingControl extends Evented implements IControl {
       this.setOptions({ locale: primaryLanguage.code as ExtendedLocale });
     }
 
-    this.#element = map._container.ownerDocument.createElement("maptiler-routing-router");
+    const mapContainer = this.#map.getContainer();
+    const ownerDocument = mapContainer.ownerDocument;
+    this.#element = ownerDocument.createElement("maptiler-routing-router");
     this.#setElementOptions();
     this.#addEventListeners();
 
-    this.#container = map._container.ownerDocument.createElement("div");
-    this.#container.classList.add("maplibregl-ctrl", "maplibregl-ctrl-group", "maptiler-ctrl-routing");
-    this.#container.appendChild(this.#element);
+    if (options.placement === "control") {
+      this.#container = ownerDocument.createElement("div");
+      this.#container.classList.add("maplibregl-ctrl", "maplibregl-ctrl-group", "maptiler-ctrl-routing");
+      this.#container.appendChild(this.#element);
+    } else if (options.placement === "element") {
+      options.target.appendChild(this.#element);
+
+      // empty div to show nothing in map control space
+      this.#container = ownerDocument.createElement("div");
+    } else {
+      const side = options.side ?? "right";
+      const collapsible = options.collapsible ?? true;
+      const mapContainerParent = mapContainer.parentElement ?? mapContainer;
+
+      this.#panel = ownerDocument.createElement("div");
+      this.#panel.id = `${PANEL_CLASS}-${String(nextPanelId++)}`;
+      this.#panel.classList.add(PANEL_CLASS);
+      this.#panel.tabIndex = -1;
+      this.#panel.appendChild(this.#element);
+
+      mapContainerParent.classList.add(LAYOUT_CLASS, `${LAYOUT_CLASS}-${side}`);
+      mapContainer.classList.add(MAP_CLASS);
+
+      if (side === "left") {
+        mapContainerParent.insertBefore(this.#panel, mapContainer);
+      } else {
+        mapContainer.after(this.#panel);
+      }
+
+      if (collapsible) {
+        this.#toggleButton = ownerDocument.createElement("button");
+        this.#toggleButton.type = "button";
+        this.#toggleButton.classList.add("maptiler-routing-toggle-button");
+        this.#toggleButton.setAttribute("aria-controls", this.#panel.id);
+        this.#toggleButtonIcon = ownerDocument.createElement("maptiler-routing-toggle-icon");
+        this.#toggleButton.appendChild(this.#toggleButtonIcon);
+        this.#toggleButton.addEventListener("click", () => {
+          this.#setCollapsed(!this.#isCollapsed);
+          if (this.#isCollapsed) this.#toggleButton?.focus();
+          else this.#panel?.focus();
+        });
+
+        this.#container = ownerDocument.createElement("div");
+        this.#container.classList.add("maplibregl-ctrl", "maplibregl-ctrl-group", "maptiler-routing-toggle");
+        this.#container.appendChild(this.#toggleButton);
+
+        this.#setCollapsed(true);
+        this.#syncToggle();
+      } else {
+        // empty div to show nothing in map control space
+        this.#container = ownerDocument.createElement("div");
+      }
+    }
 
     return this.#container;
   }
@@ -160,14 +242,50 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   /** @internal Not to be called directly */
   onRemove(): void {
     this.#removeEventListeners();
-    this.#removeRouteMarkers();
+    this.#removeLocationMarkers();
+    this.#removeRouteLabels();
     this.#removeRouteLines();
     this.#element?.remove();
     this.#container?.remove();
+    this.#panel?.remove();
+
+    const mapContainer = this.#map?.getContainer();
+
+    mapContainer?.classList.remove(MAP_CLASS);
+    mapContainer?.parentElement?.classList.remove(LAYOUT_CLASS, `${LAYOUT_CLASS}-left`, `${LAYOUT_CLASS}-right`);
 
     this.#map = undefined;
     this.#element = undefined;
     this.#container = undefined;
+    this.#panel = undefined;
+    this.#toggleButton = undefined;
+  }
+
+  #setCollapsed(collapsed: boolean) {
+    this.#isCollapsed = collapsed;
+
+    if (this.#panel) {
+      this.#panel.classList.toggle(COLLAPSED_CLASS, collapsed);
+      // Out of the tab order and out of the reading order while it is not there to be read.
+      this.#panel.inert = collapsed;
+    }
+
+    this.#syncToggle();
+  }
+
+  /** The button says what pressing it would do, which is the opposite of what the panel is doing now. */
+  #syncToggle() {
+    if (!this.#toggleButton) return;
+
+    const label = t(this.#isCollapsed ? "showDirections" : "hideDirections", this.#element?.locale);
+
+    this.#toggleButton.setAttribute("aria-expanded", String(!this.#isCollapsed));
+    this.#toggleButton.setAttribute("aria-label", label);
+    this.#toggleButton.title = label;
+
+    if (this.#toggleButtonIcon) {
+      this.#toggleButtonIcon.collapsed = this.#isCollapsed;
+    }
   }
 
   /** Get copy of the control options. */
@@ -179,10 +297,11 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   setOptions(options: MaptilerRoutingControlOptions) {
     Object.assign(this.#options, options);
     this.#setElementOptions();
+    this.#syncToggle();
 
     if (MARKER_STYLE_OPTIONS.some((option) => option in options)) {
-      this.#removeRouteMarkers();
-      this.#setRouteMarkers(this.#selectedRoute);
+      this.#removeLocationMarkers();
+      this.#setLocationMarkers(this.#locations);
     }
   }
 
@@ -198,15 +317,22 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     if (profiles !== undefined) this.#element.profiles = profiles;
   }
 
+  #locations: Array<Location | undefined> = [];
   #routes: Route[] = [];
   #selectedRoute?: Route;
   #startMarker?: Marker;
   #endMarker?: Marker;
-  #waypointMarkers: Marker[] = [];
+  #waypointMarkers: Array<Marker | undefined> = [];
+  #labelMarkers: { route: Route; marker: Marker }[] = [];
   #lineLayerIds = new Map<string, string[]>();
   #hasAlternateListeners = false;
 
   #elementEventListeners = {
+    locationschange: (event: MaptilerRoutingRouter.LocationsChangeEvent) => {
+      this.#locations = event.detail.locations;
+      this.#setLocationMarkers(this.#locations);
+      this.#dispatch("locationschange", { locations: event.detail.locations });
+    },
     routeselect: (event: MaptilerRoutingRouter.RouteSelectEvent) => {
       this.#setRoutes(this.#routes, event.detail.route);
       this.#dispatch("routeselect", { route: event.detail.route });
@@ -253,14 +379,66 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
   /** The selection is drawn out of the same set as the alternates, so both are applied together and synced once. */
   #setRoutes(routes: Route[], selectedRoute: Route | undefined) {
+    const hasNewRoutes = routes !== this.#routes;
     const hasNewSelection = selectedRoute && selectedRoute !== this.#selectedRoute;
 
     this.#routes = routes;
     this.#selectedRoute = selectedRoute;
-    this.#setRouteMarkers(selectedRoute);
     void this.#syncRouteLines();
 
+    if (hasNewRoutes) this.#setRouteLabels(routes);
+    else this.#styleRouteLabels();
+
     if (hasNewSelection) this.#fitRoute(selectedRoute);
+  }
+
+  /** Gives every route a label at the middle of its line saying how long it takes. */
+  #setRouteLabels(routes: Route[]) {
+    const map = this.#map;
+
+    this.#removeRouteLabels();
+
+    if (!map) return;
+
+    for (const route of routes) {
+      const position = getMidpoint(route.legs.flatMap((leg) => leg.geometry));
+
+      if (!position) continue;
+
+      const element = map.getContainer().ownerDocument.createElement("maptiler-routing-route-label");
+
+      element.label = formatDuration(route.summary.totalTime, this.#element?.locale);
+      element.action = t("selectRoute", this.#element?.locale);
+      // A label belongs to its line, so clicking one asks for the same thing clicking the line asks for. The
+      // route itself is passed rather than a position in a list, which only the element could make sense of.
+      element.addEventListener("click", () => this.#element?.selectRoute(route));
+
+      const marker = new Marker({ element }).setLngLat([position[0], position[1]]);
+
+      // Workaround for getting non-inverted colour CSS properties
+      marker.setShape("square");
+
+      map.addMarker(marker);
+      this.#labelMarkers.push({ route, marker });
+    }
+
+    this.#styleRouteLabels();
+  }
+
+  /** A label is coloured like the line it sits on, so a change of selection recolours rather than rebuilds. */
+  #styleRouteLabels() {
+    for (const { route, marker } of this.#labelMarkers) {
+      const isSelected = route === this.#selectedRoute;
+
+      marker.setInnerColor(isSelected ? undefined : this.#alternateColor);
+      marker.setPriority(isSelected ? SELECTED_LABEL_PRIORITY : ALTERNATE_LABEL_PRIORITY);
+    }
+  }
+
+  #removeRouteLabels() {
+    for (const { marker } of this.#labelMarkers) marker.remove();
+
+    this.#labelMarkers = [];
   }
 
   /** Moves the map to hold the route given */
@@ -305,8 +483,20 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
     // Alternates first so they end up underneath; both layers are created even when there is nothing to show,
     // which keeps that ordering fixed for the lifetime of the style.
-    await this.#syncLine(ALTERNATES_SOURCE_ID, ALTERNATES_LAYER_ID, ALTERNATE_LINE_STYLE, this.#getLineData(this.#routes.filter((route) => route !== this.#selectedRoute)));
-    await this.#syncLine(ROUTE_SOURCE_ID, ROUTE_LAYER_ID, ROUTE_LINE_STYLE, this.#getLineData(this.#selectedRoute ? [this.#selectedRoute] : []));
+    const { innerColor, outerColor } = this.#styleColors;
+
+    await this.#syncLine(
+      ALTERNATES_SOURCE_ID,
+      ALTERNATES_LAYER_ID,
+      { ...ALTERNATE_LINE_STYLE, lineColor: this.#alternateColor, outlineColor: outerColor },
+      this.#getLineData(this.#routes.filter((route) => route !== this.#selectedRoute)),
+    );
+    await this.#syncLine(
+      ROUTE_SOURCE_ID,
+      ROUTE_LAYER_ID,
+      { ...ROUTE_LINE_STYLE, lineColor: innerColor, outlineColor: outerColor },
+      this.#getLineData(this.#selectedRoute ? [this.#selectedRoute] : []),
+    );
   }
 
   async #syncLine(sourceId: string, layerId: string, style: object, data: GeoJSON.FeatureCollection) {
@@ -396,33 +586,30 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   }
 
   /**
-   * Places a marker at each end of the route and one at every waypoint in between. A leg ends where the next one
-   * starts, so each leg but the last contributes one waypoint. The coordinates come from the route geometry
-   * rather than from the locations the user picked, so the markers sit where the route joins the road network.
+   * Places a marker on each picked location - the first the start, the last the end, the rest waypoints along
+   * the way. These are the places that were asked for rather than the ones a route was found between, so they
+   * appear as they are picked, before there is any route, and stay where the user put them.
    */
-  #setRouteMarkers(route?: Route) {
-    const legs = route?.legs ?? [];
+  #setLocationMarkers(locations: Array<Location | undefined>) {
     const { startMarkerStyle, endMarkerStyle, waypointMarkerStyle } = this.#options;
+    const [start, ...rest] = locations;
+    const end = rest.pop();
 
-    this.#startMarker = this.#setMarker(this.#startMarker, resolveMarkerStyle(startMarkerStyle, START_MARKER_STYLE), legs.at(0)?.geometry.at(0));
-    this.#endMarker = this.#setMarker(this.#endMarker, resolveMarkerStyle(endMarkerStyle, END_MARKER_STYLE), legs.at(-1)?.geometry.at(-1));
+    this.#startMarker = this.#setMarker(this.#startMarker, resolveMarkerStyle(startMarkerStyle, START_MARKER_STYLE), start);
+    this.#endMarker = this.#setMarker(this.#endMarker, resolveMarkerStyle(endMarkerStyle, END_MARKER_STYLE), end);
 
-    const waypoints = legs.slice(0, -1).map((leg) => leg.geometry.at(-1));
+    for (const marker of this.#waypointMarkers.splice(rest.length)) marker?.remove();
 
-    for (const marker of this.#waypointMarkers.splice(waypoints.length)) marker.remove();
-
-    this.#waypointMarkers = waypoints
-      .map((position, index) => this.#setMarker(this.#waypointMarkers[index], resolveMarkerStyle(waypointMarkerStyle, WAYPOINT_MARKER_STYLE), position))
-      .filter((marker) => marker !== undefined);
+    this.#waypointMarkers = rest.map((location, index) => this.#setMarker(this.#waypointMarkers[index], resolveMarkerStyle(waypointMarkerStyle, WAYPOINT_MARKER_STYLE), location));
   }
 
-  #setMarker(marker: Marker | undefined, style: MarkerStyle, position?: Position): Marker | undefined {
-    if (!this.#map || !position) {
+  #setMarker(marker: Marker | undefined, style: MarkerStyle, location?: Location): Marker | undefined {
+    if (!this.#map || !location) {
       marker?.remove();
       return undefined;
     }
 
-    const lngLat: [number, number] = [position[0], position[1]];
+    const lngLat: [number, number] = [location.lon, location.lat];
     const nextMarker = (marker ?? createMarker(style)).setLngLat(lngLat);
 
     this.#map.addMarker(nextMarker);
@@ -430,7 +617,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     return nextMarker;
   }
 
-  #removeRouteMarkers() {
+  #removeLocationMarkers() {
     for (const marker of [this.#startMarker, this.#endMarker, ...this.#waypointMarkers]) marker?.remove();
 
     this.#startMarker = undefined;

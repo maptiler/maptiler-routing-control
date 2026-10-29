@@ -1,0 +1,236 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { getAdaptiveColorsForStyle, type Marker } from "@maptiler/sdk";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { MaptilerRoutingRouteLabel } from "../src/components/route-label";
+import { MaptilerRoutingControl } from "../src/controls/routing-control";
+import type { Location, Route } from "../src/types";
+import { tick, unmountAll } from "./support/dom";
+import { createRoutes } from "./support/fixtures";
+import { createMapStub, type MapStub } from "./support/map-stub";
+
+describe("what the control puts on the map", () => {
+  let stub: MapStub;
+  let control: MaptilerRoutingControl;
+  let element: HTMLElement;
+
+  /** The element the control listens to, spoken for by the events it would send. */
+  const report = (type: string, detail: unknown) => element.dispatchEvent(new CustomEvent(type, { detail }));
+  const pick = (...locations: Array<Location | undefined>) => report("locationschange", { locations });
+  const found = (routes: Route[]) => report("routeschange", { routes });
+  const chose = (route: Route) => report("routeselect", { route });
+
+  beforeEach(() => {
+    unmountAll();
+    stub = createMapStub();
+    control = new MaptilerRoutingControl({ placement: "control" });
+    const controlElement = control.onAdd(stub.map);
+    stub.container.appendChild(controlElement);
+    element = controlElement.querySelector("maptiler-routing-router")!;
+  });
+
+  afterEach(() => {
+    control.onRemove();
+    stub.remove();
+  });
+
+  describe("markers", () => {
+    it("puts one on each place as it is picked, before any route is found", () => {
+      pick(undefined, { lon: 14.6, lat: 50.3 });
+
+      expect(stub.markers.map((marker) => marker.getLngLat().toArray())).toEqual([[14.6, 50.3]]);
+    });
+
+    it("tells the ends of the journey from the stops along it by their shape", () => {
+      pick({ lon: 1, lat: 1 }, { lon: 2, lat: 2 }, { lon: 3, lat: 3 });
+
+      expect(stub.markers.map((marker) => marker.getShape())).toEqual(["circle", "maptiler", "circle"]);
+      expect(stub.markers.map((marker) => marker.getSize())).toEqual(["s", "m", "xs"]);
+    });
+
+    it("keeps a stop's place in the order while it is still empty", () => {
+      pick({ lon: 1, lat: 1 }, undefined, { lon: 3, lat: 3 });
+      const [start, end] = stub.markers;
+
+      pick({ lon: 1, lat: 1 }, { lon: 2, lat: 2 }, { lon: 3, lat: 3 });
+
+      // The two that were already there were moved, not made again, and the new one took the place between.
+      expect(stub.markers).toHaveLength(3);
+      expect(stub.markers[0]).toBe(start);
+      expect(stub.markers[1]).toBe(end);
+      expect(stub.markers[2].getLngLat().toArray()).toEqual([2, 2]);
+    });
+
+    it("leaves their colours to the map style", () => {
+      pick({ lon: 1, lat: 1 }, { lon: 2, lat: 2 });
+
+      expect(stub.markers.map((marker) => marker.options.innerColor ?? marker.options.outerColor)).toEqual([undefined, undefined]);
+    });
+
+    it("takes them off the map when the control goes", () => {
+      pick({ lon: 1, lat: 1 }, { lon: 2, lat: 2 });
+      const [marker] = stub.markers;
+
+      control.onRemove();
+
+      expect(marker.getElement().isConnected).toBe(false);
+    });
+  });
+
+  describe("labels", () => {
+    /** A label is a marker whose content is one - the element is either the marker's own or just inside it. */
+    const labelOf = (marker: Marker) => {
+      const element = marker.getElement();
+
+      return element.localName === "maptiler-routing-route-label"
+        ? (element as MaptilerRoutingRouteLabel)
+        : element.querySelector<MaptilerRoutingRouteLabel>("maptiler-routing-route-label");
+    };
+    const labels = () => stub.markers.filter((marker) => labelOf(marker));
+
+    it("gives every route one, saying how long it takes", () => {
+      found(createRoutes());
+
+      expect(labels().map((marker) => labelOf(marker)!.label)).toEqual(["30m", "35m", "40m"]);
+    });
+
+    it("says what pressing one would do, for a reader who cannot see where it sits", async () => {
+      found(createRoutes());
+      await tick();
+
+      expect(labels().map((marker) => labelOf(marker)!.getAttribute("aria-label"))).toEqual(["Select this route, 30m", "Select this route, 35m", "Select this route, 40m"]);
+    });
+
+    it("takes the colour the page gives the panel for the ones not chosen", () => {
+      const routes = createRoutes();
+
+      stub.container.style.setProperty("--mt-routing-color-background-accent-muted", "#123456");
+      found(routes);
+      chose(routes[1]);
+
+      expect(labels()[0].getInnerColor()).toBe("#123456");
+    });
+
+    it("falls back to the route's own colour for the others where the page names none", () => {
+      const routes = createRoutes();
+
+      found(routes);
+      chose(routes[1]);
+
+      // Nothing is set on the panel here, as on a page that loads none of our styles.
+      expect(labels()[0].getInnerColor()).toBe(getAdaptiveColorsForStyle("streets").innerColor);
+    });
+
+    it("leaves the chosen one's colour unset, for the SDK to take from the style", () => {
+      const routes = createRoutes();
+
+      stub.container.style.setProperty("--mt-routing-color-background-accent-muted", "#123456");
+      found(routes);
+      chose(routes[1]);
+
+      expect(labels()[1].getInnerColor()).not.toBe("#123456");
+    });
+
+    it("recolours rather than rebuilds when the choice changes", () => {
+      const routes = createRoutes();
+
+      found(routes);
+      const before = labels();
+
+      chose(routes[2]);
+
+      expect(labels()).toEqual(before);
+    });
+  });
+
+  describe("lines", () => {
+    const layer = (id: string) => stub.layers.find((candidate) => candidate.id === id);
+    const source = (id: string) => stub.sources.find((candidate) => candidate.id === id);
+    const features = (id: string) => (source(id)?.data as GeoJSON.FeatureCollection | undefined)?.features ?? [];
+
+    it("draws the chosen route in the colours of the map style", async () => {
+      found(createRoutes());
+      await tick();
+
+      const { innerColor, outerColor } = getAdaptiveColorsForStyle("streets");
+
+      expect(layer("maptiler-routing-route-line")?.paint?.["line-color"]).toBe(innerColor);
+      expect(layer("maptiler-routing-route-line_outline")?.paint?.["line-color"]).toBe(outerColor);
+    });
+
+    it("draws the others in the colour the page gives the panel", async () => {
+      stub.container.style.setProperty("--mt-routing-color-background-accent-muted", "#123456");
+      found(createRoutes());
+      await tick();
+
+      expect(layer("maptiler-routing-alternates-line")?.paint?.["line-color"]).toBe("#123456");
+    });
+
+    it("draws them in the route's own colour where the page names none", async () => {
+      found(createRoutes());
+      await tick();
+
+      expect(layer("maptiler-routing-alternates-line")?.paint?.["line-color"]).toBe(getAdaptiveColorsForStyle("streets").innerColor);
+    });
+
+    it("keeps the chosen route out of the others", async () => {
+      const routes = createRoutes();
+
+      found(routes);
+      await tick();
+
+      expect(features("maptiler-routing-route")).toHaveLength(1);
+      expect(features("maptiler-routing-alternates")).toHaveLength(2);
+    });
+
+    it("says on each line which route it is, so that clicking one can tell", async () => {
+      const routes = createRoutes();
+
+      found(routes);
+      chose(routes[2]);
+      await tick();
+
+      expect(features("maptiler-routing-route").map((feature) => feature.properties?.routeIndex as number | undefined)).toEqual([2]);
+      expect(features("maptiler-routing-alternates").map((feature) => feature.properties?.routeIndex as number | undefined)).toEqual([0, 1]);
+    });
+
+    it("gives the others a wider line than is drawn, to be clicked on", async () => {
+      found(createRoutes());
+      await tick();
+
+      const drawn = layer("maptiler-routing-alternates-line")?.paint?.["line-width"] as number;
+      const hit = layer("maptiler-routing-alternates-hit")?.paint?.["line-width"] as number;
+
+      expect(hit).toBeGreaterThan(drawn);
+      expect(layer("maptiler-routing-alternates-hit")?.paint?.["line-opacity"]).toBe(0);
+    });
+
+    it("draws them again, in the new colours, when the style changes", async () => {
+      found(createRoutes());
+      await tick();
+
+      stub.changeStyle("streets-dark");
+      await tick();
+
+      expect(layer("maptiler-routing-route-line")?.paint?.["line-color"]).toBe(getAdaptiveColorsForStyle("streets-dark").innerColor);
+      expect(features("maptiler-routing-route")).toHaveLength(1);
+    });
+  });
+
+  describe("the camera", () => {
+    it("moves to the route that was chosen", () => {
+      const routes = createRoutes();
+
+      found(routes);
+
+      expect(stub.fitBounds).toHaveLength(1);
+      expect(stub.fitBounds[0].bounds).toEqual(routes[0].summary.bbox);
+    });
+
+    it("stays where it is when it was told to", () => {
+      control.setOptions({ flyTo: false });
+      found(createRoutes());
+
+      expect(stub.fitBounds).toHaveLength(0);
+    });
+  });
+});

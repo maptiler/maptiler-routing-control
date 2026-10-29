@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { type RoutingRoute } from "@maptiler/sdk";
@@ -34,7 +34,7 @@ export class MaptilerRoutingRouteTile extends LitElement {
     this.dispatchEvent(new CustomEvent("innerclick"));
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     if (!this.route) return nothing;
 
     const totalTime = formatDuration(this.route.summary.totalTime, this.locale);

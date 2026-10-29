@@ -8,7 +8,11 @@
   width: 100vw;
   max-width: 25rem;
 
-  background: var(--color-background-surface1);
+  max-height: var(--mt-routing-max-height, 100%);
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+
+  background: var(--mt-routing-color-background-surface1);
 
   font-size: 0.875rem;
 }
@@ -26,7 +30,7 @@
 }
 
 .route-tile-skeleton {
-  border-radius: var(--route-tile-border-radius, 0.75em);
+  border-radius: var(--mt-routing-route-tile-border-radius, 0.75em);
   height: 8.35em;
 }
 

@@ -1,15 +1,15 @@
-import { LitElement, css, html, nothing, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { cache } from "lit/directives/cache.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
 import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.ts";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
-import type { ApiErrorCode, DistanceUnit, Locale, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
+import type { ApiErrorCode, DistanceUnit, Locale, Location, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
 import styles from "./router.css?inline";
 
 import "./configuration.ts";
-import type { MaptilerRoutingConfiguration } from "./configuration.ts";
+import { DEFAULT_LOCATIONS, type MaptilerRoutingConfiguration } from "./configuration.ts";
 import "./error.ts";
 import "./route-detail.ts";
 import "./route-tile.ts";
@@ -21,11 +21,17 @@ export declare namespace MaptilerRoutingRouter {
     routes: RoutingRoute[];
   }
 
+  export interface LocationsChange {
+    /** The places to visit, in order. An entry is `undefined` while its place has not been picked yet. */
+    locations: Array<Location | undefined>;
+  }
+
   export interface RouteSelect {
     /** The route that is now selected. */
     route: RoutingRoute;
   }
 
+  export type LocationsChangeEvent = CustomEvent<LocationsChange>;
   export type RoutesChangeEvent = CustomEvent<RoutesChange>;
   export type RoutesClearEvent = CustomEvent<void>;
   export type RouteSelectEvent = CustomEvent<RouteSelect>;
@@ -106,6 +112,27 @@ export class MaptilerRoutingRouter extends LitElement {
     this.showDetail = false;
   }
 
+  /** The places as they were last reported, to tell a change of them from a change of something else. */
+  #lastLocations: Array<Location | undefined> = DEFAULT_LOCATIONS;
+
+  #handleConfigurationChange(e: MaptilerRoutingConfiguration.ConfigChangeEvent) {
+    const previousLocations = this.#lastLocations;
+    this.#lastLocations = e.detail.locations;
+
+    const hasSameLocations =
+      e.detail.locations.length === previousLocations.length &&
+      e.detail.locations.every((location, index) => location?.lon === previousLocations[index]?.lon && location?.lat === previousLocations[index]?.lat);
+    if (hasSameLocations) return;
+
+    this.dispatchEvent(
+      new CustomEvent("locationschange", {
+        detail: { locations: e.detail.locations },
+        bubbles: true,
+        composed: true,
+      }) satisfies MaptilerRoutingRouter.LocationsChangeEvent,
+    );
+  }
+
   #handleConfigurationValid(e: MaptilerRoutingConfiguration.ConfigValidEvent) {
     this.input = e.detail;
   }
@@ -164,7 +191,7 @@ export class MaptilerRoutingRouter extends LitElement {
     }
   }
 
-  willUpdate(changedProperties: Map<Prop, unknown>) {
+  protected willUpdate(changedProperties: Map<Prop, unknown>) {
     if (!this.#isInitialized) return;
 
     if ((["input", "distanceUnit", "locale"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
@@ -220,9 +247,9 @@ export class MaptilerRoutingRouter extends LitElement {
     }
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     /* eslint-disable @typescript-eslint/unbound-method */
-    return cache(
+    return html`${cache(
       this.showDetail
         ? html`
             <maptiler-routing-route-detail
@@ -241,6 +268,7 @@ export class MaptilerRoutingRouter extends LitElement {
               .geocodingLanguage=${this.#apiLanguage}
               .profileDisplayMode=${this.profileDisplayMode}
               .profiles=${this.profiles}
+              @configchange=${this.#handleConfigurationChange}
               @configvalid=${this.#handleConfigurationValid}
               @configinvalid=${this.#handleConfigurationInvalid}
             ></maptiler-routing-configuration>
@@ -280,7 +308,7 @@ export class MaptilerRoutingRouter extends LitElement {
                     `
                   : nothing}
           `,
-    );
+    )}`;
     /* eslint-enable @typescript-eslint/unbound-method */
   }
 }

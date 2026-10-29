@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import styles from "./number-input.css?inline";
@@ -28,7 +28,7 @@ export class MaptilerRoutingNumberInput extends LitElement {
     );
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     return html`
       <input
         type="number"

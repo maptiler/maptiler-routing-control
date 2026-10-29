@@ -25,11 +25,11 @@ maptiler-routing-dropdown {
 }
 
 .caret-button {
-  --btn-padding: 0.25em;
+  --mt-routing-button-padding: 0.25em;
 }
 
 .now-button {
   display: block;
   margin-inline: auto;
-  --btn-color: var(--color-border-focus);
+  --mt-routing-button-color: var(--mt-routing-color-border-focus);
 }

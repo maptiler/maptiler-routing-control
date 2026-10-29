@@ -1,0 +1,33 @@
+name: Format, Lint and Typecheck
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, next]
+
+jobs:
+  format-and-lint:
+    timeout-minutes: 10
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-slim
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          cache: "npm"
+          cache-dependency-path: ./package-lock.json
+          node-version: lts/*
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Formatting and linting
+        run: npm run lint
+
+      - name: TypeScript Type Check
+        run: npx tsc --noEmit

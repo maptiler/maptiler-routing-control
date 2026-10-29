@@ -1,4 +1,5 @@
 import "../../src";
+import "../../src/style.css";
 
 document.querySelectorAll("maptiler-routing-number-input").forEach((el) => {
   el.addEventListener("change", (e) => {

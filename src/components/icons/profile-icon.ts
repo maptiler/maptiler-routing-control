@@ -1,4 +1,4 @@
-import { LitElement, css, svg } from "lit";
+import { LitElement, css, svg, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { choose } from "lit/directives/choose.js";
 
@@ -13,13 +13,13 @@ export class MaptilerRoutingProfileIconElement extends LitElement {
     }
 
     path {
-      fill: var(--color-icon, currentColor);
+      fill: var(--mt-routing-icon-color, currentColor);
     }
   `;
 
   @property({ type: String, reflect: true }) profile: Profile = "car";
 
-  render() {
+  protected render(): TemplateResult | symbol {
     return svg`
       <svg width="20" height="20" viewBox="0 0 20 20">
         ${choose(this.profile, [

@@ -10,10 +10,10 @@
   font-size: 1.5em;
   font-weight: 600;
   text-align: center;
-  color: var(--color-primary-dark);
+  color: var(--mt-routing-color-primary-dark);
 }
 
 .error-text {
   text-align: center;
-  color: var(--color-primary-gray);
+  color: var(--mt-routing-color-primary-gray);
 }

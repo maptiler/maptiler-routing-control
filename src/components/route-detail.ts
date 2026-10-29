@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, unsafeCSS } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { type RoutingRoute } from "@maptiler/sdk";
@@ -26,7 +26,7 @@ export class MaptilerRoutingRouteDetail extends LitElement {
     this.dispatchEvent(new CustomEvent("back"));
   }
 
-  render() {
+  protected render(): TemplateResult | symbol {
     if (!this.route) return nothing;
 
     // Steps hang off the legs rather than the route itself, so a multi-waypoint route has several batches.

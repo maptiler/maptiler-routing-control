@@ -13,7 +13,7 @@ input {
   background: transparent;
   padding: 0;
   font: inherit;
-  color: var(--color-primary-gray);
+  color: var(--mt-routing-color-primary-gray);
   text-align: right;
   -moz-appearance: textfield;
   appearance: textfield;
@@ -34,7 +34,7 @@ input:focus {
 }
 
 .unit {
-  color: var(--color-primary-gray);
+  color: var(--mt-routing-color-primary-gray);
   font-size: 0.875em;
   white-space: nowrap;
 }

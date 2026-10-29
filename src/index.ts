@@ -1,4 +1,7 @@
 /** @module @maptiler/routing-control */
+
+import "./style.css";
+
 export * from "./components/button";
 export * from "./components/button-set";
 export * from "./components/configuration";
@@ -15,9 +18,9 @@ export * from "./components/icons/pin-icon";
 export * from "./components/icons/profile-icon";
 export * from "./components/icons/route-error-icon";
 export * from "./components/icons/trash-can-icon";
-export * from "./components/marker";
 export * from "./components/number-input";
 export * from "./components/route-detail";
+export * from "./components/route-label";
 export * from "./components/route-tile";
 export * from "./components/router";
 export * from "./components/select";
