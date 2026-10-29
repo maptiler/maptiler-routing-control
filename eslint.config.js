@@ -1,3 +1,4 @@
+import { configs as eslintPluginLit } from "eslint-plugin-lit";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
@@ -131,5 +132,7 @@ export default defineConfig(
       "@typescript-eslint/use-unknown-in-catch-callback-variable": "warn",
     },
   },
+  // https://github.com/43081j/eslint-plugin-lit
+  eslintPluginLit["flat/recommended"],
   //
 );
