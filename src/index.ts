@@ -29,6 +29,8 @@ export * from "./components/toggle";
 export * from "./controls/routing-control";
 export * from "./controls/routing-control-events";
 export * from "./controls/routing-control-options";
+export * from "./download";
 export * from "./format";
+export * from "./gpx";
 export * from "./i18n";
 export * from "./types";

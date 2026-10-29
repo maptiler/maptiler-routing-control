@@ -1,3 +1,4 @@
+import type { Feature } from "@maptiler/geocoding-control";
 import { beforeEach, describe, expect, it } from "vitest";
 import "../src/components/configuration";
 import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
@@ -42,6 +43,24 @@ describe("maptiler-routing-configuration", () => {
       expect(last()?.locations).toEqual([
         { lon: 14.4, lat: 50.1 },
         { lon: 14.6, lat: 50.3 },
+      ]);
+    });
+
+    it("reports what each place is called, but sends the API coordinates only", async () => {
+      element.updateLocation(element.locations[0].id, { center: [15, 50], text: "Votelež" } as Feature);
+      element.updateLocation(element.locations[1].id, { center: [40, 140], text: "大潟村" } as Feature);
+      await settle(element);
+
+      const change = reported.filter(({ type }) => type === "configchange").at(-1)?.detail;
+      const valid = reported.filter(({ type }) => type === "configvalid").at(-1)?.detail;
+
+      expect(change?.locations).toEqual([
+        { lon: 15, lat: 50, name: "Votelež" },
+        { lon: 40, lat: 140, name: "大潟村" },
+      ]);
+      expect(valid?.locations).toEqual([
+        { lon: 15, lat: 50, name: "Votelež" },
+        { lon: 40, lat: 140, name: "大潟村" },
       ]);
     });
 

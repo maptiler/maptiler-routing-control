@@ -1,5 +1,5 @@
-import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
 
 import "./button.ts";
 import styles from "./dropdown.css?inline";
@@ -15,6 +15,10 @@ export class MaptilerRoutingDropdown extends LitElement {
   @property({ type: Boolean, reflect: true }) open: boolean = false;
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
   @property({ type: Boolean, reflect: true }) leftAligned: boolean = false;
+  @property({ type: Boolean, reflect: true }) plain: boolean = false;
+
+  /** Whether something was given to open the dropdown with, in which case the label and caret stand down. */
+  @state() hasTrigger: boolean = false;
 
   constructor() {
     super();
@@ -28,6 +32,10 @@ export class MaptilerRoutingDropdown extends LitElement {
     this.open = !this.open;
   }
 
+  #handleTriggerSlotChange(event: Event) {
+    this.hasTrigger = (event.target as HTMLSlotElement).assignedElements().length > 0;
+  }
+
   #handleFocusOut(e: FocusEvent) {
     const related = e.relatedTarget as Node | null;
     if (!related || (!this.contains(related) && !this.shadowRoot?.contains(related))) {
@@ -38,12 +46,27 @@ export class MaptilerRoutingDropdown extends LitElement {
   protected render(): TemplateResult | symbol {
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
-      <maptiler-routing-button part="button" class="trigger-button" ?disabled=${this.disabled} ?selected=${this.open} @click=${this.toggle} aria-expanded=${this.open}>
-        <div>${this.label}</div>
+      <maptiler-routing-button
+        part="button"
+        class="trigger-button"
+        ?plain=${this.plain}
+        ?disabled=${this.disabled}
+        ?selected=${this.open}
+        @click=${this.toggle}
+        aria-expanded=${this.open}
+        aria-label=${this.label || nothing}
+      >
+        <slot name="trigger" @slotchange=${this.#handleTriggerSlotChange}></slot>
 
-        <svg slot="icon-end" class="caret" viewBox="0 0 16 16" fill="none">
-          <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        ${this.hasTrigger
+          ? nothing
+          : html`
+              <div>${this.label}</div>
+
+              <svg slot="icon-end" class="caret" viewBox="0 0 16 16" fill="none">
+                <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            `}
       </maptiler-routing-button>
 
       <div class="dropdown-content" tabindex="-1" part="content">

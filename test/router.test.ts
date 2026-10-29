@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
+import type { MaptilerRoutingRouteDetail } from "../src/components/route-detail";
 import "../src/components/router";
 import type { MaptilerRoutingRouter } from "../src/components/router";
 import { stubRouting, stubRoutingError, stubRoutingNetworkError } from "./support/api";
@@ -118,6 +119,31 @@ describe("maptiler-routing-router", () => {
     await settle(element);
 
     expect($$(element, "maptiler-routing-route-detail")).toHaveLength(0);
+  });
+
+  it("tells the detail what the route is called, by the places it runs between", async () => {
+    restore = stubRouting(createRoutes()).restore;
+
+    const [from, to] = configuration.locations;
+
+    configuration.updateLocation(from.id, { center: [15.06, 50.77], text: "Liberec" } as never);
+    configuration.updateLocation(to.id, { center: [15.17, 50.72], text: "Jablonec nad Nisou" } as never);
+    await settle(element);
+
+    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    await settle(element);
+
+    expect($<MaptilerRoutingRouteDetail>(element, "maptiler-routing-route-detail").name).toBe("Liberec – Jablonec nad Nisou");
+  });
+
+  it("leaves the route unnamed where its places were given as coordinates", async () => {
+    restore = stubRouting(createRoutes()).restore;
+    await pickPlaces();
+
+    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    await settle(element);
+
+    expect($<MaptilerRoutingRouteDetail>(element, "maptiler-routing-route-detail").name).toBeUndefined();
   });
 
   it("says what went wrong when the API refuses", async () => {

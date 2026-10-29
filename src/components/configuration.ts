@@ -47,7 +47,7 @@ const PROFILE_LABEL_KEYS: Record<Profile, keyof Translations> = {
 };
 
 function transformInternalLocationsToLocations(locations: InternalLocation[]): Array<Location | undefined> {
-  return locations.map(({ lon, lat }) => (lon !== undefined && lat !== undefined ? { lon, lat } : undefined));
+  return locations.map(({ lon, lat, name }) => (lon !== undefined && lat !== undefined ? { lon, lat, ...(name === undefined ? {} : { name }) } : undefined));
 }
 
 const DEFAULT_INTERNAL_LOCATIONS: InternalLocation[] = [{ id: 1 }, { id: 2 }];
@@ -133,7 +133,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
     if (feature === undefined) {
       this.clearLocation(id);
     } else {
-      this.locations = this.locations.map((location) => (location.id === id ? { id, lon: feature.center[0], lat: feature.center[1] } : location));
+      this.locations = this.locations.map((location) => (location.id === id ? { id, lon: feature.center[0], lat: feature.center[1], name: feature.text } : location));
     }
   }
 

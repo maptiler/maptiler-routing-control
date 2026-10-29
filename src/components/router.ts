@@ -37,6 +37,17 @@ export declare namespace MaptilerRoutingRouter {
   export type RouteSelectEvent = CustomEvent<RouteSelect>;
 }
 
+/**
+ * What a route is called - the places it runs between, which is what a list of saved routes is read by. Only
+ * where both ends were picked by name: a place given as bare coordinates has nothing it is called.
+ */
+function getRouteName(locations: Array<Location | undefined>): string | undefined {
+  const from = locations.at(0)?.name;
+  const to = locations.at(-1)?.name;
+
+  return from && to ? `${from} – ${to}` : undefined;
+}
+
 type Prop = keyof MaptilerRoutingRouter;
 
 @customElement("maptiler-routing-router")
@@ -72,6 +83,7 @@ export class MaptilerRoutingRouter extends LitElement {
   };
   @state() abortController?: AbortController;
   @state() result?: RoutingResponse;
+  @state() routeName?: string;
   @state() selectedRoute?: RoutingRoute;
   @state() showDetail: boolean = false;
   @state() errorCode?: ApiErrorCode;
@@ -118,6 +130,7 @@ export class MaptilerRoutingRouter extends LitElement {
   #handleConfigurationChange(e: MaptilerRoutingConfiguration.ConfigChangeEvent) {
     const previousLocations = this.#lastLocations;
     this.#lastLocations = e.detail.locations;
+    this.routeName = getRouteName(e.detail.locations);
 
     const hasSameLocations =
       e.detail.locations.length === previousLocations.length &&
@@ -254,6 +267,7 @@ export class MaptilerRoutingRouter extends LitElement {
         ? html`
             <maptiler-routing-route-detail
               .route=${this.selectedRoute}
+              .name=${this.routeName}
               .distanceUnit=${this.distanceUnit}
               .locale=${this.locale}
               @back=${() => {

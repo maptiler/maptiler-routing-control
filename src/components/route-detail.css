@@ -6,6 +6,13 @@
   color: var(--mt-routing-color-primary-dark);
 }
 
+.header-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6em;
+}
+
 .header {
   display: flex;
   flex-direction: row;
@@ -14,6 +21,24 @@
   background-color: var(--mt-routing-color-background-surface2);
   padding: 0.6em;
   border-radius: 0.6em;
+
+  /* The bar takes the room; the button beside it sits on the page rather than on the bar. */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.actions {
+  flex-shrink: 0;
+  --mt-routing-button-padding: 0.5em;
+  --mt-routing-button-color: var(--mt-routing-color-primary-gray);
+  --mt-routing-button-hover-color: var(--mt-routing-color-background-surface2-hover);
+}
+
+.action {
+  display: block;
+  width: 100%;
+  --mt-routing-button-border-radius: 0;
+  --mt-routing-button-font-weight: 400;
 }
 
 .back-button {

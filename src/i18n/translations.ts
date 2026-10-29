@@ -63,6 +63,8 @@ export interface Translations {
   invalidKeyNote: string;
   backToResults: string;
   routeOverview: string;
+  exportRoute: string;
+  downloadGpx: string;
 }
 
 /** Built-in translations for every language supported by the MapTiler Routing API. Override via `translationsConfig`. */
@@ -129,6 +131,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "API ключът за MapTiler липсва или е невалиден.",
     backToResults: "Назад към резултатите",
     routeOverview: "Преглед на маршрута",
+    exportRoute: "Експортиране на маршрута",
+    downloadGpx: "Изтегляне на маршрута като GPX",
   },
   ca: {
     profileCar: "Cotxe",
@@ -192,6 +196,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "La clau API de MapTiler falta o no és vàlida.",
     backToResults: "Torna als resultats",
     routeOverview: "Resum de la ruta",
+    exportRoute: "Exporta la ruta",
+    downloadGpx: "Descarrega la ruta com a GPX",
   },
   cs: {
     profileCar: "Auto",
@@ -255,6 +261,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Chybí API klíč MapTiler nebo je neplatný.",
     backToResults: "Zpět na výsledky",
     routeOverview: "Přehled trasy",
+    exportRoute: "Exportovat trasu",
+    downloadGpx: "Stáhnout trasu jako GPX",
   },
   da: {
     profileCar: "Bil",
@@ -318,6 +326,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "MapTiler-API-nøglen mangler eller er ugyldig.",
     backToResults: "Tilbage til resultater",
     routeOverview: "Ruteoversigt",
+    exportRoute: "Eksportér ruten",
+    downloadGpx: "Download ruten som GPX",
   },
   de: {
     profileCar: "Auto",
@@ -381,6 +391,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Der MapTiler-API-Schlüssel fehlt oder ist ungültig.",
     backToResults: "Zurück zu den Ergebnissen",
     routeOverview: "Routenübersicht",
+    exportRoute: "Route exportieren",
+    downloadGpx: "Route als GPX herunterladen",
   },
   el: {
     profileCar: "Αυτοκίνητο",
@@ -444,6 +456,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Το κλειδί API του MapTiler λείπει ή δεν είναι έγκυρο.",
     backToResults: "Επιστροφή στα αποτελέσματα",
     routeOverview: "Επισκόπηση διαδρομής",
+    exportRoute: "Εξαγωγή διαδρομής",
+    downloadGpx: "Λήψη διαδρομής ως GPX",
   },
   en: {
     profileCar: "Car",
@@ -507,6 +521,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "The MapTiler API key is missing or invalid.",
     backToResults: "Back to results",
     routeOverview: "Route overview",
+    exportRoute: "Export route",
+    downloadGpx: "Download route as GPX",
   },
   es: {
     profileCar: "Coche",
@@ -570,6 +586,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Falta la clave de API de MapTiler o no es válida.",
     backToResults: "Volver a los resultados",
     routeOverview: "Resumen de la ruta",
+    exportRoute: "Exportar ruta",
+    downloadGpx: "Descargar ruta como GPX",
   },
   et: {
     profileCar: "Auto",
@@ -633,6 +651,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "MapTileri API-võti puudub või on vale.",
     backToResults: "Tagasi tulemuste juurde",
     routeOverview: "Marsruudi ülevaade",
+    exportRoute: "Ekspordi marsruut",
+    downloadGpx: "Laadi marsruut alla GPX-ina",
   },
   fi: {
     profileCar: "Auto",
@@ -696,6 +716,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "MapTilerin API-avain puuttuu tai on virheellinen.",
     backToResults: "Takaisin tuloksiin",
     routeOverview: "Reitin yhteenveto",
+    exportRoute: "Vie reitti",
+    downloadGpx: "Lataa reitti GPX-muodossa",
   },
   fr: {
     profileCar: "Voiture",
@@ -759,6 +781,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "La clé API MapTiler est manquante ou invalide.",
     backToResults: "Retour aux résultats",
     routeOverview: "Aperçu de l'itinéraire",
+    exportRoute: "Exporter l'itinéraire",
+    downloadGpx: "Télécharger l'itinéraire en GPX",
   },
   hi: {
     profileCar: "कार",
@@ -822,6 +846,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "MapTiler API कुंजी मौजूद नहीं है या अमान्य है।",
     backToResults: "परिणामों पर वापस जाएँ",
     routeOverview: "मार्ग का विवरण",
+    exportRoute: "मार्ग निर्यात करें",
+    downloadGpx: "मार्ग को GPX के रूप में डाउनलोड करें",
   },
   hu: {
     profileCar: "Autó",
@@ -885,6 +911,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "A MapTiler API-kulcs hiányzik vagy érvénytelen.",
     backToResults: "Vissza az eredményekhez",
     routeOverview: "Útvonal áttekintése",
+    exportRoute: "Útvonal exportálása",
+    downloadGpx: "Útvonal letöltése GPX-ként",
   },
   it: {
     profileCar: "Auto",
@@ -948,6 +976,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "La chiave API di MapTiler è mancante o non valida.",
     backToResults: "Torna ai risultati",
     routeOverview: "Panoramica del percorso",
+    exportRoute: "Esporta percorso",
+    downloadGpx: "Scarica il percorso in GPX",
   },
   ja: {
     profileCar: "車",
@@ -1011,6 +1041,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "MapTiler APIキーが設定されていないか無効です。",
     backToResults: "検索結果に戻る",
     routeOverview: "ルートの概要",
+    exportRoute: "ルートをエクスポート",
+    downloadGpx: "ルートを GPX でダウンロード",
   },
   nb: {
     profileCar: "Bil",
@@ -1074,6 +1106,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "MapTiler-API-nøkkelen mangler eller er ugyldig.",
     backToResults: "Tilbake til resultatene",
     routeOverview: "Ruteoversikt",
+    exportRoute: "Eksporter ruten",
+    downloadGpx: "Last ned ruten som GPX",
   },
   nl: {
     profileCar: "Auto",
@@ -1137,6 +1171,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "De MapTiler API-sleutel ontbreekt of is ongeldig.",
     backToResults: "Terug naar resultaten",
     routeOverview: "Routeoverzicht",
+    exportRoute: "Route exporteren",
+    downloadGpx: "Route downloaden als GPX",
   },
   pl: {
     profileCar: "Samochód",
@@ -1200,6 +1236,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Brak klucza API MapTiler lub jest nieprawidłowy.",
     backToResults: "Powrót do wyników",
     routeOverview: "Przegląd trasy",
+    exportRoute: "Eksportuj trasę",
+    downloadGpx: "Pobierz trasę jako GPX",
   },
   pt: {
     profileCar: "Carro",
@@ -1263,6 +1301,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "A chave da API MapTiler está em falta ou é inválida.",
     backToResults: "Voltar aos resultados",
     routeOverview: "Resumo da rota",
+    exportRoute: "Exportar rota",
+    downloadGpx: "Transferir rota como GPX",
   },
   ro: {
     profileCar: "Mașină",
@@ -1326,6 +1366,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Cheia API MapTiler lipsește sau este invalidă.",
     backToResults: "Înapoi la rezultate",
     routeOverview: "Prezentare generală a rutei",
+    exportRoute: "Exportă traseul",
+    downloadGpx: "Descarcă traseul ca GPX",
   },
   ru: {
     profileCar: "Машина",
@@ -1389,6 +1431,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "API-ключ MapTiler отсутствует или недействителен.",
     backToResults: "Назад к результатам",
     routeOverview: "Обзор маршрута",
+    exportRoute: "Экспорт маршрута",
+    downloadGpx: "Скачать маршрут в GPX",
   },
   sk: {
     profileCar: "Auto",
@@ -1452,6 +1496,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Chýba API kľúč MapTiler alebo je neplatný.",
     backToResults: "Späť na výsledky",
     routeOverview: "Prehľad trasy",
+    exportRoute: "Exportovať trasu",
+    downloadGpx: "Stiahnuť trasu ako GPX",
   },
   sl: {
     profileCar: "Avto",
@@ -1515,6 +1561,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Ključ API MapTiler manjka ali ni veljaven.",
     backToResults: "Nazaj na rezultate",
     routeOverview: "Pregled poti",
+    exportRoute: "Izvozi pot",
+    downloadGpx: "Prenesi pot kot GPX",
   },
   sv: {
     profileCar: "Bil",
@@ -1578,6 +1626,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "MapTiler-API-nyckeln saknas eller är ogiltig.",
     backToResults: "Tillbaka till resultaten",
     routeOverview: "Ruttöversikt",
+    exportRoute: "Exportera rutten",
+    downloadGpx: "Ladda ner rutten som GPX",
   },
   tr: {
     profileCar: "Araba",
@@ -1641,6 +1691,8 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "MapTiler API anahtarı eksik veya geçersiz.",
     backToResults: "Sonuçlara dön",
     routeOverview: "Rota özeti",
+    exportRoute: "Rotayı dışa aktar",
+    downloadGpx: "Rotayı GPX olarak indir",
   },
   uk: {
     profileCar: "Автомобіль",
@@ -1704,5 +1756,7 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     invalidKeyNote: "Ключ API MapTiler відсутній або недійсний.",
     backToResults: "Назад до результатів",
     routeOverview: "Огляд маршруту",
+    exportRoute: "Експортувати маршрут",
+    downloadGpx: "Завантажити маршрут як GPX",
   },
 };
