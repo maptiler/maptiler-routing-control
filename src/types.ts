@@ -1,4 +1,5 @@
 import type {
+  ApiErrorCode as ClientApiErrorCode,
   MapTilerMarkerElementOptions,
   MapTilerMarkerSVGOptions,
   RoutingAvoidances,
@@ -51,28 +52,4 @@ export type CreatePdf = (route: Route, details: { name: string; locale?: Locale;
 export type MarkerStyle = MapTilerMarkerSVGOptions | MapTilerMarkerElementOptions;
 export type FitBoundsOptions = NonNullable<Parameters<SDKMap["fitBounds"]>[1]>;
 
-// @TODO consider moving this to client.js, although it is not part of OpenApi definitions
-export type ApiErrorCode =
-  | "MT_NETWORK_ERROR"
-  | "MT_MAX_AVOID_LOCATIONS_LIMIT"
-  | "MT_MAX_LOCATIONS_LIMIT"
-  | "MT_MIN_LOCATIONS_LIMIT"
-  | "MT_MIN_WAYPOINTS_LIMIT"
-  | "MT_ARRIVAL_DEPARTURE_CONFLICT"
-  | "MT_MIN_NODES_LIMIT"
-  | "MT_MAX_TIME_LIMIT"
-  | "MT_MAX_DISTANCE_LIMIT"
-  | "MT_UNCONNECTED_REGIONS"
-  | "MT_NO_SUITABLE_EDGES"
-  | "MT_LOCATION_UNREACHABLE"
-  | "MT_PATH_NOT_FOUND"
-  | "MT_INVALID_LOCATION"
-  | "MT_INVALID_DATETIME"
-  | "MT_PROFILE_CONSTRAINT"
-  | "MT_ROUTING"
-  | "MT_UNEXPECTED"
-  | "MT_UNAVAILABLE"
-  | "MT_KEY_INVALID"
-  | "MT_INVALID_REQUEST"
-  | "MT_AVOID_LOCATIONS"
-  | `MT_API_${string}`;
+export type ApiErrorCode = ClientApiErrorCode | "MT_NETWORK_ERROR";
