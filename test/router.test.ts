@@ -81,6 +81,72 @@ describe("maptiler-routing-router", () => {
     expect(element.selectedRoute).toEqual(routes[0]);
   });
 
+  it("tells whoever is listening what it asks for, before it hears back", async () => {
+    restore = stubRouting(createRoutes()).restore;
+
+    const heard: Array<{ type: string; detail: unknown }> = [];
+
+    for (const type of ["routesrequest", "routeschange"]) {
+      element.addEventListener(type, (event) => heard.push({ type, detail: (event as CustomEvent).detail }));
+    }
+    await pickPlaces();
+
+    expect(heard.map(({ type }) => type)).toEqual(["routesrequest", "routeschange"]);
+    expect((heard[0].detail as MaptilerRoutingRouter.RoutesRequest).request).toMatchObject({
+      profile: "car",
+      locations: [
+        { lon: 14.4, lat: 50.1 },
+        { lon: 14.6, lat: 50.3 },
+      ],
+      response: { units: "km", alternates: 2 },
+    });
+  });
+
+  it("tells whoever is listening when the API refuses, with its code and its words", async () => {
+    restore = stubRoutingError("MT_UNCONNECTED_REGIONS").restore;
+
+    const heard: MaptilerRoutingRouter.RoutesError[] = [];
+
+    element.addEventListener("routeserror", (event) => heard.push((event as MaptilerRoutingRouter.RoutesErrorEvent).detail));
+    await pickPlaces();
+
+    expect(heard).toEqual([{ code: "MT_UNCONNECTED_REGIONS", message: "MT_UNCONNECTED_REGIONS" }]);
+  });
+
+  it("tells whoever is listening when nothing answers at all", async () => {
+    restore = stubRoutingNetworkError().restore;
+
+    const heard: MaptilerRoutingRouter.RoutesError[] = [];
+
+    element.addEventListener("routeserror", (event) => heard.push((event as MaptilerRoutingRouter.RoutesErrorEvent).detail));
+    await pickPlaces();
+
+    expect(heard).toEqual([{ code: "MT_NETWORK_ERROR", message: "Failed to fetch" }]);
+  });
+
+  it("tells whoever is listening when a route's directions open, and when they close again", async () => {
+    const routes = createRoutes();
+
+    restore = stubRouting(routes).restore;
+    await pickPlaces();
+
+    const heard: Array<{ type: string; detail: unknown }> = [];
+
+    for (const type of ["directionsopen", "directionsclose"]) {
+      element.addEventListener(type, (event) => heard.push({ type, detail: (event as CustomEvent).detail }));
+    }
+
+    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    await settle(element);
+    $(element, "maptiler-routing-route-detail").dispatchEvent(new CustomEvent("back"));
+    await settle(element);
+
+    expect(heard).toEqual([
+      { type: "directionsopen", detail: { route: routes[0] } },
+      { type: "directionsclose", detail: null },
+    ]);
+  });
+
   it("marks the chosen route among the results", async () => {
     const routes = createRoutes();
 

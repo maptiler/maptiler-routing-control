@@ -5,7 +5,7 @@ import { cache } from "lit/directives/cache.js";
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
 import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.js";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.js";
-import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, PlaceType, Profile, ProfileDisplayMode, SimpleLocale } from "../types.js";
+import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, PlaceType, Profile, ProfileDisplayMode, RouteRequest, SimpleLocale } from "../types.js";
 import styles from "./router.css?inline";
 
 import "./configuration.js";
@@ -31,10 +31,31 @@ export declare namespace MaptilerRoutingRouter {
     route: RoutingRoute;
   }
 
+  export interface RoutesRequest {
+    /** What is asked of the Routing API. */
+    request: RouteRequest;
+  }
+
+  export interface RoutesError {
+    /** What went wrong, as the API says - or `MT_NETWORK_ERROR` where nothing answered at all. */
+    code: ApiErrorCode;
+    /** The API's own words on it. */
+    message?: string;
+  }
+
+  export interface DirectionsOpen {
+    /** The route whose directions are shown. */
+    route: RoutingRoute;
+  }
+
   export type LocationsChangeEvent = CustomEvent<LocationsChange>;
   export type RoutesChangeEvent = CustomEvent<RoutesChange>;
   export type RoutesClearEvent = CustomEvent<void>;
   export type RouteSelectEvent = CustomEvent<RouteSelect>;
+  export type RoutesRequestEvent = CustomEvent<RoutesRequest>;
+  export type RoutesErrorEvent = CustomEvent<RoutesError>;
+  export type DirectionsOpenEvent = CustomEvent<DirectionsOpen>;
+  export type DirectionsCloseEvent = CustomEvent<void>;
 }
 
 /**
@@ -186,37 +207,44 @@ export class MaptilerRoutingRouter extends LitElement {
       this.abortController?.abort();
       this.abortController = new AbortController();
 
-      this.result = await routing.directionsPost(
-        {
-          ...this.input,
-          response: {
-            units: this.distanceUnit,
-            language: this.#apiLanguage,
-            alternates: 2,
-          },
+      const request: RouteRequest = {
+        ...this.input,
+        response: {
+          units: this.distanceUnit,
+          language: this.#apiLanguage,
+          alternates: 2,
         },
-        {
-          apiKey: this.apiKey,
-          session: this.session,
-          fetchExtras: {
-            signal: this.abortController.signal,
-          },
+      };
+
+      this.dispatchEvent(new CustomEvent("routesrequest", { detail: { request }, bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesRequestEvent);
+
+      this.result = await routing.directionsPost(request, {
+        apiKey: this.apiKey,
+        session: this.session,
+        fetchExtras: {
+          signal: this.abortController.signal,
         },
-      );
+      });
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === "AbortError") {
         // ignore
       } else if (err instanceof ServiceError) {
         const res = (await err.res.json()) as { code: string; message: string };
         this.errorCode = res.code as ApiErrorCode;
+        this.#dispatchRoutesError(this.errorCode, res.message);
         console.error("[@maptiler/routing-control] Error when fetching routing results:", res.code, res.message);
       } else if (err instanceof TypeError) {
         this.errorCode = "MT_NETWORK_ERROR";
+        this.#dispatchRoutesError(this.errorCode, err.message);
         console.error("[@maptiler/routing-control] Network error when fetching routing results");
       } else {
         throw err;
       }
     }
+  }
+
+  #dispatchRoutesError(code: ApiErrorCode, message?: string) {
+    this.dispatchEvent(new CustomEvent("routeserror", { detail: { code, message }, bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesErrorEvent);
   }
 
   protected willUpdate(changedProperties: Map<Prop, unknown>) {
@@ -271,6 +299,20 @@ export class MaptilerRoutingRouter extends LitElement {
         );
       } else {
         // Covered by `routesclear` above
+      }
+    }
+
+    if ((["showDetail"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
+      if (this.showDetail && this.selectedRoute) {
+        this.dispatchEvent(
+          new CustomEvent("directionsopen", {
+            detail: { route: this.selectedRoute },
+            bubbles: true,
+            composed: true,
+          }) satisfies MaptilerRoutingRouter.DirectionsOpenEvent,
+        );
+      } else if (!this.showDetail) {
+        this.dispatchEvent(new CustomEvent("directionsclose", { bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.DirectionsCloseEvent);
       }
     }
   }

@@ -367,18 +367,45 @@ export class MaptilerRoutingControl extends Evented implements IControl {
       this.#setRoutes([], undefined);
       this.#dispatch("routesclear");
     },
+    routesrequest: (event: MaptilerRoutingRouter.RoutesRequestEvent) => {
+      this.#dispatch("routesrequest", { request: event.detail.request });
+    },
+    routeserror: (event: MaptilerRoutingRouter.RoutesErrorEvent) => {
+      this.#dispatch("routeserror", { code: event.detail.code, message: event.detail.message });
+    },
+    directionsopen: (event: MaptilerRoutingRouter.DirectionsOpenEvent) => {
+      this.#dispatch("directionsopen", { route: event.detail.route });
+    },
+    directionsclose: () => {
+      this.#dispatch("directionsclose");
+    },
     reversetoggle: (event: MaptilerGeocoderEvent.ReverseToggleEvent) => {
       const [geocoder] = event.composedPath();
 
-      if (event.detail.reverse) this.#reverseGeocoder = geocoder as MaptilerGeocoderElement;
-      else if (geocoder === this.#reverseGeocoder) this.#reverseGeocoder = undefined;
-
-      this.#syncCursor();
+      if (event.detail.reverse) this.#setReverseGeocoder(geocoder as MaptilerGeocoderElement);
+      else if (geocoder === this.#reverseGeocoder) this.#setReverseGeocoder(undefined);
     },
   };
 
   /** The field waiting for a click on the map to say where its place is. */
   #reverseGeocoder?: MaptilerGeocoderElement;
+
+  /**
+   * Whether a field waits for a click on the map, which the page is told of: the control takes that click, and a
+   * page with its own use for clicks on the map would otherwise act on it too. One field taking over from another
+   * is still the same wait.
+   */
+  #setReverseGeocoder(geocoder: MaptilerGeocoderElement | undefined) {
+    if (geocoder === this.#reverseGeocoder) return;
+
+    const wasWaiting = this.#reverseGeocoder !== undefined;
+
+    this.#reverseGeocoder = geocoder;
+    this.#syncCursor();
+
+    if (!wasWaiting && geocoder) this.#dispatch("mappickstart");
+    else if (wasWaiting && !geocoder) this.#dispatch("mappickend");
+  }
 
   /** Hands the field waiting for it the click and keeps it from the map besides. */
   #handleClick = (event: MapMouseEvent) => {
@@ -387,8 +414,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
     // A route under the click is not what was being clicked.
     event.preventDefault();
-    this.#reverseGeocoder = undefined;
-    this.#syncCursor();
+    this.#setReverseGeocoder(undefined);
     geocoder.handleMapClick([event.lngLat.lng, event.lngLat.lat]);
   };
 
@@ -431,11 +457,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     this.#map.off("idle", this.#handleIdle);
     this.#map.off("click", this.#handleClick);
     this.#removeAlternateListeners();
-
-    if (this.#reverseGeocoder) {
-      this.#reverseGeocoder = undefined;
-      this.#syncCursor();
-    }
+    this.#setReverseGeocoder(undefined);
   }
 
   #dispatch<E extends MaptilerRoutingControlEventName>(type: E, detail?: Omit<MaptilerRoutingControlEventType[E], "type" | "target">): this {

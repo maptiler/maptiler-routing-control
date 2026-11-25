@@ -56,6 +56,31 @@ describe("what the control puts on the map", () => {
     });
   });
 
+  describe("what the panel tells the page", () => {
+    it("is passed on: the asking for routes, a failure, and the directions opening and closing", () => {
+      const [route] = createRoutes();
+      const request = { profile: "car", locations: [] };
+      const heard: unknown[] = [];
+
+      for (const type of ["routesrequest", "routeserror", "directionsopen", "directionsclose"] as const) {
+        control.on(type, (event) => heard.push(event));
+      }
+
+      report("routesrequest", { request });
+      report("routeserror", { code: "MT_NETWORK_ERROR", message: "Failed to fetch" });
+      report("directionsopen", { route });
+      report("directionsclose", undefined);
+
+      // Each one also carries the control as its target.
+      expect(heard).toMatchObject([
+        { type: "routesrequest", request, target: control },
+        { type: "routeserror", code: "MT_NETWORK_ERROR", message: "Failed to fetch" },
+        { type: "directionsopen", route },
+        { type: "directionsclose" },
+      ]);
+    });
+  });
+
   describe("the kinds of place", () => {
     it("hands the panel those to look among, and takes them back when unset", () => {
       const router = element as MaptilerRoutingRouter;
@@ -393,6 +418,23 @@ describe("what the control puts on the map", () => {
     beforeEach(() => {
       field = Object.assign(document.createElement("div"), { handleMapClick: vi.fn() });
       element.shadowRoot!.appendChild(field);
+    });
+
+    // The control takes that click, and a page with its own use for clicks on the map would act on it too.
+    it("tells the page while a field waits for a click, until the click comes or the field gives up", () => {
+      const heard: string[] = [];
+
+      control.on("mappickstart", () => heard.push("start"));
+      control.on("mappickend", () => heard.push("end"));
+
+      waiting(true);
+      stub.click([14.42, 50.08]);
+      waiting(false);
+      waiting(true);
+      waiting(true);
+      waiting(false);
+
+      expect(heard).toEqual(["start", "end", "start", "end"]);
     });
 
     it("tells the panel its fields can be filled from the map", () => {

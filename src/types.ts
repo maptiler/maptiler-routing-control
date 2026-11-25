@@ -13,6 +13,7 @@ import type {
   RoutingPedestrianOptions,
   RoutingProfile,
   RoutingProfileSelection,
+  RoutingRequest,
   RoutingRoute,
   RoutingRouteLeg,
   RoutingRouteManeuver,
@@ -27,6 +28,7 @@ import type { PlaceType as GeocodingPlaceType } from "@maptiler/geocoding-contro
 export type { Position } from "geojson";
 
 export type Route = RoutingRoute;
+export type RouteRequest = RoutingRequest;
 export type RouteSummary = RoutingSummary;
 export type RouteLeg = RoutingRouteLeg;
 export type RouteStep = RoutingRouteStep;
