@@ -13,6 +13,8 @@
   --mt-routing-color-background-neutral: #c1cfe4;
   --mt-routing-color-icon-emphasis: #98b7ff;
   --mt-routing-color-icon-emphasis-focus: #3170fe;
+
+  --mt-routing-font-family: "Open Sans", "Ubuntu", "Helvetica Neue", Arial, Helvetica, sans-serif;
 }
 
 .maptiler-routing-layout {

@@ -83,6 +83,7 @@ maptiler-geocoder {
   --size-width: 100%;
   --size-input-min-height: 42px;
   --color-input: var(--mt-routing-color-primary-dark);
+  --font-family: var(--mt-routing-font-family);
 }
 
 maptiler-geocoder::part(input-group) {

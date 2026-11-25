@@ -1,5 +1,6 @@
 :host {
   box-sizing: border-box;
+  font-family: var(--mt-routing-font-family);
   display: flex;
   flex-direction: column;
   padding: 1rem;

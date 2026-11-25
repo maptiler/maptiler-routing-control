@@ -58,6 +58,7 @@
 
     .mt-routing-print {
       display: block !important;
+      font-family: var(--mt-routing-font-family) !important;
       font-size: 0.875rem !important;
     }
 
