@@ -173,6 +173,63 @@ describe("the room the panel is given", () => {
   });
 });
 
+describe("beside a geocoding control", () => {
+  /**
+   * A corner of the map with its controls in the order given, laid out by the map's own rules for corners - each
+   * control floated from the edge and starting a row of its own - and by the control's stylesheet.
+   */
+  const corner = (side: "left" | "right", ...controls: Array<"routing" | "geocoder">) => {
+    document.head.querySelector("#corner-styles")?.remove();
+    document.head.append(
+      Object.assign(document.createElement("style"), {
+        id: "corner-styles",
+        textContent: `
+          .maplibregl-ctrl { clear: both; }
+          .maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { position: absolute; top: 0; }
+          .maplibregl-ctrl-top-left { left: 0; }
+          .maplibregl-ctrl-top-right { right: 0; }
+          .maplibregl-ctrl-top-left .maplibregl-ctrl { float: left; margin: 10px 0 0 10px; }
+          .maplibregl-ctrl-top-right .maplibregl-ctrl { float: right; margin: 10px 10px 0 0; }
+          .maplibregl-ctrl-geocoder { width: 270px; height: 33px; }
+          .maptiler-routing-toggle { width: 33px; height: 33px; }
+          ${styles}
+        `,
+      }),
+    );
+    document.body.innerHTML = `<div class="maplibregl-ctrl-top-${side}">${controls
+      .map((control) => `<div class="maplibregl-ctrl ${control === "routing" ? "maptiler-routing-toggle" : "maplibregl-ctrl-geocoder"}"></div>`)
+      .join("")}</div>`;
+
+    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+
+    return { button: box(".maptiler-routing-toggle"), geocoder: box(".maplibregl-ctrl-geocoder") };
+  };
+
+  afterEach(() => {
+    document.head.querySelector("#corner-styles")?.remove();
+  });
+
+  // The map puts a control added to a top corner after the others, and one added to a bottom corner before them.
+  it("puts a geocoder right after the button in one row with it, the button on the outer side", () => {
+    const right = corner("right", "routing", "geocoder");
+
+    expect(right.geocoder.top).toBe(right.button.top);
+    expect(right.geocoder.right).toBeLessThanOrEqual(right.button.left);
+
+    const left = corner("left", "routing", "geocoder");
+
+    expect(left.geocoder.top).toBe(left.button.top);
+    expect(left.geocoder.left).toBeGreaterThanOrEqual(left.button.right);
+  });
+
+  // Floated from the edge, the later of the two could only go on the inner side - so it is left a row of its own.
+  it("leaves a geocoder right before the button in a row of its own", () => {
+    const { button, geocoder } = corner("right", "geocoder", "routing");
+
+    expect(button.top).toBeGreaterThanOrEqual(geocoder.bottom);
+  });
+});
+
 describe("the geocoder", () => {
   const add = () => {
     document.body.innerHTML = `<div><div id="map"></div></div>`;

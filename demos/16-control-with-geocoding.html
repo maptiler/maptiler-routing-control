@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MapTiler Routing Control - with geocoding control</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font-family: "Open Sans", sans-serif;
+      }
+
+      body {
+        display: flex;
+      }
+
+      .map {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="map" class="map"></div>
+    <script type="module" src="/src/16-control-with-geocoding.ts"></script>
+  </body>
+</html>

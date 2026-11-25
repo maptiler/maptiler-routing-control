@@ -4,7 +4,6 @@
   "compilerOptions": {
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "moduleResolution": "node",
     "resolveJsonModule": true
   }
 }

@@ -75,3 +75,7 @@
 .maptiler-ctrl-routing {
   --mt-routing-max-height: 70vh;
 }
+
+.maptiler-routing-toggle + .maplibregl-ctrl-geocoder {
+  clear: none;
+}
