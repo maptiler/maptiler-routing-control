@@ -1,15 +1,5 @@
 # MapTiler Routing Control Changelog
 
-## NEXT
+## 1.0.0
 
-### ✨ Features and improvements
-
-- None
-
-### 🐛 Bug Fixes
-
-- None
-
-### ⚙️ Others
-
-- None
+- Initial version
