@@ -149,10 +149,10 @@ export class MaptilerRoutingRouteDetail extends LitElement {
                 <maptiler-routing-download-icon slot="trigger"></maptiler-routing-download-icon>
 
                 <maptiler-routing-button plain class="action" @click=${this.#handlePrintClick}>${t("printGuide", this.locale)}</maptiler-routing-button>
-                <maptiler-routing-button plain class="action" @click=${this.#handleGpxClick}>${t("downloadGpx", this.locale)}</maptiler-routing-button>
                 ${this.createPdf
                   ? html`<maptiler-routing-button plain class="action" @click=${this.#handlePdfClick}>${t("downloadPdf", this.locale)}</maptiler-routing-button>`
                   : nothing}
+                <maptiler-routing-button plain class="action" @click=${this.#handleGpxClick}>${t("downloadGpx", this.locale)}</maptiler-routing-button>
               </maptiler-routing-dropdown>
             </div>
           `}

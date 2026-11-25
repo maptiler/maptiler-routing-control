@@ -214,7 +214,7 @@ describe("the route detail's export menu", () => {
     it("is only offered when there is a way to make one", async () => {
       await offer(() => Promise.resolve(new Blob()));
 
-      expect(actions().map((action) => action.textContent.trim())).toEqual(["Print or download guide", "Download route as GPX", "Download route as PDF"]);
+      expect(actions().map((action) => action.textContent.trim())).toEqual(["Print or download guide", "Download guide as PDF", "Download route as GPX"]);
 
       await offer(undefined);
 
@@ -228,7 +228,7 @@ describe("the route detail's export menu", () => {
       const revokeObjectURL = vi.spyOn(URL, "revokeObjectURL");
 
       await offer(createPdf);
-      await press(2);
+      await press(1);
 
       expect(createPdf).toHaveBeenCalledWith(element.route, expect.anything());
       expect(createObjectURL).toHaveBeenCalledWith(pdf);
@@ -242,7 +242,7 @@ describe("the route detail's export menu", () => {
       element.name = "Liberec – Jablonec nad Nisou";
       element.distanceUnit = "mi";
       await offer(createPdf);
-      await press(2);
+      await press(1);
 
       expect(createPdf).toHaveBeenCalledWith(element.route, { name: "Liberec – Jablonec nad Nisou", locale: "en", distanceUnit: "mi" });
     });
@@ -251,7 +251,7 @@ describe("the route detail's export menu", () => {
       const createPdf = vi.fn(() => Promise.resolve(new Blob()));
 
       await offer(createPdf);
-      await press(2);
+      await press(1);
 
       expect(createPdf).toHaveBeenCalledWith(element.route, expect.objectContaining({ name: "50.10000, 14.40000 – 50.30000, 14.60000" }));
     });
@@ -261,7 +261,7 @@ describe("the route detail's export menu", () => {
       const revokeObjectURL = vi.spyOn(URL, "revokeObjectURL");
 
       await offer(() => Promise.resolve("https://example.com/route.pdf"));
-      await press(2);
+      await press(1);
 
       expect(saved).toEqual([{ href: "https://example.com/route.pdf", download: "route.pdf" }]);
       expect(createObjectURL).not.toHaveBeenCalled();
@@ -273,7 +273,7 @@ describe("the route detail's export menu", () => {
       const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
       await offer(() => Promise.reject(failure));
-      await press(2);
+      await press(1);
 
       expect(saved).toEqual([]);
       expect(logged).toHaveBeenCalledWith(expect.stringContaining("PDF"), failure);
@@ -283,7 +283,7 @@ describe("the route detail's export menu", () => {
       await offer(() => Promise.resolve(new Blob()));
       menu().open = true;
 
-      await press(2);
+      await press(1);
 
       expect(menu().open).toBe(false);
     });
