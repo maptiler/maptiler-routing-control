@@ -14,7 +14,7 @@ export class MaptilerRoutingDropdown extends LitElement {
   @property({ type: String }) label: string = "";
   @property({ type: Boolean, reflect: true }) open: boolean = false;
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
-  @property({ type: Boolean, reflect: true }) leftAligned: boolean = false;
+  @property({ type: Boolean, reflect: true, attribute: "left-aligned" }) leftAligned: boolean = false;
   @property({ type: Boolean, reflect: true }) plain: boolean = false;
 
   /** Whether something was given to open the dropdown with, in which case the label and caret stand down. */

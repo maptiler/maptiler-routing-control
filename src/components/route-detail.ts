@@ -27,8 +27,8 @@ export class MaptilerRoutingRouteDetail extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: Object }) route?: RoutingRoute;
-  @property({ type: String }) distanceUnit: DistanceUnit = "km";
+  @property({ attribute: false }) route?: RoutingRoute;
+  @property({ type: String, attribute: "distance-unit" }) distanceUnit: DistanceUnit = "km";
   @property({ converter: localeConverter }) locale?: Locale;
 
   /** What the route is called - where it runs from and to. */

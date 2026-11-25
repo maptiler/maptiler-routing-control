@@ -37,10 +37,10 @@ export class MaptilerRoutingLocationOptions extends LitElement {
 
   @property({ converter: localeConverter }) locale?: Locale;
 
-  @property({ type: String }) myLocation: MyLocationStatus = "ready";
+  @property({ type: String, attribute: "my-location" }) myLocation: MyLocationStatus = "ready";
 
   /** Whether a place can be picked on a map, which takes a map that passes its clicks on - as the control's does. */
-  @property({ type: Boolean }) canSelectFromMap: boolean = false;
+  @property({ type: Boolean, attribute: "can-select-from-map" }) canSelectFromMap: boolean = false;
 
   #handleMyLocationClick() {
     if (this.myLocation === "finding" || this.myLocation === "blocked") return;

@@ -39,5 +39,25 @@ export default defineConfig(
   },
   // https://github.com/43081j/eslint-plugin-lit
   eslintPluginLit["flat/recommended"],
+  {
+    rules: {
+      "lit/attribute-names": "error",
+      "lit/attribute-value-entities": "error",
+      "lit/binding-positions": "error",
+      "lit/lifecycle-super": "error",
+      "lit/no-duplicate-template-bindings": "error",
+      "lit/no-invalid-escape-sequences": "error",
+      "lit/no-invalid-html": "error",
+      "lit/no-native-attributes": "error",
+      "lit/no-property-change-update": "error",
+      "lit/no-template-bind": "error",
+      "lit/no-useless-template-literals": "error",
+      "lit/no-value-attribute": "error",
+      "lit/prefer-nothing": "error",
+      "lit/prefer-query-decorators": "error",
+      "lit/quoted-expressions": ["error", "never"],
+      "lit/value-after-constraints": "error",
+    },
+  },
   //
 );

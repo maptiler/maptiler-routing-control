@@ -17,10 +17,10 @@ export class MaptilerRoutingRouteTile extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: Object }) route?: RoutingRoute;
-  @property({ type: String }) distanceUnit: DistanceUnit = "km";
+  @property({ attribute: false }) route?: RoutingRoute;
+  @property({ type: String, attribute: "distance-unit" }) distanceUnit: DistanceUnit = "km";
   @property({ type: String }) profile?: Profile;
-  @property({ type: String }) departureTime?: string;
+  @property({ type: String, attribute: "departure-time" }) departureTime?: string;
   @property({ converter: localeConverter }) locale?: Locale;
 
   #handleOuterButtonClick(event: Event) {

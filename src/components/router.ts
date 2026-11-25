@@ -58,7 +58,7 @@ export class MaptilerRoutingRouter extends LitElement {
   `;
 
   #distanceUnit?: DistanceUnit;
-  @property({ type: String })
+  @property({ type: String, attribute: "distance-unit" })
   get distanceUnit(): DistanceUnit {
     return this.#distanceUnit ?? resolveDistanceUnit(this.locale);
   }
@@ -66,7 +66,7 @@ export class MaptilerRoutingRouter extends LitElement {
     this.#distanceUnit = value;
   }
   @property({ converter: localeConverter }) locale: Locale = DEFAULT_LOCALE;
-  @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
+  @property({ type: String, attribute: "profile-display-mode" }) profileDisplayMode: ProfileDisplayMode = "both";
   #profiles: Profile[] = [...ALL_PROFILES];
   @property({ converter: profilesConverter })
   get profiles(): Profile[] {
@@ -77,7 +77,7 @@ export class MaptilerRoutingRouter extends LitElement {
   }
   @property({ attribute: false }) createPdf?: CreatePdf;
 
-  @property({ type: Boolean }) canSelectFromMap: boolean = false;
+  @property({ type: Boolean, attribute: "can-select-from-map" }) canSelectFromMap: boolean = false;
 
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
     profile: "car",

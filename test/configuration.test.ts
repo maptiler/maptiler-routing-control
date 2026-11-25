@@ -114,6 +114,8 @@ describe("maptiler-routing-configuration", () => {
 
       expect(last()?.locations).toEqual([undefined, { lon: 1, lat: 1 }, undefined]);
       expect(text(element, '[role="status"]')).toBe("Moved to position 2 of 3");
+      expect($$(element, ".hamburger-icon-button")[1]).toBe(firstHandle);
+      expect(element.shadowRoot?.activeElement).toBe(firstHandle);
     });
   });
 

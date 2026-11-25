@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { customElement, property, queryAll, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
@@ -77,9 +77,9 @@ export class MaptilerRoutingConfiguration extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: String }) apiKey?: string;
+  @property({ type: String, attribute: "api-key" }) apiKey?: string;
   @property({ type: String }) profile: Profile = "car";
-  @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
+  @property({ type: String, attribute: "profile-display-mode" }) profileDisplayMode: ProfileDisplayMode = "both";
   #profiles: Profile[] = [...ALL_PROFILES];
   @property({ converter: profilesConverter })
   get profiles(): Profile[] {
@@ -88,27 +88,30 @@ export class MaptilerRoutingConfiguration extends LitElement {
   set profiles(value: Profile[]) {
     this.#profiles = normalizeProfiles(value);
   }
-  @property({ type: Object }) carOptions: CarOptions = { mode: "fastest" };
-  @property({ type: Object }) truckOptions: TruckOptions = {
+  @property({ attribute: false }) carOptions: CarOptions = { mode: "fastest" };
+  @property({ attribute: false }) truckOptions: TruckOptions = {
     height: 4.0,
     length: 16.5,
     weight: 40,
     axleLoad: 11.5,
     topSpeed: 90,
   };
-  @property({ type: Object }) bicycleOptions: BicycleOptions = { type: "road", cyclingSpeed: 20 };
-  @property({ type: Object }) pedestrianOptions: PedestrianOptions = { walkingSpeed: 5 };
+  @property({ attribute: false }) bicycleOptions: BicycleOptions = { type: "road", cyclingSpeed: 20 };
+  @property({ attribute: false }) pedestrianOptions: PedestrianOptions = { walkingSpeed: 5 };
   // Shared across Car and Truck (the only profiles that support avoidances) rather than tracked per-profile.
-  @property({ type: Object }) avoidances: Avoidances = { tolls: false, highway: false, ferry: false };
-  @property({ type: Object }) departureTime?: Date;
+  @property({ attribute: false }) avoidances: Avoidances = { tolls: false, highway: false, ferry: false };
+  @property({ attribute: false }) departureTime?: Date;
   @property({ converter: localeConverter }) locale?: Locale;
-  @property({ type: Object }) geocodingLanguage?: SimpleLocale;
-  @property() session?: boolean | null;
-  @property({ type: Boolean }) canSelectFromMap: boolean = false;
+  @property({ attribute: false }) geocodingLanguage?: SimpleLocale;
+  @property({ attribute: false }) session?: boolean;
+  @property({ type: Boolean, attribute: "can-select-from-map" }) canSelectFromMap: boolean = false;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM
   @state() locations: InternalLocation[] = DEFAULT_INTERNAL_LOCATIONS;
   #nextLocationId = 3;
+
+  /** The rows of the locations, in the order they are shown, each with its location's id. */
+  @queryAll(".location[data-location-id]") private locationRows!: NodeListOf<HTMLElement>;
 
   // drag & drop properties
   @state() draggingId?: number;
@@ -208,8 +211,12 @@ export class MaptilerRoutingConfiguration extends LitElement {
     this.deviceLocationBlocked = await isDeviceLocationBlocked();
   }
 
+  #getLocationRow(id: number): HTMLElement | undefined {
+    return [...this.locationRows].find((row) => row.dataset.locationId === String(id));
+  }
+
   #getGeocoder(id: number): MaptilerGeocoderElement | undefined {
-    return this.shadowRoot?.querySelector<MaptilerGeocoderElement>(`.location[data-location-id="${String(id)}"] maptiler-geocoder`) ?? undefined;
+    return this.#getLocationRow(id)?.querySelector<MaptilerGeocoderElement>("maptiler-geocoder") ?? undefined;
   }
 
   #handleSelectFromMap(id: number) {
@@ -416,14 +423,14 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
   #captureLocationRects(): Map<number, DOMRect> {
     const rects = new Map<number, DOMRect>();
-    this.shadowRoot?.querySelectorAll<HTMLElement>(".location[data-location-id]").forEach((el) => {
+    this.locationRows.forEach((el) => {
       rects.set(Number(el.dataset.locationId), el.getBoundingClientRect());
     });
     return rects;
   }
 
   #animateLocationReorder(firstRects: Map<number, DOMRect>) {
-    this.shadowRoot?.querySelectorAll<HTMLElement>(".location[data-location-id]").forEach((el) => {
+    this.locationRows.forEach((el) => {
       const id = Number(el.dataset.locationId);
       if (id === this.draggingId) return;
 
@@ -549,7 +556,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
     }
 
     if (this.#pendingKeyboardFocusId !== undefined) {
-      const handle = this.shadowRoot?.querySelector<HTMLElement>(`.location[data-location-id="${String(this.#pendingKeyboardFocusId)}"] .hamburger-icon-button`);
+      const handle = this.#getLocationRow(this.#pendingKeyboardFocusId)?.querySelector<HTMLElement>(".hamburger-icon-button");
       handle?.shadowRoot?.querySelector<HTMLButtonElement>("button")?.focus();
       this.#pendingKeyboardFocusId = undefined;
     }

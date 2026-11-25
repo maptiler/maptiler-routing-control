@@ -16,7 +16,7 @@ export class MaptilerRoutingSelect extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: Array }) options: SelectOption[] = [];
+  @property({ attribute: false }) options: SelectOption[] = [];
   @property({ type: String }) value: string = "";
   @property({ type: Boolean, reflect: true }) open: boolean = false;
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;

@@ -32,10 +32,10 @@ export class MaptilerRoutingNumberInput extends LitElement {
     return html`
       <input
         type="number"
-        .value=${this.value === undefined ? "" : String(this.value)}
         min=${this.min ?? nothing}
         max=${this.max ?? nothing}
         step=${this.step ?? nothing}
+        .value=${this.value === undefined ? "" : String(this.value)}
         ?disabled=${this.disabled}
         @change=${(e: Event) => {
           this.#handleChange(e);
