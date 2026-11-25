@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import type { RoutingResponse, RoutingRoute, Map as SDKMap } from "@maptiler/sdk";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MaptilerRoutingRouter } from "../src/components/router";
 import { MaptilerRoutingControl } from "../src/controls/routing-control";
 import type { MaptilerRoutingControlOptions } from "../src/controls/routing-control-options";
@@ -170,5 +170,34 @@ describe("the room the panel is given", () => {
       maxHeight: Math.round(parseFloat(getComputedStyle(element).maxHeight)),
       scrolls: element.scrollHeight > element.clientHeight,
     }).toEqual({ maxHeight: Math.round(window.innerHeight * 0.7), scrolls: true });
+  });
+});
+
+describe("the geocoder", () => {
+  const add = () => {
+    document.body.innerHTML = `<div><div id="map"></div></div>`;
+    new MaptilerRoutingControl({}).onAdd(createMapStub(document.getElementById("map")!));
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("says so when Geocoding control was not loaded, as the inputs for places would be missing without a word", () => {
+    const get = customElements.get.bind(customElements);
+    vi.spyOn(customElements, "get").mockImplementation((name) => (name === "maptiler-geocoder" ? undefined : get(name)));
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    add();
+
+    expect(warned).toHaveBeenCalledWith(expect.stringContaining("MapTiler Geocoding control is not loaded"));
+  });
+
+  it("stays quiet when Geocoding control is there", () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    add();
+
+    expect(warned).not.toHaveBeenCalled();
   });
 });
