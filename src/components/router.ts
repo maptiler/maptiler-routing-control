@@ -77,6 +77,14 @@ export class MaptilerRoutingRouter extends LitElement {
   }
   @property({ attribute: false }) createPdf?: CreatePdf;
 
+  /** The MapTiler API key places and routes are looked for with - where none is given, the SDK's `config.apiKey`. */
+  @property({ type: String, attribute: "api-key" }) apiKey?: string;
+  /**
+   * Whether places and routes are looked for with the MapTiler session ID, for session-based billing - where
+   * this does not say, as the SDK's `config.session` does.
+   */
+  @property({ attribute: false }) session?: boolean;
+
   @property({ type: Boolean, attribute: "can-select-from-map" }) canSelectFromMap: boolean = false;
 
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
@@ -186,6 +194,8 @@ export class MaptilerRoutingRouter extends LitElement {
           },
         },
         {
+          apiKey: this.apiKey,
+          session: this.session,
           fetchExtras: {
             signal: this.abortController.signal,
           },
@@ -281,7 +291,8 @@ export class MaptilerRoutingRouter extends LitElement {
           `
         : html`
             <maptiler-routing-configuration
-              .apiKey=${config.apiKey}
+              .apiKey=${this.apiKey ?? config.apiKey}
+              .session=${this.session}
               .locale=${this.locale}
               .geocodingLanguage=${this.#apiLanguage}
               .profileDisplayMode=${this.profileDisplayMode}

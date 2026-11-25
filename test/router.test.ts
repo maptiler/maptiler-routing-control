@@ -1,3 +1,4 @@
+import type { MaptilerGeocoderElement } from "@maptiler/geocoding-control/maptilersdk";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
 import type { MaptilerRoutingRouteDetail } from "../src/components/route-detail";
@@ -173,5 +174,59 @@ describe("maptiler-routing-router", () => {
     await pickPlaces();
 
     expect(element.errorCode).toBe("MT_NETWORK_ERROR");
+  });
+
+  describe("the key and the session", () => {
+    const geocoder = () => $<MaptilerGeocoderElement>(configuration, "maptiler-geocoder");
+    /** A request for places, as the field sends it. */
+    const placesRequest = () => {
+      const url = new URL("https://api.maptiler.com/geocoding/Praha.json");
+
+      geocoder().adjustUrl?.(url);
+
+      return url;
+    };
+
+    it("looks for places and routes with the SDK's key where it was given none", async () => {
+      const stub = stubRouting(createRoutes());
+
+      restore = stub.restore;
+      await pickPlaces();
+
+      expect(stub.urls[0].searchParams.get("key")).toBe("test-key");
+      expect(geocoder().apiKey).toBe("test-key");
+    });
+
+    it("looks for them with the key it was given instead", async () => {
+      const stub = stubRouting(createRoutes());
+
+      restore = stub.restore;
+      element.apiKey = "own-key";
+      await pickPlaces();
+
+      expect(stub.urls[0].searchParams.get("key")).toBe("own-key");
+      expect(geocoder().apiKey).toBe("own-key");
+    });
+
+    it("looks for them in the session where the SDK has one", async () => {
+      const stub = stubRouting(createRoutes());
+
+      restore = stub.restore;
+      await pickPlaces();
+
+      expect(stub.urls[0].searchParams.has("mtsid")).toBe(true);
+      expect(placesRequest().searchParams.has("mtsid")).toBe(true);
+    });
+
+    it("leaves the session out when told to, though the SDK has one", async () => {
+      const stub = stubRouting(createRoutes());
+
+      restore = stub.restore;
+      element.session = false;
+      await pickPlaces();
+
+      expect(stub.urls[0].searchParams.has("mtsid")).toBe(false);
+      expect(placesRequest().searchParams.has("mtsid")).toBe(false);
+    });
   });
 });

@@ -52,7 +52,7 @@ export type MaptilerRoutingControlOptions = MaptilerRoutingControlPlacement & {
    * When this option is enabled, extra URL param `mtsid` is added to queries
    * to the MapTiler Cloud API. This allows MapTiler to enable "session based billing".
    *
-   * Default: `true`.
+   * Default: as `session` of the SDK config says, which is `true` unless set otherwise.
    */
   session?: boolean;
 

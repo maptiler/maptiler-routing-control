@@ -34,6 +34,28 @@ describe("what the control puts on the map", () => {
     stub.remove();
   });
 
+  describe("the key and the session", () => {
+    it("hands the panel the map's key where it was given none, and leaves the session to the SDK", () => {
+      expect((element as MaptilerRoutingRouter).apiKey).toBe("test-key");
+      expect((element as MaptilerRoutingRouter).session).toBeUndefined();
+    });
+
+    it("hands it the key and the session it was given", () => {
+      const own = new MaptilerRoutingControl({ placement: "control", apiKey: "own-key", session: false });
+      const router = own.onAdd(stub.map).querySelector("maptiler-routing-router")!;
+
+      expect([router.apiKey, router.session]).toEqual(["own-key", false]);
+      own.onRemove();
+    });
+
+    it("hands them on again when they change", () => {
+      control.setOptions({ apiKey: "other-key", session: true });
+
+      expect((element as MaptilerRoutingRouter).apiKey).toBe("other-key");
+      expect((element as MaptilerRoutingRouter).session).toBe(true);
+    });
+  });
+
   describe("markers", () => {
     it("puts one on each place as it is picked, before any route is found", () => {
       pick(undefined, { lon: 14.6, lat: 50.3 });

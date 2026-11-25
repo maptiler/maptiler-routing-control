@@ -325,7 +325,10 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #setElementOptions() {
     if (!this.#element) return;
 
-    const { distanceUnit, locale, profileDisplayMode, profiles, createPdf } = this.#options;
+    const { apiKey, session, distanceUnit, locale, profileDisplayMode, profiles, createPdf } = this.#options;
+
+    this.#element.apiKey = apiKey;
+    this.#element.session = session;
 
     // @TODO prefer removing if (x !== undefined) so it can be properly unset where possible
     if (distanceUnit !== undefined) this.#element.distanceUnit = distanceUnit;
