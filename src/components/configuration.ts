@@ -17,6 +17,7 @@ import type {
   Locale,
   Location,
   PedestrianOptions,
+  PlaceType,
   Profile,
   ProfileDisplayMode,
   ProfileSelection,
@@ -54,6 +55,23 @@ function transformInternalLocationsToLocations(locations: InternalLocation[]): A
 }
 
 const DEFAULT_INTERNAL_LOCATIONS: InternalLocation[] = [{ id: 1 }, { id: 2 }];
+
+/** The kinds of place looked among - by name, and for what is at a point. */
+export const DEFAULT_GEOCODING_TYPES: readonly PlaceType[] = [
+  "country",
+  "region",
+  "subregion",
+  "county",
+  "municipality",
+  "municipal_district",
+  "locality",
+  "neighbourhood",
+  "place",
+  "postal_code",
+  "address",
+  "road",
+  "poi",
+];
 export const DEFAULT_LOCATIONS: Array<Location | undefined> = transformInternalLocationsToLocations(DEFAULT_INTERNAL_LOCATIONS);
 
 export declare namespace MaptilerRoutingConfiguration {
@@ -104,6 +122,8 @@ export class MaptilerRoutingConfiguration extends LitElement {
   @property({ converter: localeConverter }) locale?: Locale;
   @property({ attribute: false }) geocodingLanguage?: SimpleLocale;
   @property({ attribute: false }) session?: boolean;
+  @property({ attribute: false }) geocodingTypes?: PlaceType[];
+  @property({ attribute: false }) reverseGeocodingTypes?: PlaceType[];
   @property({ type: Boolean, attribute: "can-select-from-map" }) canSelectFromMap: boolean = false;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM
@@ -628,7 +648,8 @@ export class MaptilerRoutingConfiguration extends LitElement {
                       .apiKey=${this.apiKey}
                       class="geocoder"
                       .placeholder=${first ? t("locationPlaceholderFrom", this.locale) : last ? t("locationPlaceholderTo", this.locale) : t("locationPlaceholderStop", this.locale)}
-                      .types=${["municipality", "municipal_district", "locality", "neighbourhood", "place", "postal_code", "address", "road", "poi"]}
+                      .types=${this.geocodingTypes ?? DEFAULT_GEOCODING_TYPES}
+                      .reverseGeocodingTypes=${this.reverseGeocodingTypes ?? this.geocodingTypes ?? DEFAULT_GEOCODING_TYPES}
                       .language=${this.geocodingLanguage}
                       .adjustUrl=${(url: URL) => {
                         if (config.session ? this.session !== false : this.session === true) {

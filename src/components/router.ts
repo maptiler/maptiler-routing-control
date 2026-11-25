@@ -5,7 +5,7 @@ import { cache } from "lit/directives/cache.js";
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
 import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.js";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.js";
-import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, Profile, ProfileDisplayMode, SimpleLocale } from "../types.js";
+import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, PlaceType, Profile, ProfileDisplayMode, SimpleLocale } from "../types.js";
 import styles from "./router.css?inline";
 
 import "./configuration.js";
@@ -84,6 +84,8 @@ export class MaptilerRoutingRouter extends LitElement {
    * this does not say, as the SDK's `config.session` does.
    */
   @property({ attribute: false }) session?: boolean;
+  @property({ attribute: false }) geocodingTypes?: PlaceType[];
+  @property({ attribute: false }) reverseGeocodingTypes?: PlaceType[];
 
   @property({ type: Boolean, attribute: "can-select-from-map" }) canSelectFromMap: boolean = false;
 
@@ -293,6 +295,8 @@ export class MaptilerRoutingRouter extends LitElement {
             <maptiler-routing-configuration
               .apiKey=${this.apiKey ?? config.apiKey}
               .session=${this.session}
+              .geocodingTypes=${this.geocodingTypes}
+              .reverseGeocodingTypes=${this.reverseGeocodingTypes}
               .locale=${this.locale}
               .geocodingLanguage=${this.#apiLanguage}
               .profileDisplayMode=${this.profileDisplayMode}

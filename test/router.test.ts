@@ -176,6 +176,14 @@ describe("maptiler-routing-router", () => {
     expect(element.errorCode).toBe("MT_NETWORK_ERROR");
   });
 
+  it("hands its form the kinds of place to look among", async () => {
+    element.geocodingTypes = ["address"];
+    element.reverseGeocodingTypes = ["poi"];
+    await settle(element);
+
+    expect([configuration.geocodingTypes, configuration.reverseGeocodingTypes]).toEqual([["address"], ["poi"]]);
+  });
+
   describe("the key and the session", () => {
     const geocoder = () => $<MaptilerGeocoderElement>(configuration, "maptiler-geocoder");
     /** A request for places, as the field sends it. */

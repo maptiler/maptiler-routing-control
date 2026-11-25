@@ -21,6 +21,8 @@ import type {
   Map as SDKMap,
 } from "@maptiler/sdk";
 
+import type { PlaceType as GeocodingPlaceType } from "@maptiler/geocoding-control/maptilersdk";
+
 export type { Position } from "geojson";
 
 export type Route = RoutingRoute;
@@ -36,6 +38,7 @@ export type ExtendedLocale = `${RoutingInstructionsLanguage}-${string}`;
 export type Locale = SimpleLocale | ExtendedLocale | [...string[], SimpleLocale | ExtendedLocale];
 export type DistanceUnit = RoutingDistanceUnit;
 export type ProfileDisplayMode = "icon" | "text" | "both";
+export type PlaceType = GeocodingPlaceType;
 export type Profile = RoutingProfile;
 export type CarOptions = RoutingCarOptions & { mode: NonNullable<RoutingCarOptions["mode"]> };
 export type TruckOptions = RoutingTruckOptions;

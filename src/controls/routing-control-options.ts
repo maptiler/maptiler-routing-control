@@ -1,4 +1,4 @@
-import type { CreatePdf, DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.js";
+import type { CreatePdf, DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, PlaceType, Profile, ProfileDisplayMode } from "../types.js";
 
 /**
  * Where the control puts its panel. Settled when the control is added to a map - changing it afterwards has no
@@ -55,6 +55,23 @@ export type MaptilerRoutingControlOptions = MaptilerRoutingControlPlacement & {
    * Default: as `session` of the SDK config says, which is `true` unless set otherwise.
    */
   session?: boolean;
+
+  /**
+   * The kinds of place a search for a place by name looks among - see `types` of the
+   * [Geocoding API](https://docs.maptiler.com/cloud/api/geocoding/).
+   *
+   * Default: `DEFAULT_GEOCODING_TYPES` - every kind but the seas and landforms (`continental_marine`,
+   * `major_landform`) and the statistical units (`joint_municipality`, `joint_submunicipality`).
+   */
+  geocodingTypes?: PlaceType[];
+
+  /**
+   * The kinds of place a point - clicked on the map, or where the device is - is listed as, for a place there to
+   * be picked instead of the point itself.
+   *
+   * Default: the same as `geocodingTypes`.
+   */
+  reverseGeocodingTypes?: PlaceType[];
 
   /**
    * Unit used for distances in the UI and requested from the API.

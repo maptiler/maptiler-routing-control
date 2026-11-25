@@ -1,7 +1,7 @@
-import type { Feature } from "@maptiler/geocoding-control/maptilersdk";
+import type { Feature, MaptilerGeocoderElement } from "@maptiler/geocoding-control/maptilersdk";
 import { beforeEach, describe, expect, it } from "vitest";
-import "../src/components/configuration";
 import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
+import { DEFAULT_GEOCODING_TYPES } from "../src/components/configuration";
 import { $$, mount, settle, text, unmountAll } from "./support/dom";
 
 describe("maptiler-routing-configuration", () => {
@@ -116,6 +116,31 @@ describe("maptiler-routing-configuration", () => {
       expect(text(element, '[role="status"]')).toBe("Moved to position 2 of 3");
       expect($$(element, ".hamburger-icon-button")[1]).toBe(firstHandle);
       expect(element.shadowRoot?.activeElement).toBe(firstHandle);
+    });
+  });
+
+  describe("the kinds of place looked among", () => {
+    const geocoder = () => $$<MaptilerGeocoderElement>(element, "maptiler-geocoder")[0];
+
+    it("are the same for a search by name and for a point, countries and regions among them", () => {
+      expect(geocoder().types).toEqual(DEFAULT_GEOCODING_TYPES);
+      expect(geocoder().reverseGeocodingTypes).toEqual(DEFAULT_GEOCODING_TYPES);
+      expect(DEFAULT_GEOCODING_TYPES).toEqual(expect.arrayContaining(["country", "region", "municipality", "address", "poi"]));
+      expect(DEFAULT_GEOCODING_TYPES).not.toContain("joint_municipality");
+    });
+
+    it("are those it is told, a point going by those of a search unless told otherwise", async () => {
+      element.geocodingTypes = ["municipality", "address"];
+      await settle(element);
+
+      expect(geocoder().types).toEqual(["municipality", "address"]);
+      expect(geocoder().reverseGeocodingTypes).toEqual(["municipality", "address"]);
+
+      element.reverseGeocodingTypes = ["poi"];
+      await settle(element);
+
+      expect(geocoder().types).toEqual(["municipality", "address"]);
+      expect(geocoder().reverseGeocodingTypes).toEqual(["poi"]);
     });
   });
 

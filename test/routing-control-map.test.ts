@@ -56,6 +56,20 @@ describe("what the control puts on the map", () => {
     });
   });
 
+  describe("the kinds of place", () => {
+    it("hands the panel those to look among, and takes them back when unset", () => {
+      const router = element as MaptilerRoutingRouter;
+
+      control.setOptions({ geocodingTypes: ["address"], reverseGeocodingTypes: ["poi"] });
+
+      expect([router.geocodingTypes, router.reverseGeocodingTypes]).toEqual([["address"], ["poi"]]);
+
+      control.setOptions({ geocodingTypes: undefined, reverseGeocodingTypes: undefined });
+
+      expect([router.geocodingTypes, router.reverseGeocodingTypes]).toEqual([undefined, undefined]);
+    });
+  });
+
   describe("options set back to undefined", () => {
     const router = () => element as MaptilerRoutingRouter;
 

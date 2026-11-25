@@ -326,10 +326,12 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #setElementOptions() {
     if (!this.#element) return;
 
-    const { apiKey, session, distanceUnit, locale, profileDisplayMode, profiles, createPdf } = this.#options;
+    const { apiKey, session, geocodingTypes, reverseGeocodingTypes, distanceUnit, locale, profileDisplayMode, profiles, createPdf } = this.#options;
 
     this.#element.apiKey = apiKey;
     this.#element.session = session;
+    this.#element.geocodingTypes = geocodingTypes;
+    this.#element.reverseGeocodingTypes = reverseGeocodingTypes;
     this.#element.distanceUnit = distanceUnit;
     this.#element.locale = locale ?? (this.#map?.getSdkConfig().primaryLanguage.code as ExtendedLocale | null | undefined) ?? DEFAULT_LOCALE;
     this.#element.profileDisplayMode = profileDisplayMode ?? "both";
