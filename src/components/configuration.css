@@ -63,10 +63,24 @@ maptiler-routing-departure-time {
   align-items: center;
 }
 
-maptiler-geocoder {
+.location-field {
+  position: relative;
   flex: 1 1 auto;
+  min-width: 0;
+}
 
-  --size-width: 292px;
+.location-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  z-index: 11;
+}
+
+maptiler-geocoder {
+  display: block;
+
+  --size-width: 100%;
   --size-input-min-height: 42px;
   --color-input: var(--mt-routing-color-primary-dark);
 }

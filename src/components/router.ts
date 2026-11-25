@@ -77,6 +77,8 @@ export class MaptilerRoutingRouter extends LitElement {
   }
   @property({ attribute: false }) createPdf?: CreatePdf;
 
+  @property({ type: Boolean }) canSelectFromMap: boolean = false;
+
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
     profile: "car",
     locations: [],
@@ -284,6 +286,7 @@ export class MaptilerRoutingRouter extends LitElement {
               .geocodingLanguage=${this.#apiLanguage}
               .profileDisplayMode=${this.profileDisplayMode}
               .profiles=${this.profiles}
+              .canSelectFromMap=${this.canSelectFromMap}
               @configchange=${this.#handleConfigurationChange}
               @configvalid=${this.#handleConfigurationValid}
               @configinvalid=${this.#handleConfigurationInvalid}

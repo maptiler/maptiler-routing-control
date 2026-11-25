@@ -5,8 +5,9 @@ import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 
 import "@maptiler/geocoding-control/maptilersdk";
-import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control/maptilersdk";
+import type { Feature, MaptilerGeocoderElement, MaptilerGeocoderEvent } from "@maptiler/geocoding-control/maptilersdk";
 import { Map as SDKMap, config } from "@maptiler/sdk";
+import { canLocateDevice, isDeviceLocationBlocked, locateDevice } from "../geolocation.js";
 import { localeConverter, t, type Translations } from "../i18n/index.js";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.js";
 import type {
@@ -35,6 +36,8 @@ import "./icons/hamburger-icon.js";
 import "./icons/pin-icon.js";
 import "./icons/profile-icon.js";
 import "./icons/trash-can-icon.js";
+import "./location-options.js";
+import type { MyLocationStatus } from "./location-options.js";
 import "./number-input.js";
 import "./select.js";
 import "./toggle.js";
@@ -101,6 +104,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
   @property({ converter: localeConverter }) locale?: Locale;
   @property({ type: Object }) geocodingLanguage?: SimpleLocale;
   @property() session?: boolean | null;
+  @property({ type: Boolean }) canSelectFromMap: boolean = false;
 
   // locations are identified by a unique id to allow deleting & dragging to be correctly executed in DOM
   @state() locations: InternalLocation[] = DEFAULT_INTERNAL_LOCATIONS;
@@ -109,6 +113,22 @@ export class MaptilerRoutingConfiguration extends LitElement {
   // drag & drop properties
   @state() draggingId?: number;
   @state() liveRegionText = "";
+  /** The location being written in, if any - its extra options are shown under the field. */
+  @state() focusedLocationId?: number;
+  /** The location whose found places are on show, which is the room the extra options would take. */
+  @state() listedLocationId?: number;
+  /** Whether the browser will not say where the device is - to this page, so for every field. */
+  @state() deviceLocationBlocked = false;
+  /** How asking where the device is goes, until the attention goes back to a field. */
+  @state() myLocationProgress?: "finding" | "failed";
+  /** The locations whose fields have something written in them - a place picked, or being looked for. */
+  @state() writtenLocationIds: ReadonlySet<number> = new Set();
+
+  /**
+   * The location a point was asked for - a click on the map, or where the device is - which its field reports
+   * back as the coordinates it was handed.
+   */
+  #awaitingPointId?: number;
   #dragSourceId?: number;
   #dragPointerId?: number;
   #dragStartClientY = 0;
@@ -125,6 +145,134 @@ export class MaptilerRoutingConfiguration extends LitElement {
     this.#isInitialized = true;
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    void this.#checkDeviceLocation();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#stopAwaitingPoint();
+  }
+
+  #handleLocationFocusIn(id: number, event: FocusEvent) {
+    if (!(event.target as Element).matches(".location-options")) this.#stopAwaitingPoint();
+    if (this.focusedLocationId !== id) void this.#checkDeviceLocation();
+    this.focusedLocationId = id;
+  }
+
+  #handleLocationFocusOut(id: number, event: FocusEvent) {
+    const related = event.relatedTarget as Node | null;
+    const row = event.currentTarget as HTMLElement;
+    if (related && row.contains(related)) return;
+    if (this.focusedLocationId === id) this.focusedLocationId = undefined;
+  }
+
+  #handleFeaturesShow(id: number, event: Event) {
+    this.listedLocationId = id;
+
+    const field = event.currentTarget as HTMLElement;
+    this.#getGeocoder(id)?.style.setProperty("--feature-item-animate-width", `${String(field.offsetWidth)}px`);
+  }
+
+  #handleFeaturesHide(id: number) {
+    if (this.listedLocationId === id) this.listedLocationId = undefined;
+  }
+
+  /**
+   * The options stand in for the list of places, so they are shown where that list is not - and only under a field
+   * with nothing in it yet: they hang over the fields below, and once a place is picked, the next field is what is
+   * reached for.
+   */
+  #hasLocationOptions(id: number) {
+    return this.focusedLocationId === id && this.listedLocationId !== id && !this.writtenLocationIds.has(id) && (this.canSelectFromMap || canLocateDevice());
+  }
+
+  #setWritten(id: number, isWritten: boolean) {
+    if (this.writtenLocationIds.has(id) === isWritten) return;
+
+    const ids = new Set(this.writtenLocationIds);
+
+    if (isWritten) ids.add(id);
+    else ids.delete(id);
+
+    this.writtenLocationIds = ids;
+  }
+
+  #getMyLocationStatus(): MyLocationStatus {
+    if (!canLocateDevice()) return "unavailable";
+    return this.deviceLocationBlocked ? "blocked" : (this.myLocationProgress ?? "ready");
+  }
+
+  async #checkDeviceLocation() {
+    this.deviceLocationBlocked = await isDeviceLocationBlocked();
+  }
+
+  #getGeocoder(id: number): MaptilerGeocoderElement | undefined {
+    return this.shadowRoot?.querySelector<MaptilerGeocoderElement>(`.location[data-location-id="${String(id)}"] maptiler-geocoder`) ?? undefined;
+  }
+
+  #handleSelectFromMap(id: number) {
+    this.#awaitPoint(id);
+    this.focusedLocationId = undefined;
+
+    const geocoder = this.#getGeocoder(id);
+    if (geocoder) geocoder.reverseActive = true;
+  }
+
+  #handleMyLocation(id: number) {
+    this.#awaitPoint(id);
+    this.myLocationProgress = "finding";
+
+    locateDevice(
+      ({ coords }) => {
+        // Unless the attention went back to a field while the device was still finding itself.
+        if (this.#awaitingPointId !== id) return;
+
+        this.myLocationProgress = undefined;
+        this.#getGeocoder(id)?.submitQuery(`${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`);
+      },
+      (failure, error) => {
+        // Refused for one field is refused for them all, whichever is being written in by now.
+        if (failure === "blocked") this.deviceLocationBlocked = true;
+
+        if (this.#awaitingPointId === id) {
+          this.#awaitingPointId = undefined;
+          this.myLocationProgress = failure === "blocked" ? undefined : "failed";
+        }
+
+        console.warn("[@maptiler/routing-control] Could not find where the device is:", error.message);
+      },
+    );
+  }
+
+  #awaitPoint(id: number) {
+    this.#stopAwaitingPoint();
+    this.#awaitingPointId = id;
+  }
+
+  #stopAwaitingPoint() {
+    this.myLocationProgress = undefined;
+    if (this.#awaitingPointId === undefined) return;
+
+    const geocoder = this.#getGeocoder(this.#awaitingPointId);
+    if (geocoder) geocoder.reverseActive = false;
+    this.#awaitingPointId = undefined;
+  }
+
+  #handleQueryChange(id: number, event: MaptilerGeocoderEvent.QueryChangeEvent) {
+    const { query, reverseCoords } = event.detail;
+
+    this.#setWritten(id, query.trim() !== "");
+
+    if (this.#awaitingPointId === id && reverseCoords) {
+      this.#awaitingPointId = undefined;
+      this.#setLocation(id, { lon: reverseCoords.decimalLongitude, lat: reverseCoords.decimalLatitude });
+    } else {
+      this.clearLocation(id);
+    }
+  }
+
   addLocation() {
     this.locations = [...this.locations.slice(0, -1), { id: this.#nextLocationId++ }, ...this.locations.slice(-1)];
   }
@@ -133,8 +281,12 @@ export class MaptilerRoutingConfiguration extends LitElement {
     if (feature === undefined) {
       this.clearLocation(id);
     } else {
-      this.locations = this.locations.map((location) => (location.id === id ? { id, lon: feature.center[0], lat: feature.center[1], name: feature.text } : location));
+      this.#setLocation(id, { lon: feature.center[0], lat: feature.center[1], name: feature.text });
     }
+  }
+
+  #setLocation(id: number, location: Location) {
+    this.locations = this.locations.map((current) => (current.id === id ? { id, ...location } : current));
   }
 
   clearLocation(id: number) {
@@ -146,6 +298,8 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
   removeLocation(id: number) {
     if (this.locations.length > 2) {
+      if (this.#awaitingPointId === id) this.#stopAwaitingPoint();
+      this.#setWritten(id, false);
       this.locations = this.locations.filter((location) => location.id !== id);
     }
   }
@@ -447,31 +601,65 @@ export class MaptilerRoutingConfiguration extends LitElement {
                     <maptiler-routing-hamburger-icon></maptiler-routing-hamburger-icon>
                   </maptiler-routing-button>
 
-                  <maptiler-geocoder
-                    .apiKey=${this.apiKey}
-                    class="geocoder"
+                  <div
+                    class="location-field"
                     style=${styleMap({ "z-index": 1000 - index })}
-                    .placeholder=${first ? t("locationPlaceholderFrom", this.locale) : last ? t("locationPlaceholderTo", this.locale) : t("locationPlaceholderStop", this.locale)}
-                    .types=${["municipality", "municipal_district", "locality", "neighbourhood", "place", "postal_code", "address", "road", "poi"]}
-                    .language=${this.geocodingLanguage}
-                    .adjustUrl=${(url: URL) => {
-                      if (config.session ? this.session !== false : this.session === true) {
-                        url.searchParams.append("mtsid", SDKMap.prototype.getMaptilerSessionId());
-                      }
+                    @focusin=${(event: FocusEvent) => {
+                      this.#handleLocationFocusIn(id, event);
                     }}
-                    @pick=${(event: MaptilerGeocoderEvent.PickEvent) => {
-                      this.updateLocation(id, event.detail.feature);
+                    @focusout=${(event: FocusEvent) => {
+                      this.#handleLocationFocusOut(id, event);
                     }}
-                    @querychange=${() => {
-                      this.clearLocation(id);
+                    @featuresshow=${(event: Event) => {
+                      this.#handleFeaturesShow(id, event);
                     }}
-                    @queryclear=${() => {
-                      this.clearLocation(id);
+                    @featureshide=${() => {
+                      this.#handleFeaturesHide(id);
                     }}
                   >
-                    <maptiler-routing-pin-icon slot="search-icon" .type=${last ? "pin" : "circle"}></maptiler-routing-pin-icon>
-                    <maptiler-routing-clear-icon slot="clear-icon"></maptiler-routing-clear-icon>
-                  </maptiler-geocoder>
+                    <maptiler-geocoder
+                      .apiKey=${this.apiKey}
+                      class="geocoder"
+                      .placeholder=${first ? t("locationPlaceholderFrom", this.locale) : last ? t("locationPlaceholderTo", this.locale) : t("locationPlaceholderStop", this.locale)}
+                      .types=${["municipality", "municipal_district", "locality", "neighbourhood", "place", "postal_code", "address", "road", "poi"]}
+                      .language=${this.geocodingLanguage}
+                      .adjustUrl=${(url: URL) => {
+                        if (config.session ? this.session !== false : this.session === true) {
+                          url.searchParams.append("mtsid", SDKMap.prototype.getMaptilerSessionId());
+                        }
+                      }}
+                      @pick=${(event: MaptilerGeocoderEvent.PickEvent) => {
+                        this.updateLocation(id, event.detail.feature);
+                      }}
+                      @querychange=${(event: MaptilerGeocoderEvent.QueryChangeEvent) => {
+                        this.#handleQueryChange(id, event);
+                      }}
+                      @queryclear=${() => {
+                        this.#setWritten(id, false);
+                        this.clearLocation(id);
+                      }}
+                    >
+                      <maptiler-routing-pin-icon slot="search-icon" .type=${last ? "pin" : "circle"}></maptiler-routing-pin-icon>
+                      <maptiler-routing-clear-icon slot="clear-icon"></maptiler-routing-clear-icon>
+                    </maptiler-geocoder>
+
+                    ${this.#hasLocationOptions(id)
+                      ? html`
+                          <maptiler-routing-location-options
+                            class="location-options"
+                            .locale=${this.locale}
+                            .myLocation=${this.#getMyLocationStatus()}
+                            .canSelectFromMap=${this.canSelectFromMap}
+                            @mylocation=${() => {
+                              this.#handleMyLocation(id);
+                            }}
+                            @selectfrommap=${() => {
+                              this.#handleSelectFromMap(id);
+                            }}
+                          ></maptiler-routing-location-options>
+                        `
+                      : nothing}
+                  </div>
 
                   <maptiler-routing-button
                     plain

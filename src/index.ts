@@ -18,6 +18,7 @@ export * from "./components/icons/pin-icon.js";
 export * from "./components/icons/profile-icon.js";
 export * from "./components/icons/route-error-icon.js";
 export * from "./components/icons/trash-can-icon.js";
+export * from "./components/location-options.js";
 export * from "./components/number-input.js";
 export * from "./components/route-detail.js";
 export * from "./components/route-label.js";

@@ -1,3 +1,4 @@
+import type { MaptilerGeocoderElement, MaptilerGeocoderEvent } from "@maptiler/geocoding-control/maptilersdk";
 import { Evented, getAdaptiveColorsForStyle, helpers, Marker, math, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
 import { formatDuration } from "../format.js";
@@ -186,6 +187,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     const mapContainer = this.#map.getContainer();
     const ownerDocument = mapContainer.ownerDocument;
     this.#element = ownerDocument.createElement("maptiler-routing-router");
+    this.#element.canSelectFromMap = true;
     this.#setElementOptions();
     this.#addEventListeners();
 
@@ -353,6 +355,29 @@ export class MaptilerRoutingControl extends Evented implements IControl {
       this.#setRoutes([], undefined);
       this.#dispatch("routesclear");
     },
+    reversetoggle: (event: MaptilerGeocoderEvent.ReverseToggleEvent) => {
+      const [geocoder] = event.composedPath();
+
+      if (event.detail.reverse) this.#reverseGeocoder = geocoder as MaptilerGeocoderElement;
+      else if (geocoder === this.#reverseGeocoder) this.#reverseGeocoder = undefined;
+
+      this.#syncCursor();
+    },
+  };
+
+  /** The field waiting for a click on the map to say where its place is. */
+  #reverseGeocoder?: MaptilerGeocoderElement;
+
+  /** Hands the field waiting for it the click and keeps it from the map besides. */
+  #handleClick = (event: MapMouseEvent) => {
+    const geocoder = this.#reverseGeocoder;
+    if (!geocoder) return;
+
+    // A route under the click is not what was being clicked.
+    event.preventDefault();
+    this.#reverseGeocoder = undefined;
+    this.#syncCursor();
+    geocoder.handleMapClick([event.lngLat.lng, event.lngLat.lat]);
   };
 
   /** A style switch wipes every source and layer, so the route has to be put back. */
@@ -368,6 +393,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     }
 
     this.#map.on("styledata", this.#handleStyleData);
+    this.#map.on("click", this.#handleClick);
   }
 
   #removeEventListeners() {
@@ -378,7 +404,13 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     }
 
     this.#map.off("styledata", this.#handleStyleData);
+    this.#map.off("click", this.#handleClick);
     this.#removeAlternateListeners();
+
+    if (this.#reverseGeocoder) {
+      this.#reverseGeocoder = undefined;
+      this.#syncCursor();
+    }
   }
 
   #dispatch<E extends MaptilerRoutingControlEventName>(type: E, detail?: Omit<MaptilerRoutingControlEventType[E], "type" | "target">): this {
@@ -557,25 +589,33 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     map.off("mouseleave", ALTERNATES_HIT_LAYER_ID, this.#handleAlternateLeave);
 
     this.#hasAlternateListeners = false;
-    this.#setCursor("");
+    this.#isOverAlternate = false;
+    this.#syncCursor();
   }
 
   #handleAlternateClick = (event: LayerMouseEvent) => {
+    if (event.defaultPrevented) return;
+
     const index = event.features?.[0]?.properties[ROUTE_INDEX_PROPERTY];
     if (typeof index === "number") this.#element?.selectRoute(index);
   };
 
+  #isOverAlternate = false;
+
   #handleAlternateEnter = () => {
-    this.#setCursor("pointer");
+    this.#isOverAlternate = true;
+    this.#syncCursor();
   };
 
   #handleAlternateLeave = () => {
-    this.#setCursor("");
+    this.#isOverAlternate = false;
+    this.#syncCursor();
   };
 
-  #setCursor(cursor: string) {
+  /** A field waiting for a click is what a click is for, wherever it lands - a route under it included. */
+  #syncCursor() {
     const canvas = this.#map?.getCanvas();
-    if (canvas) canvas.style.cursor = cursor;
+    if (canvas) canvas.style.cursor = this.#reverseGeocoder ? "crosshair" : this.#isOverAlternate ? "pointer" : "";
   }
 
   #removeRouteLines() {

@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { getAdaptiveColorsForStyle, type Marker } from "@maptiler/sdk";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MaptilerRoutingRouteLabel } from "../src/components/route-label";
+import type { MaptilerRoutingRouter } from "../src/components/router";
 import { MaptilerRoutingControl } from "../src/controls/routing-control";
 import type { Location, Route } from "../src/types";
 import { tick, unmountAll } from "./support/dom";
@@ -231,6 +232,64 @@ describe("what the control puts on the map", () => {
       found(createRoutes());
 
       expect(stub.fitBounds).toHaveLength(0);
+    });
+  });
+
+  describe("selecting a place on the map", () => {
+    /** A field of the panel's, deep in it as a geocoder is, saying for itself whether it waits for a click. */
+    let field: HTMLElement & { handleMapClick: ReturnType<typeof vi.fn> };
+    const waiting = (reverse: boolean) => field.dispatchEvent(new CustomEvent("reversetoggle", { detail: { reverse }, bubbles: true, composed: true }));
+    const cursor = () => stub.container.style.cursor;
+
+    beforeEach(() => {
+      field = Object.assign(document.createElement("div"), { handleMapClick: vi.fn() });
+      element.shadowRoot!.appendChild(field);
+    });
+
+    it("tells the panel its fields can be filled from the map", () => {
+      expect((element as MaptilerRoutingRouter).canSelectFromMap).toBe(true);
+    });
+
+    it("hands the next click to the field waiting for it, under a crosshair meanwhile", () => {
+      waiting(true);
+
+      expect(cursor()).toBe("crosshair");
+
+      stub.click([14.42, 50.08]);
+
+      expect(field.handleMapClick).toHaveBeenCalledExactlyOnceWith([14.42, 50.08]);
+      expect(cursor()).toBe("");
+
+      stub.click([16.6, 49.2]);
+
+      expect(field.handleMapClick).toHaveBeenCalledOnce();
+    });
+
+    it("leaves the map's clicks alone once the field stops waiting", () => {
+      waiting(true);
+      waiting(false);
+
+      expect(stub.click([14.42, 50.08])).toBe(false);
+      expect(field.handleMapClick).not.toHaveBeenCalled();
+      expect(cursor()).toBe("");
+    });
+
+    it("does not choose a route that happens to be under the click", async () => {
+      const selectRoute = vi.spyOn(element as MaptilerRoutingRouter, "selectRoute");
+      const onRoute = { layerId: "maptiler-routing-alternates-hit", features: [{ properties: { routeIndex: 1 } }] };
+
+      found(createRoutes());
+      await tick();
+      waiting(true);
+      stub.click([14.42, 50.08], onRoute);
+
+      expect(field.handleMapClick).toHaveBeenCalledOnce();
+      expect(selectRoute).not.toHaveBeenCalled();
+
+      // The field has had its click, and the routes are to be chosen by clicking again.
+      stub.click([14.42, 50.08], onRoute);
+
+      expect(selectRoute).toHaveBeenCalledExactlyOnceWith(1);
     });
   });
 });

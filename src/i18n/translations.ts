@@ -67,6 +67,11 @@ export interface Translations {
   printGuide: string;
   downloadGpx: string;
   downloadPdf: string;
+  myLocation: string;
+  selectFromMap: string;
+  myLocationFinding: string;
+  myLocationBlocked: string;
+  myLocationFailed: string;
 }
 
 /** Built-in translations for every language supported by the MapTiler Routing API. Override via `translationsConfig`. */
@@ -137,6 +142,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Отпечатване или изтегляне на упътването",
     downloadGpx: "Изтегляне на маршрута като GPX",
     downloadPdf: "Изтегляне на маршрута като PDF",
+    myLocation: "Моето местоположение",
+    selectFromMap: "Избор от картата",
+    myLocationFinding: "Определяне на местоположението ви…",
+    myLocationBlocked: "Местоположението е блокирано в този браузър. Разрешете го в настройките на сайта.",
+    myLocationFailed: "Местоположението ви не можа да бъде определено. Опитайте отново.",
   },
   ca: {
     profileCar: "Cotxe",
@@ -204,6 +214,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Imprimeix o descarrega la guia",
     downloadGpx: "Descarrega la ruta com a GPX",
     downloadPdf: "Descarrega la ruta com a PDF",
+    myLocation: "La meva ubicació",
+    selectFromMap: "Selecciona al mapa",
+    myLocationFinding: "S'està cercant la vostra ubicació…",
+    myLocationBlocked: "La ubicació està bloquejada en aquest navegador. Permeteu-la a la configuració del lloc.",
+    myLocationFailed: "No s'ha pogut trobar la vostra ubicació. Torneu-ho a provar.",
   },
   cs: {
     profileCar: "Auto",
@@ -271,6 +286,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Vytisknout nebo stáhnout průvodce",
     downloadGpx: "Stáhnout trasu jako GPX",
     downloadPdf: "Stáhnout trasu jako PDF",
+    myLocation: "Moje poloha",
+    selectFromMap: "Vybrat na mapě",
+    myLocationFinding: "Zjišťování vaší polohy…",
+    myLocationBlocked: "Poloha je v tomto prohlížeči blokována. Povolte ji v nastavení webu.",
+    myLocationFailed: "Vaši polohu se nepodařilo zjistit. Zkuste to znovu.",
   },
   da: {
     profileCar: "Bil",
@@ -338,6 +358,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Udskriv eller download vejledningen",
     downloadGpx: "Download ruten som GPX",
     downloadPdf: "Download ruten som PDF",
+    myLocation: "Min placering",
+    selectFromMap: "Vælg på kortet",
+    myLocationFinding: "Finder din placering…",
+    myLocationBlocked: "Placering er blokeret i denne browser. Tillad det i indstillingerne for webstedet.",
+    myLocationFailed: "Din placering kunne ikke findes. Prøv igen.",
   },
   de: {
     profileCar: "Auto",
@@ -405,6 +430,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Wegbeschreibung drucken oder herunterladen",
     downloadGpx: "Route als GPX herunterladen",
     downloadPdf: "Route als PDF herunterladen",
+    myLocation: "Mein Standort",
+    selectFromMap: "Auf der Karte auswählen",
+    myLocationFinding: "Ihr Standort wird ermittelt…",
+    myLocationBlocked: "Der Standort ist in diesem Browser blockiert. Erlauben Sie ihn in den Website-Einstellungen.",
+    myLocationFailed: "Ihr Standort konnte nicht ermittelt werden. Versuchen Sie es erneut.",
   },
   el: {
     profileCar: "Αυτοκίνητο",
@@ -472,6 +502,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Εκτύπωση ή λήψη οδηγού",
     downloadGpx: "Λήψη διαδρομής ως GPX",
     downloadPdf: "Λήψη διαδρομής ως PDF",
+    myLocation: "Η τοποθεσία μου",
+    selectFromMap: "Επιλογή στον χάρτη",
+    myLocationFinding: "Εντοπισμός της τοποθεσίας σας…",
+    myLocationBlocked: "Η τοποθεσία είναι αποκλεισμένη σε αυτό το πρόγραμμα περιήγησης. Επιτρέψτε την στις ρυθμίσεις ιστότοπου.",
+    myLocationFailed: "Δεν ήταν δυνατός ο εντοπισμός της τοποθεσίας σας. Δοκιμάστε ξανά.",
   },
   en: {
     profileCar: "Car",
@@ -539,6 +574,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Print or download guide",
     downloadGpx: "Download route as GPX",
     downloadPdf: "Download route as PDF",
+    myLocation: "My location",
+    selectFromMap: "Select from map",
+    myLocationFinding: "Finding your location…",
+    myLocationBlocked: "Location is blocked in this browser. Allow it in the site settings.",
+    myLocationFailed: "Couldn't find your location. Try again.",
   },
   es: {
     profileCar: "Coche",
@@ -606,6 +646,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Imprimir o descargar la guía",
     downloadGpx: "Descargar ruta como GPX",
     downloadPdf: "Descargar ruta como PDF",
+    myLocation: "Mi ubicación",
+    selectFromMap: "Seleccionar en el mapa",
+    myLocationFinding: "Buscando tu ubicación…",
+    myLocationBlocked: "La ubicación está bloqueada en este navegador. Permítela en la configuración del sitio.",
+    myLocationFailed: "No se ha podido encontrar tu ubicación. Inténtalo de nuevo.",
   },
   et: {
     profileCar: "Auto",
@@ -673,6 +718,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Prindi või laadi juhend alla",
     downloadGpx: "Laadi marsruut alla GPX-ina",
     downloadPdf: "Laadi marsruut alla PDF-ina",
+    myLocation: "Minu asukoht",
+    selectFromMap: "Vali kaardilt",
+    myLocationFinding: "Sinu asukoha leidmine…",
+    myLocationBlocked: "Asukoht on selles brauseris blokeeritud. Luba see saidi seadetes.",
+    myLocationFailed: "Sinu asukohta ei õnnestunud leida. Proovi uuesti.",
   },
   fi: {
     profileCar: "Auto",
@@ -740,6 +790,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Tulosta tai lataa opas",
     downloadGpx: "Lataa reitti GPX-muodossa",
     downloadPdf: "Lataa reitti PDF-muodossa",
+    myLocation: "Oma sijainti",
+    selectFromMap: "Valitse kartalta",
+    myLocationFinding: "Haetaan sijaintiasi…",
+    myLocationBlocked: "Sijainti on estetty tässä selaimessa. Salli se sivuston asetuksista.",
+    myLocationFailed: "Sijaintiasi ei löytynyt. Yritä uudelleen.",
   },
   fr: {
     profileCar: "Voiture",
@@ -807,6 +862,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Imprimer ou télécharger le guide",
     downloadGpx: "Télécharger l'itinéraire en GPX",
     downloadPdf: "Télécharger l'itinéraire en PDF",
+    myLocation: "Ma position",
+    selectFromMap: "Choisir sur la carte",
+    myLocationFinding: "Recherche de votre position…",
+    myLocationBlocked: "La localisation est bloquée dans ce navigateur. Autorisez-la dans les paramètres du site.",
+    myLocationFailed: "Impossible de trouver votre position. Réessayez.",
   },
   hi: {
     profileCar: "कार",
@@ -874,6 +934,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "गाइड प्रिंट करें या डाउनलोड करें",
     downloadGpx: "मार्ग को GPX के रूप में डाउनलोड करें",
     downloadPdf: "मार्ग को PDF के रूप में डाउनलोड करें",
+    myLocation: "मेरा स्थान",
+    selectFromMap: "मानचित्र से चुनें",
+    myLocationFinding: "आपका स्थान खोजा जा रहा है…",
+    myLocationBlocked: "इस ब्राउज़र में स्थान अवरुद्ध है। साइट सेटिंग्स में इसकी अनुमति दें।",
+    myLocationFailed: "आपका स्थान नहीं मिल सका। फिर से प्रयास करें।",
   },
   hu: {
     profileCar: "Autó",
@@ -941,6 +1006,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Útmutató nyomtatása vagy letöltése",
     downloadGpx: "Útvonal letöltése GPX-ként",
     downloadPdf: "Útvonal letöltése PDF-ként",
+    myLocation: "Saját hely",
+    selectFromMap: "Kiválasztás a térképen",
+    myLocationFinding: "Tartózkodási helyének meghatározása…",
+    myLocationBlocked: "A helymeghatározás le van tiltva ebben a böngészőben. Engedélyezze a webhely beállításaiban.",
+    myLocationFailed: "Nem sikerült meghatározni a tartózkodási helyét. Próbálja újra.",
   },
   it: {
     profileCar: "Auto",
@@ -1008,6 +1078,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Stampa o scarica la guida",
     downloadGpx: "Scarica il percorso in GPX",
     downloadPdf: "Scarica il percorso in PDF",
+    myLocation: "La mia posizione",
+    selectFromMap: "Seleziona sulla mappa",
+    myLocationFinding: "Ricerca della tua posizione…",
+    myLocationBlocked: "La posizione è bloccata in questo browser. Consentila nelle impostazioni del sito.",
+    myLocationFailed: "Impossibile trovare la tua posizione. Riprova.",
   },
   ja: {
     profileCar: "車",
@@ -1075,6 +1150,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "案内を印刷またはダウンロード",
     downloadGpx: "ルートを GPX でダウンロード",
     downloadPdf: "ルートを PDF でダウンロード",
+    myLocation: "現在地",
+    selectFromMap: "地図から選択",
+    myLocationFinding: "現在地を取得しています…",
+    myLocationBlocked: "このブラウザでは位置情報がブロックされています。サイトの設定で許可してください。",
+    myLocationFailed: "現在地を取得できませんでした。もう一度お試しください。",
   },
   nb: {
     profileCar: "Bil",
@@ -1142,6 +1222,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Skriv ut eller last ned veiledningen",
     downloadGpx: "Last ned ruten som GPX",
     downloadPdf: "Last ned ruten som PDF",
+    myLocation: "Min posisjon",
+    selectFromMap: "Velg på kartet",
+    myLocationFinding: "Finner posisjonen din…",
+    myLocationBlocked: "Posisjon er blokkert i denne nettleseren. Tillat det i nettstedsinnstillingene.",
+    myLocationFailed: "Fant ikke posisjonen din. Prøv igjen.",
   },
   nl: {
     profileCar: "Auto",
@@ -1209,6 +1294,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Routebeschrijving afdrukken of downloaden",
     downloadGpx: "Route downloaden als GPX",
     downloadPdf: "Route downloaden als PDF",
+    myLocation: "Mijn locatie",
+    selectFromMap: "Kiezen op de kaart",
+    myLocationFinding: "Je locatie wordt bepaald…",
+    myLocationBlocked: "Locatie is geblokkeerd in deze browser. Sta het toe in de site-instellingen.",
+    myLocationFailed: "Je locatie kon niet worden gevonden. Probeer het opnieuw.",
   },
   pl: {
     profileCar: "Samochód",
@@ -1276,6 +1366,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Wydrukuj lub pobierz przewodnik",
     downloadGpx: "Pobierz trasę jako GPX",
     downloadPdf: "Pobierz trasę jako PDF",
+    myLocation: "Moja lokalizacja",
+    selectFromMap: "Wybierz na mapie",
+    myLocationFinding: "Ustalanie Twojej lokalizacji…",
+    myLocationBlocked: "Lokalizacja jest zablokowana w tej przeglądarce. Zezwól na nią w ustawieniach witryny.",
+    myLocationFailed: "Nie udało się ustalić Twojej lokalizacji. Spróbuj ponownie.",
   },
   pt: {
     profileCar: "Carro",
@@ -1343,6 +1438,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Imprimir ou transferir o guia",
     downloadGpx: "Transferir rota como GPX",
     downloadPdf: "Transferir rota como PDF",
+    myLocation: "A minha localização",
+    selectFromMap: "Selecionar no mapa",
+    myLocationFinding: "A procurar a sua localização…",
+    myLocationBlocked: "A localização está bloqueada neste navegador. Permita-a nas definições do site.",
+    myLocationFailed: "Não foi possível encontrar a sua localização. Tente novamente.",
   },
   ro: {
     profileCar: "Mașină",
@@ -1410,6 +1510,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Printează sau descarcă ghidul",
     downloadGpx: "Descarcă traseul ca GPX",
     downloadPdf: "Descarcă traseul ca PDF",
+    myLocation: "Locația mea",
+    selectFromMap: "Selectează pe hartă",
+    myLocationFinding: "Se caută locația ta…",
+    myLocationBlocked: "Locația este blocată în acest browser. Permite-o din setările site-ului.",
+    myLocationFailed: "Locația ta nu a putut fi găsită. Încearcă din nou.",
   },
   ru: {
     profileCar: "Машина",
@@ -1477,6 +1582,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Распечатать или скачать инструкции",
     downloadGpx: "Скачать маршрут в GPX",
     downloadPdf: "Скачать маршрут в PDF",
+    myLocation: "Моё местоположение",
+    selectFromMap: "Выбрать на карте",
+    myLocationFinding: "Определение вашего местоположения…",
+    myLocationBlocked: "Доступ к местоположению заблокирован в этом браузере. Разрешите его в настройках сайта.",
+    myLocationFailed: "Не удалось определить ваше местоположение. Попробуйте снова.",
   },
   sk: {
     profileCar: "Auto",
@@ -1544,6 +1654,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Vytlačiť alebo stiahnuť sprievodcu",
     downloadGpx: "Stiahnuť trasu ako GPX",
     downloadPdf: "Stiahnuť trasu ako PDF",
+    myLocation: "Moja poloha",
+    selectFromMap: "Vybrať na mape",
+    myLocationFinding: "Zisťovanie vašej polohy…",
+    myLocationBlocked: "Poloha je v tomto prehliadači blokovaná. Povoľte ju v nastaveniach webu.",
+    myLocationFailed: "Vašu polohu sa nepodarilo zistiť. Skúste to znova.",
   },
   sl: {
     profileCar: "Avto",
@@ -1611,6 +1726,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Natisni ali prenesi navodila",
     downloadGpx: "Prenesi pot kot GPX",
     downloadPdf: "Prenesi pot kot PDF",
+    myLocation: "Moja lokacija",
+    selectFromMap: "Izberi na zemljevidu",
+    myLocationFinding: "Iskanje vaše lokacije…",
+    myLocationBlocked: "Lokacija je v tem brskalniku blokirana. Dovolite jo v nastavitvah spletnega mesta.",
+    myLocationFailed: "Vaše lokacije ni bilo mogoče najti. Poskusite znova.",
   },
   sv: {
     profileCar: "Bil",
@@ -1678,6 +1798,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Skriv ut eller ladda ner guiden",
     downloadGpx: "Ladda ner rutten som GPX",
     downloadPdf: "Ladda ner rutten som PDF",
+    myLocation: "Min plats",
+    selectFromMap: "Välj på kartan",
+    myLocationFinding: "Hämtar din plats…",
+    myLocationBlocked: "Plats är blockerad i den här webbläsaren. Tillåt den i webbplatsinställningarna.",
+    myLocationFailed: "Det gick inte att hitta din plats. Försök igen.",
   },
   tr: {
     profileCar: "Araba",
@@ -1745,6 +1870,11 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Kılavuzu yazdır veya indir",
     downloadGpx: "Rotayı GPX olarak indir",
     downloadPdf: "Rotayı PDF olarak indir",
+    myLocation: "Konumum",
+    selectFromMap: "Haritadan seç",
+    myLocationFinding: "Konumunuz bulunuyor…",
+    myLocationBlocked: "Konum bu tarayıcıda engellendi. Site ayarlarından izin verin.",
+    myLocationFailed: "Konumunuz bulunamadı. Tekrar deneyin.",
   },
   uk: {
     profileCar: "Автомобіль",
@@ -1812,5 +1942,10 @@ export const defaultTranslations: Record<SimpleLocale, Translations> = {
     printGuide: "Надрукувати або завантажити інструкції",
     downloadGpx: "Завантажити маршрут як GPX",
     downloadPdf: "Завантажити маршрут як PDF",
+    myLocation: "Моє місцезнаходження",
+    selectFromMap: "Вибрати на карті",
+    myLocationFinding: "Визначення вашого місцезнаходження…",
+    myLocationBlocked: "Доступ до місцезнаходження заблоковано в цьому браузері. Дозвольте його в налаштуваннях сайту.",
+    myLocationFailed: "Не вдалося визначити ваше місцезнаходження. Спробуйте ще раз.",
   },
 };
