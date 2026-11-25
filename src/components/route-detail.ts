@@ -16,9 +16,8 @@ import "./dropdown.js";
 import type { MaptilerRoutingDropdown } from "./dropdown.js";
 import "./icons/caret-icon.js";
 import "./icons/detail-icon.js";
+import "./icons/download-icon.js";
 import "./icons/maneuver-icon.js";
-// @TODO stands in for the icon this button is to have
-import "./icons/trash-can-icon.js";
 
 @customElement("maptiler-routing-route-detail")
 export class MaptilerRoutingRouteDetail extends LitElement {
@@ -147,7 +146,7 @@ export class MaptilerRoutingRouteDetail extends LitElement {
               </div>
 
               <maptiler-routing-dropdown plain class="actions" label=${t("exportRoute", this.locale)}>
-                <maptiler-routing-trash-can-icon slot="trigger"></maptiler-routing-trash-can-icon>
+                <maptiler-routing-download-icon slot="trigger"></maptiler-routing-download-icon>
 
                 <maptiler-routing-button plain class="action" @click=${this.#handlePrintClick}>${t("printGuide", this.locale)}</maptiler-routing-button>
                 <maptiler-routing-button plain class="action" @click=${this.#handleGpxClick}>${t("downloadGpx", this.locale)}</maptiler-routing-button>

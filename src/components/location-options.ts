@@ -7,7 +7,8 @@ import type { Locale } from "../types.js";
 import styles from "./location-options.css?inline";
 
 import "./button.js";
-import "./icons/location-option-icon.js";
+import "./icons/my-location-icon.js";
+import "./icons/select-from-map-icon.js";
 
 /**
  * How it stands with where the device is: ready to be asked, being found, not found, refused by the browser - or
@@ -66,7 +67,7 @@ export class MaptilerRoutingLocationOptions extends LitElement {
         .ariaDisabled=${blocked ? "true" : null}
         @click=${this.#handleMyLocationClick}
       >
-        <maptiler-routing-location-option-icon slot="icon-start" type="my-location"></maptiler-routing-location-option-icon>
+        <maptiler-routing-my-location-icon slot="icon-start"></maptiler-routing-my-location-icon>
         <span class="option-text">
           <span class="option-label">${t("myLocation", this.locale)}</span>
           ${note ? html`<span class="option-note" aria-hidden="true">${t(note, this.locale)}</span>` : nothing}
@@ -84,7 +85,7 @@ export class MaptilerRoutingLocationOptions extends LitElement {
       ${this.canSelectFromMap
         ? html`
             <maptiler-routing-button plain class="option select-from-map" @click=${this.#handleSelectFromMapClick}>
-              <maptiler-routing-location-option-icon slot="icon-start" type="select-from-map"></maptiler-routing-location-option-icon>
+              <maptiler-routing-select-from-map-icon slot="icon-start"></maptiler-routing-select-from-map-icon>
               ${t("selectFromMap", this.locale)}
             </maptiler-routing-button>
           `

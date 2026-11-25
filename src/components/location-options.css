@@ -28,7 +28,8 @@
   text-align: left;
 }
 
-.option maptiler-routing-location-option-icon {
+.option maptiler-routing-my-location-icon,
+.option maptiler-routing-select-from-map-icon {
   --mt-routing-icon-color: var(--mt-routing-color-primary-gray);
 }
 
@@ -52,7 +53,7 @@
   cursor: default;
 }
 
-.my-location.blocked maptiler-routing-location-option-icon,
+.my-location.blocked maptiler-routing-my-location-icon,
 .my-location.blocked .option-label {
   opacity: 0.6;
 }

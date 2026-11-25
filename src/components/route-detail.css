@@ -31,7 +31,11 @@
   flex-shrink: 0;
   --mt-routing-button-padding: 0.5em;
   --mt-routing-button-color: var(--mt-routing-color-primary-gray);
-  --mt-routing-button-hover-color: var(--mt-routing-color-background-surface2-hover);
+  --mt-routing-button-hover-bg: var(--mt-routing-color-background-surface2-hover);
+}
+
+.actions maptiler-routing-download-icon {
+  --mt-routing-icon-color: var(--mt-routing-color-primary-dark);
 }
 
 .action {
@@ -39,6 +43,9 @@
   width: 100%;
   --mt-routing-button-border-radius: 0;
   --mt-routing-button-font-weight: 400;
+  --mt-routing-button-color: var(--mt-routing-color-primary-dark);
+  --mt-routing-button-hover-bg: var(--mt-routing-color-background-surface1-hover);
+  --mt-routing-button-padding: 0.6em 0.825em;
 }
 
 .action::part(button) {
@@ -49,7 +56,7 @@
   flex-shrink: 0;
   --mt-routing-button-padding: 0.5em;
   --mt-routing-button-color: var(--mt-routing-color-primary-gray);
-  --mt-routing-button-hover-color: var(--mt-routing-color-background-surface2-hover);
+  --mt-routing-button-hover-bg: var(--mt-routing-color-background-surface2-hover);
 }
 
 .heading {
