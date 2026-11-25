@@ -87,8 +87,10 @@ export type MaptilerRoutingControlOptions = MaptilerRoutingControlPlacement & {
   /**
    * Makes a PDF of a route, which the route in detail then offers to download alongside its other exports.
    *
-   * Called with the route when the download is asked for, and expected to resolve to the PDF itself, or to an
-   * address it can be downloaded from. The file is named `route.pdf` - except one at an address on another
+   * Called when the download is asked for, with the route and what goes with it: the name the route is
+   * exported under (the places it runs between, or their coordinates where they have no names), and the
+   * locale and distance unit the panel shows it in. Expected to resolve to the PDF itself, or to an address it
+   * can be downloaded from. The file is named `route.pdf` - except one at an address on another
    * origin, which is named, and downloaded rather than opened, only as its server says by `Content-Disposition`.
    *
    * Default: none - there is no PDF download.

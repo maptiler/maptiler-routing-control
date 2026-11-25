@@ -1,0 +1,119 @@
+/*
+ * Put on the page only while something is being printed, and taken off again afterwards, so that a page keeps
+ * the styles it had: what is here would otherwise be a standing rule about everything the page holds.
+ *
+ * A page may well have print styles of its own, for its own printout - shown again or hidden with `!important`,
+ * by selectors of any weight. These have to hold against all of them, which is what a layer of their own gives:
+ * an important declaration in a layer outweighs every one outside of layers, and the first layer declared
+ * outweighs those after it - this one being first, as it comes first in the document. Only how the page sets
+ * its text still reaches what is printed, as it reaches it on screen.
+ */
+@layer mt-routing-print {
+  /* Never on screen - the dialog opens over the page, which carries on looking as it did. */
+  .mt-routing-print {
+    /* Out of reach of rules meant for the page's own boxes, such as `body > div`. */
+    all: unset !important;
+    display: none !important;
+  }
+
+  @media print {
+    /*
+     * The page's own layout is for what it shows. A body laid out as a row or a grid would squeeze what is
+     * printed into a column, and one the height of the window that hides what overflows - as a page that is all
+     * map often has - would cut it off after the first sheet. Nor is what is printed to be set in columns, moved
+     * or held in the page's width.
+     */
+    html,
+    body {
+      display: block !important;
+      position: static !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      columns: auto !important;
+      transform: none !important;
+      page: auto !important;
+    }
+
+    /* The page steps aside for the one thing being printed, which is a child of the body and so left alone. */
+    body > *:not(.mt-routing-print),
+    html::before,
+    html::after,
+    body::before,
+    body::after {
+      display: none !important;
+    }
+
+    /* Shown even where the page hides all it holds, to show again only what it would print itself. */
+    .mt-routing-print,
+    .mt-routing-print * {
+      visibility: visible !important;
+    }
+
+    .mt-routing-print {
+      display: block !important;
+      font-size: 0.875rem !important;
+    }
+
+    /* The paper is whichever the dialog is set to, and nothing of the page's goes in its margins. */
+    @page {
+      size: auto !important;
+      margin: 1.5cm !important;
+
+      @top-left-corner {
+        content: none !important;
+      }
+      @top-left {
+        content: none !important;
+      }
+      @top-center {
+        content: none !important;
+      }
+      @top-right {
+        content: none !important;
+      }
+      @top-right-corner {
+        content: none !important;
+      }
+      @bottom-left-corner {
+        content: none !important;
+      }
+      @bottom-left {
+        content: none !important;
+      }
+      @bottom-center {
+        content: none !important;
+      }
+      @bottom-right {
+        content: none !important;
+      }
+      @bottom-right-corner {
+        content: none !important;
+      }
+      @left-top {
+        content: none !important;
+      }
+      @left-middle {
+        content: none !important;
+      }
+      @left-bottom {
+        content: none !important;
+      }
+      @right-top {
+        content: none !important;
+      }
+      @right-middle {
+        content: none !important;
+      }
+      @right-bottom {
+        content: none !important;
+      }
+    }
+  }
+}

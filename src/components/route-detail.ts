@@ -2,18 +2,23 @@ import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "
 import { customElement, property, query } from "lit/decorators.js";
 
 import { type RoutingRoute } from "@maptiler/sdk";
-import { formatDistance } from "../format.js";
+import { formatDistance, formatDuration } from "../format.js";
 import { localeConverter, t } from "../i18n/index.js";
 import type { CreatePdf, DistanceUnit, Locale, Position, Route } from "../types.js";
 import styles from "./route-detail.css?inline";
 
 import { downloadFile } from "../download.js";
 import { routeToGpx } from "../gpx.js";
+import { printIsolatedElement } from "../print.js";
+
 import "./button.js";
 import "./dropdown.js";
 import type { MaptilerRoutingDropdown } from "./dropdown.js";
 import "./icons/caret-icon.js";
+import "./icons/detail-icon.js";
 import "./icons/maneuver-icon.js";
+// @TODO stands in for the icon this button is to have
+import "./icons/trash-can-icon.js";
 
 @customElement("maptiler-routing-route-detail")
 export class MaptilerRoutingRouteDetail extends LitElement {
@@ -30,10 +35,14 @@ export class MaptilerRoutingRouteDetail extends LitElement {
   @property({ type: String }) name?: string;
 
   /**
-   * Makes a PDF of the route. When given, the export menu offers to download one, which it does once the PDF
-   * is ready. If making it fails, nothing is downloaded and the error is logged.
+   * Makes a PDF of the route, told what the route is called and the locale and distance unit it is shown in.
+   * When given, the export menu offers to download one, which it does once the PDF is ready. If making it
+   * fails, nothing is downloaded and the error is logged.
    */
   @property({ attribute: false }) createPdf?: CreatePdf;
+
+  /** Whether this is the copy being printed rather than the one on the page. */
+  @property({ type: Boolean, reflect: true }) printing: boolean = false;
 
   @query(".actions") private actions?: MaptilerRoutingDropdown;
 
@@ -58,12 +67,32 @@ export class MaptilerRoutingRouteDetail extends LitElement {
     return start && end ? `${describe(start)} – ${describe(end)}` : undefined;
   }
 
+  /** What an export calls the route, so that every file made of it goes by the same name. */
+  #getExportName(route: Route): string {
+    return this.name ?? this.#getNameFromGeometry(route) ?? t("routeOverview", this.locale);
+  }
+
+  #handlePrintClick() {
+    this.#closeActions();
+
+    if (!this.route) return;
+
+    const copy = this.ownerDocument.createElement("maptiler-routing-route-detail");
+    copy.route = this.route;
+    copy.distanceUnit = this.distanceUnit;
+    copy.locale = this.locale;
+    copy.name = this.name;
+    copy.printing = true;
+
+    void printIsolatedElement(copy, this.ownerDocument);
+  }
+
   #handleGpxClick() {
     this.#closeActions();
 
     if (!this.route) return;
 
-    const routeName = this.name ?? this.#getNameFromGeometry(this.route) ?? t("routeOverview", this.locale);
+    const routeName = this.#getExportName(this.route);
 
     downloadFile(new Blob([routeToGpx(this.route, { routeName })], { type: "application/gpx+xml" }), "route.gpx", this.ownerDocument);
   }
@@ -76,7 +105,9 @@ export class MaptilerRoutingRouteDetail extends LitElement {
 
   async #downloadPdf(route: Route, createPdf: CreatePdf) {
     try {
-      downloadFile(await createPdf(route), "route.pdf", this.ownerDocument);
+      const pdf = await createPdf(route, { name: this.#getExportName(route), locale: this.locale, distanceUnit: this.distanceUnit });
+
+      downloadFile(pdf, "route.pdf", this.ownerDocument);
     } catch (err: unknown) {
       console.error("[@maptiler/routing-control] Error when creating a PDF of the route:", err);
     }
@@ -90,21 +121,42 @@ export class MaptilerRoutingRouteDetail extends LitElement {
 
     /* eslint-disable @typescript-eslint/unbound-method */
     return html`
-      <div class="header-row">
-        <div class="header">
-          <maptiler-routing-button plain class="back-button" aria-label=${t("backToResults", this.locale)} @click=${this.#handleBackClick}>
-            <maptiler-routing-caret-icon type="left"></maptiler-routing-caret-icon>
-          </maptiler-routing-button>
-          <h2 class="heading">${t("routeOverview", this.locale)}</h2>
-        </div>
+      ${this.printing
+        ? html`
+            <div class="print-header">
+              <h2 class="heading">${this.#getExportName(this.route)}</h2>
+              <div class="print-summary">
+                <div class="print-summary-item">
+                  <maptiler-routing-detail-icon type="clock"></maptiler-routing-detail-icon>
+                  ${formatDuration(this.route.summary.totalTime, this.locale)}
+                </div>
+                <div class="print-summary-item">
+                  <maptiler-routing-detail-icon type="route"></maptiler-routing-detail-icon>
+                  ${formatDistance(this.route.summary.totalLength, this.distanceUnit, this.locale)}
+                </div>
+              </div>
+            </div>
+          `
+        : html`
+            <div class="header-row">
+              <div class="header">
+                <maptiler-routing-button plain class="back-button" aria-label=${t("backToResults", this.locale)} @click=${this.#handleBackClick}>
+                  <maptiler-routing-caret-icon type="left"></maptiler-routing-caret-icon>
+                </maptiler-routing-button>
+                <h2 class="heading">${t("routeOverview", this.locale)}</h2>
+              </div>
 
-        <maptiler-routing-dropdown plain class="actions" label=${t("exportRoute", this.locale)}>
-          <maptiler-routing-button plain class="action" @click=${this.#handleGpxClick}>${t("downloadGpx", this.locale)}</maptiler-routing-button>
-          ${this.createPdf
-            ? html`<maptiler-routing-button plain class="action" @click=${this.#handlePdfClick}>${t("downloadPdf", this.locale)}</maptiler-routing-button>`
-            : nothing}
-        </maptiler-routing-dropdown>
-      </div>
+              <maptiler-routing-dropdown plain class="actions" label=${t("exportRoute", this.locale)}>
+                <maptiler-routing-trash-can-icon slot="trigger"></maptiler-routing-trash-can-icon>
+
+                <maptiler-routing-button plain class="action" @click=${this.#handlePrintClick}>${t("printGuide", this.locale)}</maptiler-routing-button>
+                <maptiler-routing-button plain class="action" @click=${this.#handleGpxClick}>${t("downloadGpx", this.locale)}</maptiler-routing-button>
+                ${this.createPdf
+                  ? html`<maptiler-routing-button plain class="action" @click=${this.#handlePdfClick}>${t("downloadPdf", this.locale)}</maptiler-routing-button>`
+                  : nothing}
+              </maptiler-routing-dropdown>
+            </div>
+          `}
 
       <div class="steps">
         ${steps.map(

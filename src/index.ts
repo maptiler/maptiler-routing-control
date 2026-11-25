@@ -34,4 +34,5 @@ export * from "./download.js";
 export * from "./format.js";
 export * from "./gpx.js";
 export * from "./i18n/index.js";
+export * from "./print.js";
 export * from "./types.js";
