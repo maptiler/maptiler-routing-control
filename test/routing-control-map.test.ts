@@ -56,6 +56,21 @@ describe("what the control puts on the map", () => {
     });
   });
 
+  describe("options set back to undefined", () => {
+    const router = () => element as MaptilerRoutingRouter;
+
+    it("go back to their defaults on the panel, as if never set", () => {
+      control.setOptions({ distanceUnit: "mi", locale: "de", profileDisplayMode: "icon", profiles: ["car"] });
+
+      expect([router().distanceUnit, router().locale, router().profileDisplayMode, router().profiles]).toEqual(["mi", "de", "icon", ["car"]]);
+
+      control.setOptions({ distanceUnit: undefined, locale: undefined, profileDisplayMode: undefined, profiles: undefined });
+
+      // The language is the map's, and the unit is the one that language reads distances in.
+      expect([router().distanceUnit, router().locale, router().profileDisplayMode, router().profiles]).toEqual(["km", "en", "both", ["car", "truck", "bicycle", "pedestrian"]]);
+    });
+  });
+
   describe("markers", () => {
     it("puts one on each place as it is picked, before any route is found", () => {
       pick(undefined, { lon: 14.6, lat: 50.3 });

@@ -13,8 +13,9 @@ import {
 } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
 import { formatDuration } from "../format.js";
-import { t } from "../i18n/index.js";
+import { DEFAULT_LOCALE, t } from "../i18n/index.js";
 import { getLabelPositions } from "../label-position.js";
+import { ALL_PROFILES } from "../profiles.js";
 import type { ExtendedLocale, Location, MarkerStyle, Route } from "../types.js";
 import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.js";
 import type { MaptilerRoutingControlOptions } from "./routing-control-options.js";
@@ -329,12 +330,10 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
     this.#element.apiKey = apiKey;
     this.#element.session = session;
-
-    // @TODO prefer removing if (x !== undefined) so it can be properly unset where possible
-    if (distanceUnit !== undefined) this.#element.distanceUnit = distanceUnit;
-    if (locale !== undefined) this.#element.locale = locale;
-    if (profileDisplayMode !== undefined) this.#element.profileDisplayMode = profileDisplayMode;
-    if (profiles !== undefined) this.#element.profiles = profiles;
+    this.#element.distanceUnit = distanceUnit;
+    this.#element.locale = locale ?? (this.#map?.getSdkConfig().primaryLanguage.code as ExtendedLocale | null | undefined) ?? DEFAULT_LOCALE;
+    this.#element.profileDisplayMode = profileDisplayMode ?? "both";
+    this.#element.profiles = profiles ?? [...ALL_PROFILES];
     this.#element.createPdf = createPdf;
   }
 

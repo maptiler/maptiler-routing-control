@@ -62,7 +62,7 @@ export class MaptilerRoutingRouter extends LitElement {
   get distanceUnit(): DistanceUnit {
     return this.#distanceUnit ?? resolveDistanceUnit(this.locale);
   }
-  set distanceUnit(value: DistanceUnit) {
+  set distanceUnit(value: DistanceUnit | undefined) {
     this.#distanceUnit = value;
   }
   @property({ converter: localeConverter }) locale: Locale = DEFAULT_LOCALE;
