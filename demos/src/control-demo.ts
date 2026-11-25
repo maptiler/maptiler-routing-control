@@ -1,10 +1,10 @@
 import { MapStyle, Map as SDKMap, config } from "@maptiler/sdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
-import type { MaptilerRoutingControlOptions } from "../../src/controls/routing-control-options.ts";
-import { MaptilerRoutingControl } from "../../src/controls/routing-control.ts";
+import { MaptilerRoutingControl } from "../../src/controls/routing-control";
+import type { MaptilerRoutingControlOptions } from "../../src/controls/routing-control-options";
 import "../../src/style.css";
 
-import { getApiKey } from "./demo-utils.ts";
+import { getApiKey } from "./demo-utils";
 
 /**
  * Everything the placement demos have in common: a map, a routing control on it, and the control's events on

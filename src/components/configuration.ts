@@ -4,11 +4,11 @@ import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 
-import "@maptiler/geocoding-control";
-import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control";
+import "@maptiler/geocoding-control/maptilersdk";
+import type { Feature, MaptilerGeocoderEvent } from "@maptiler/geocoding-control/maptilersdk";
 import { Map as SDKMap, config } from "@maptiler/sdk";
-import { localeConverter, t, type Translations } from "../i18n/index.ts";
-import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
+import { localeConverter, t, type Translations } from "../i18n/index.js";
+import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.js";
 import type {
   Avoidances,
   BicycleOptions,
@@ -21,23 +21,23 @@ import type {
   ProfileSelection,
   SimpleLocale,
   TruckOptions,
-} from "../types.ts";
+} from "../types.js";
 import styles from "./configuration.css?inline";
 
-import "./button-set.ts";
-import "./button.ts";
-import "./departure-time.ts";
-import "./dropdown.ts";
-import "./icons/add-icon.ts";
-import "./icons/caret-icon.ts";
-import "./icons/clear-icon.ts";
-import "./icons/hamburger-icon.ts";
-import "./icons/pin-icon.ts";
-import "./icons/profile-icon.ts";
-import "./icons/trash-can-icon.ts";
-import "./number-input.ts";
-import "./select.ts";
-import "./toggle.ts";
+import "./button-set.js";
+import "./button.js";
+import "./departure-time.js";
+import "./dropdown.js";
+import "./icons/add-icon.js";
+import "./icons/caret-icon.js";
+import "./icons/clear-icon.js";
+import "./icons/hamburger-icon.js";
+import "./icons/pin-icon.js";
+import "./icons/profile-icon.js";
+import "./icons/trash-can-icon.js";
+import "./number-input.js";
+import "./select.js";
+import "./toggle.js";
 
 const PROFILE_LABEL_KEYS: Record<Profile, keyof Translations> = {
   car: "profileCar",

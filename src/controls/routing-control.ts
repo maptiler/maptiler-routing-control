@@ -1,16 +1,16 @@
 import { Evented, getAdaptiveColorsForStyle, helpers, Marker, math, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
 import { name, version } from "../../package.json";
-import { formatDuration } from "../format.ts";
-import { t } from "../i18n/index.ts";
-import type { ExtendedLocale, Location, MarkerStyle, Position, Route } from "../types.ts";
-import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.ts";
-import type { MaptilerRoutingControlOptions } from "./routing-control-options.ts";
+import { formatDuration } from "../format.js";
+import { t } from "../i18n/index.js";
+import type { ExtendedLocale, Location, MarkerStyle, Position, Route } from "../types.js";
+import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.js";
+import type { MaptilerRoutingControlOptions } from "./routing-control-options.js";
 
-import "../components/icons/toggle-icon.ts";
-import type { MaptilerRoutingToggleIconElement } from "../components/icons/toggle-icon.ts";
-import "../components/route-label.ts";
-import "../components/router.ts";
-import type { MaptilerRoutingRouter } from "../components/router.ts";
+import "../components/icons/toggle-icon.js";
+import type { MaptilerRoutingToggleIconElement } from "../components/icons/toggle-icon.js";
+import "../components/route-label.js";
+import "../components/router.js";
+import type { MaptilerRoutingRouter } from "../components/router.js";
 
 /**
  * The alternates are a separate source and layer rather than one source styled per feature, because the polyline
@@ -164,6 +164,13 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     this.#map = map;
 
     this.#map.telemetry.registerModule(name, version);
+
+    if (!customElements.get("maptiler-geocoder")) {
+      // only UMD can reach this, other builds always have it or fail earlier when importing
+      console.warn(
+        "[@maptiler/routing-control] MapTiler Geocoding control is not loaded, so places cannot be searched for. Load the maptilersdk.umd.js build of MapTiler Geocoding control (v4) before adding the routing control to the map.",
+      );
+    }
 
     const options = this.getOptions();
     const { primaryLanguage, apiKey } = map.getSdkConfig();

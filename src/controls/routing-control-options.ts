@@ -1,4 +1,4 @@
-import type { CreatePdf, DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.ts";
+import type { CreatePdf, DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.js";
 
 /**
  * Where the control puts its panel. Settled when the control is added to a map - changing it afterwards has no

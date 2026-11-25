@@ -2,19 +2,18 @@ import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "
 import { customElement, property, query } from "lit/decorators.js";
 
 import { type RoutingRoute } from "@maptiler/sdk";
-import { formatDistance } from "../format.ts";
-import { localeConverter, t } from "../i18n/index.ts";
-import type { CreatePdf, DistanceUnit, Locale, Position, Route } from "../types.ts";
+import { formatDistance } from "../format.js";
+import { localeConverter, t } from "../i18n/index.js";
+import type { CreatePdf, DistanceUnit, Locale, Position, Route } from "../types.js";
 import styles from "./route-detail.css?inline";
 
-import { downloadFile } from "../download.ts";
-import { routeToGpx } from "../gpx.ts";
-
-import "./button.ts";
-import "./dropdown.ts";
-import type { MaptilerRoutingDropdown } from "./dropdown.ts";
-import "./icons/caret-icon.ts";
-import "./icons/maneuver-icon.ts";
+import { downloadFile } from "../download.js";
+import { routeToGpx } from "../gpx.js";
+import "./button.js";
+import "./dropdown.js";
+import type { MaptilerRoutingDropdown } from "./dropdown.js";
+import "./icons/caret-icon.js";
+import "./icons/maneuver-icon.js";
 
 @customElement("maptiler-routing-route-detail")
 export class MaptilerRoutingRouteDetail extends LitElement {

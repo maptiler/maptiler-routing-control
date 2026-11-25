@@ -1,4 +1,4 @@
-import type { SimpleLocale } from "../types.ts";
+import type { SimpleLocale } from "../types.js";
 
 export interface Translations {
   profileCar: string;

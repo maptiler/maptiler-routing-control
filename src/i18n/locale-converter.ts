@@ -1,4 +1,4 @@
-import type { Locale } from "../types.ts";
+import type { Locale } from "../types.js";
 
 export const DEFAULT_LOCALE: Locale = ["en-150", "en-DE", "en-GB", "en"];
 

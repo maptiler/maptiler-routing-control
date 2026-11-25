@@ -1,4 +1,4 @@
-import type { DistanceUnit, Locale } from "./types.ts";
+import type { DistanceUnit, Locale } from "./types.js";
 
 const FEET_PER_MILE = 5280;
 const METERS_PER_KILOMETER = 1000;

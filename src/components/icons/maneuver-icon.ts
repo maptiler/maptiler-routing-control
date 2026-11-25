@@ -2,7 +2,7 @@ import { LitElement, css, svg, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { choose } from "lit/directives/choose.js";
 
-import type { ManeuverType } from "../../types.ts";
+import type { ManeuverType } from "../../types.js";
 
 @customElement("maptiler-routing-maneuver-icon")
 export class MaptilerRoutingManeuverIconElement extends LitElement {

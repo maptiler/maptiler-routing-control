@@ -3,17 +3,17 @@ import { customElement, property, state } from "lit/decorators.js";
 import { cache } from "lit/directives/cache.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
-import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.ts";
-import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
-import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
+import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.js";
+import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.js";
+import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, Profile, ProfileDisplayMode, SimpleLocale } from "../types.js";
 import styles from "./router.css?inline";
 
-import "./configuration.ts";
-import { DEFAULT_LOCATIONS, type MaptilerRoutingConfiguration } from "./configuration.ts";
-import "./error.ts";
-import "./route-detail.ts";
-import "./route-tile.ts";
-import "./skeleton.ts";
+import "./configuration.js";
+import { DEFAULT_LOCATIONS, type MaptilerRoutingConfiguration } from "./configuration.js";
+import "./error.js";
+import "./route-detail.js";
+import "./route-tile.js";
+import "./skeleton.js";
 
 export declare namespace MaptilerRoutingRouter {
   export interface RoutesChange {

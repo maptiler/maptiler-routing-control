@@ -1,4 +1,4 @@
-import type { Feature } from "@maptiler/geocoding-control";
+import type { Feature } from "@maptiler/geocoding-control/maptilersdk";
 import { beforeEach, describe, expect, it } from "vitest";
 import "../src/components/configuration";
 import type { MaptilerRoutingConfiguration } from "../src/components/configuration";

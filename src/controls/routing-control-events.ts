@@ -1,5 +1,5 @@
-import type { Location, Route } from "../types.ts";
-import type { MaptilerRoutingControl } from "./routing-control.ts";
+import type { Location, Route } from "../types.js";
+import type { MaptilerRoutingControl } from "./routing-control.js";
 
 /**
  * Shape of an event fired by the control, with the properties passed to `fire(type, properties)` merged in.

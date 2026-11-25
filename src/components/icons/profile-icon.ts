@@ -2,7 +2,7 @@ import { LitElement, css, svg, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { choose } from "lit/directives/choose.js";
 
-import type { Profile } from "../../types.ts";
+import type { Profile } from "../../types.js";
 
 @customElement("maptiler-routing-profile-icon")
 export class MaptilerRoutingProfileIconElement extends LitElement {

@@ -2,13 +2,13 @@ import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "
 import { customElement, property } from "lit/decorators.js";
 
 import { type RoutingRoute } from "@maptiler/sdk";
-import { formatDistance, formatDuration, formatTime } from "../format.ts";
-import { localeConverter, t } from "../i18n/index.ts";
-import type { DistanceUnit, Locale, Profile } from "../types.ts";
+import { formatDistance, formatDuration, formatTime } from "../format.js";
+import { localeConverter, t } from "../i18n/index.js";
+import type { DistanceUnit, Locale, Profile } from "../types.js";
 import styles from "./route-tile.css?inline";
 
-import "./button.ts";
-import "./icons/detail-icon.ts";
+import "./button.js";
+import "./icons/detail-icon.js";
 
 @customElement("maptiler-routing-route-tile")
 export class MaptilerRoutingRouteTile extends LitElement {
