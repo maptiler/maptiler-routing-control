@@ -1,5 +1,5 @@
-import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { LitElement, css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
+import { customElement, property, query, state } from "lit/decorators.js";
 
 import "./button.js";
 import styles from "./dropdown.css?inline";
@@ -14,11 +14,12 @@ export class MaptilerRoutingDropdown extends LitElement {
   @property({ type: String }) label: string = "";
   @property({ type: Boolean, reflect: true }) open: boolean = false;
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
-  @property({ type: Boolean, reflect: true, attribute: "left-aligned" }) leftAligned: boolean = false;
   @property({ type: Boolean, reflect: true }) plain: boolean = false;
 
   /** Whether something was given to open the dropdown with, in which case the label and caret stand down. */
   @state() hasTrigger: boolean = false;
+
+  @query(".dropdown-content") private content?: HTMLElement;
 
   constructor() {
     super();
@@ -34,6 +35,29 @@ export class MaptilerRoutingDropdown extends LitElement {
 
   #handleTriggerSlotChange(event: Event) {
     this.hasTrigger = (event.target as HTMLSlotElement).assignedElements().length > 0;
+  }
+
+  /**
+   * The content hangs from the button's right side, and so can reach past the left edge of what the dropdown is
+   * shown in - such as the routing panel, which cuts off whatever is past its edges. There it hangs from the left.
+   */
+  protected updated(changedProperties: PropertyValues<this>) {
+    if (!changedProperties.has("open") || !this.open || !this.content) return;
+
+    this.content.classList.remove("left-aligned");
+
+    const { left } = this.content.getBoundingClientRect();
+
+    if (left < this.#getBounds().left) this.content.classList.add("left-aligned");
+  }
+
+  /** The component the dropdown is in that cuts off what is past its edges, or else the page. */
+  #getBounds(): DOMRect {
+    for (let root = this.getRootNode(); root instanceof ShadowRoot; root = root.host.getRootNode()) {
+      if (getComputedStyle(root.host).overflowX !== "visible") return root.host.getBoundingClientRect();
+    }
+
+    return document.documentElement.getBoundingClientRect();
   }
 
   #handleFocusOut(e: FocusEvent) {

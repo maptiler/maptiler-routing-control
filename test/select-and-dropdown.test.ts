@@ -99,4 +99,37 @@ describe("maptiler-routing-dropdown", () => {
 
     expect(element.open).toBe(true);
   });
+
+  describe("in a component that cuts off what is past its edges", () => {
+    /** A component such as the routing panel, 300px wide, with the dropdown on the side given. */
+    const openIn = async (side: "left" | "right") => {
+      unmountAll();
+      document.body.innerHTML = `<div style="overflow: hidden; width: 300px; margin-left: 40px"></div>`;
+      const host = document.body.firstElementChild as HTMLElement;
+      const dropdown = document.createElement("maptiler-routing-dropdown");
+      dropdown.label = "Now";
+      dropdown.append(Object.assign(document.createElement("div"), { style: "width: 200px; height: 20px" }));
+      host.attachShadow({ mode: "open" }).append(Object.assign(document.createElement("div"), { style: `text-align: ${side}` }));
+      host.shadowRoot?.firstElementChild?.append(dropdown);
+      await settle(dropdown);
+
+      dropdown.open = true;
+      await settle(dropdown);
+
+      return { button: $(dropdown, ".trigger-button").getBoundingClientRect(), content: $(dropdown, ".dropdown-content").getBoundingClientRect() };
+    };
+
+    it("hangs from the button's right side where there is room for it", async () => {
+      const { button, content } = await openIn("right");
+
+      expect(content.right).toBe(button.right);
+    });
+
+    // From the button's right side, at the left of the component, it would reach out on the left.
+    it("hangs from its left side where it would be cut off", async () => {
+      const { button, content } = await openIn("left");
+
+      expect(content.left).toBe(button.left);
+    });
+  });
 });
