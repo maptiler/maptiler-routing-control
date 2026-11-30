@@ -1,6 +1,7 @@
+import type { Feature, MaptilerGeocoderElement } from "@maptiler/geocoding-control/maptilersdk";
 import { beforeEach, describe, expect, it } from "vitest";
-import "../src/components/configuration";
 import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
+import { DEFAULT_GEOCODING_TYPES } from "../src/components/configuration";
 import { $$, mount, settle, text, unmountAll } from "./support/dom";
 
 describe("maptiler-routing-configuration", () => {
@@ -42,6 +43,24 @@ describe("maptiler-routing-configuration", () => {
       expect(last()?.locations).toEqual([
         { lon: 14.4, lat: 50.1 },
         { lon: 14.6, lat: 50.3 },
+      ]);
+    });
+
+    it("reports what each place is called, but sends the API coordinates only", async () => {
+      element.updateLocation(element.locations[0].id, { center: [15, 50], text: "Votelež" } as Feature);
+      element.updateLocation(element.locations[1].id, { center: [40, 140], text: "大潟村" } as Feature);
+      await settle(element);
+
+      const change = reported.filter(({ type }) => type === "configchange").at(-1)?.detail;
+      const valid = reported.filter(({ type }) => type === "configvalid").at(-1)?.detail;
+
+      expect(change?.locations).toEqual([
+        { lon: 15, lat: 50, name: "Votelež" },
+        { lon: 40, lat: 140, name: "大潟村" },
+      ]);
+      expect(valid?.locations).toEqual([
+        { lon: 15, lat: 50, name: "Votelež" },
+        { lon: 40, lat: 140, name: "大潟村" },
       ]);
     });
 
@@ -95,6 +114,33 @@ describe("maptiler-routing-configuration", () => {
 
       expect(last()?.locations).toEqual([undefined, { lon: 1, lat: 1 }, undefined]);
       expect(text(element, '[role="status"]')).toBe("Moved to position 2 of 3");
+      expect($$(element, ".hamburger-icon-button")[1]).toBe(firstHandle);
+      expect(element.shadowRoot?.activeElement).toBe(firstHandle);
+    });
+  });
+
+  describe("the kinds of place looked among", () => {
+    const geocoder = () => $$<MaptilerGeocoderElement>(element, "maptiler-geocoder")[0];
+
+    it("are the same for a search by name and for a point, countries and regions among them", () => {
+      expect(geocoder().types).toEqual(DEFAULT_GEOCODING_TYPES);
+      expect(geocoder().reverseGeocodingTypes).toEqual(DEFAULT_GEOCODING_TYPES);
+      expect(DEFAULT_GEOCODING_TYPES).toEqual(expect.arrayContaining(["country", "region", "municipality", "address", "poi"]));
+      expect(DEFAULT_GEOCODING_TYPES).not.toContain("joint_municipality");
+    });
+
+    it("are those it is told, a point going by those of a search unless told otherwise", async () => {
+      element.geocodingTypes = ["municipality", "address"];
+      await settle(element);
+
+      expect(geocoder().types).toEqual(["municipality", "address"]);
+      expect(geocoder().reverseGeocodingTypes).toEqual(["municipality", "address"]);
+
+      element.reverseGeocodingTypes = ["poi"];
+      await settle(element);
+
+      expect(geocoder().types).toEqual(["municipality", "address"]);
+      expect(geocoder().reverseGeocodingTypes).toEqual(["poi"]);
     });
   });
 

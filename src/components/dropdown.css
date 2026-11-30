@@ -47,8 +47,7 @@
   display: block;
 }
 
-:host([leftAligned]) .dropdown-content,
-:host([left-aligned]) .dropdown-content {
+.dropdown-content.left-aligned {
   right: unset;
   left: 0;
 }

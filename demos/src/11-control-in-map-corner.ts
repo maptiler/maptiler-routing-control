@@ -1,3 +1,3 @@
-import { createControlDemo } from "./control-demo.ts";
+import { createControlDemo } from "./control-demo";
 
 createControlDemo({ placement: "control" });

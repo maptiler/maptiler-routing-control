@@ -32,6 +32,7 @@ function respond(body: unknown, status = 200): Response {
  */
 export function stubRouting(routes: Route[], { defer = false } = {}) {
   const requests: Array<RequestInit | undefined> = [];
+  const urls: URL[] = [];
   let release: () => void = () => {
     // replaced below, once the promise hands over the way to settle it
   };
@@ -39,8 +40,9 @@ export function stubRouting(routes: Route[], { defer = false } = {}) {
     release = resolve;
   });
 
-  const restore = replaceFetch((async (_input: RequestInfo | URL, init?: RequestInit) => {
+  const restore = replaceFetch((async (input: RequestInfo | URL, init?: RequestInit) => {
     requests.push(init);
+    urls.push(new URL(input instanceof Request ? input.url : input));
 
     if (defer) await released;
 
@@ -49,6 +51,7 @@ export function stubRouting(routes: Route[], { defer = false } = {}) {
 
   return {
     requests,
+    urls,
     release: () => {
       release();
     },

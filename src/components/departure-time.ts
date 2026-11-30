@@ -1,13 +1,13 @@
 import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import { formatDate, formatDateTime, formatTime } from "../format.ts";
-import { localeConverter, t } from "../i18n/index.ts";
-import type { Locale } from "../types.ts";
+import { formatDate, formatDateTime, formatTime } from "../format.js";
+import { localeConverter, t } from "../i18n/index.js";
+import type { Locale } from "../types.js";
 import styles from "./departure-time.css?inline";
 
-import "./button.ts";
-import "./icons/detail-icon.ts";
+import "./button.js";
+import "./icons/detail-icon.js";
 
 type Prop = keyof MaptilerRoutingDepartureTime;
 
@@ -18,7 +18,7 @@ export class MaptilerRoutingDepartureTime extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: Object }) departureTime?: Date;
+  @property({ attribute: false }) departureTime?: Date;
   @property({ converter: localeConverter }) locale?: Locale;
 
   /** Helps to trigger logic only after this instance gets fully initialized */

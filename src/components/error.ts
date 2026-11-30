@@ -1,11 +1,11 @@
 import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import { localeConverter, t, type Translations } from "../i18n/index.ts";
-import type { ApiErrorCode, Locale } from "../types.ts";
+import { localeConverter, t, type Translations } from "../i18n/index.js";
+import type { ApiErrorCode, Locale } from "../types.js";
 import styles from "./error.css?inline";
 
-import "./icons/route-error-icon.ts";
+import "./icons/route-error-icon.js";
 
 type ErrorText = { heading: keyof Translations; note: keyof Translations };
 

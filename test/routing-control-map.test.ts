@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { getAdaptiveColorsForStyle, type Marker } from "@maptiler/sdk";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MaptilerRoutingRouteLabel } from "../src/components/route-label";
+import type { MaptilerRoutingRouter } from "../src/components/router";
 import { MaptilerRoutingControl } from "../src/controls/routing-control";
 import type { Location, Route } from "../src/types";
 import { tick, unmountAll } from "./support/dom";
-import { createRoutes } from "./support/fixtures";
+import { createLeg, createRoute, createRoutes } from "./support/fixtures";
 import { createMapStub, type MapStub } from "./support/map-stub";
 
 describe("what the control puts on the map", () => {
@@ -31,6 +32,82 @@ describe("what the control puts on the map", () => {
   afterEach(() => {
     control.onRemove();
     stub.remove();
+  });
+
+  describe("the key and the session", () => {
+    it("hands the panel the map's key where it was given none, and leaves the session to the SDK", () => {
+      expect((element as MaptilerRoutingRouter).apiKey).toBe("test-key");
+      expect((element as MaptilerRoutingRouter).session).toBeUndefined();
+    });
+
+    it("hands it the key and the session it was given", () => {
+      const own = new MaptilerRoutingControl({ placement: "control", apiKey: "own-key", session: false });
+      const router = own.onAdd(stub.map).querySelector("maptiler-routing-router")!;
+
+      expect([router.apiKey, router.session]).toEqual(["own-key", false]);
+      own.onRemove();
+    });
+
+    it("hands them on again when they change", () => {
+      control.setOptions({ apiKey: "other-key", session: true });
+
+      expect((element as MaptilerRoutingRouter).apiKey).toBe("other-key");
+      expect((element as MaptilerRoutingRouter).session).toBe(true);
+    });
+  });
+
+  describe("what the panel tells the page", () => {
+    it("is passed on: the asking for routes, a failure, and the directions opening and closing", () => {
+      const [route] = createRoutes();
+      const request = { profile: "car", locations: [] };
+      const heard: unknown[] = [];
+
+      for (const type of ["routesrequest", "routeserror", "directionsopen", "directionsclose"] as const) {
+        control.on(type, (event) => heard.push(event));
+      }
+
+      report("routesrequest", { request });
+      report("routeserror", { code: "MT_NETWORK_ERROR", message: "Failed to fetch" });
+      report("directionsopen", { route });
+      report("directionsclose", undefined);
+
+      // Each one also carries the control as its target.
+      expect(heard).toMatchObject([
+        { type: "routesrequest", request, target: control },
+        { type: "routeserror", code: "MT_NETWORK_ERROR", message: "Failed to fetch" },
+        { type: "directionsopen", route },
+        { type: "directionsclose" },
+      ]);
+    });
+  });
+
+  describe("the kinds of place", () => {
+    it("hands the panel those to look among, and takes them back when unset", () => {
+      const router = element as MaptilerRoutingRouter;
+
+      control.setOptions({ geocodingTypes: ["address"], reverseGeocodingTypes: ["poi"] });
+
+      expect([router.geocodingTypes, router.reverseGeocodingTypes]).toEqual([["address"], ["poi"]]);
+
+      control.setOptions({ geocodingTypes: undefined, reverseGeocodingTypes: undefined });
+
+      expect([router.geocodingTypes, router.reverseGeocodingTypes]).toEqual([undefined, undefined]);
+    });
+  });
+
+  describe("options set back to undefined", () => {
+    const router = () => element as MaptilerRoutingRouter;
+
+    it("go back to their defaults on the panel, as if never set", () => {
+      control.setOptions({ distanceUnit: "mi", locale: "de", profileDisplayMode: "icon", profiles: ["car"] });
+
+      expect([router().distanceUnit, router().locale, router().profileDisplayMode, router().profiles]).toEqual(["mi", "de", "icon", ["car"]]);
+
+      control.setOptions({ distanceUnit: undefined, locale: undefined, profileDisplayMode: undefined, profiles: undefined });
+
+      // The language is the map's, and the unit is the one that language reads distances in.
+      expect([router().distanceUnit, router().locale, router().profileDisplayMode, router().profiles]).toEqual(["km", "en", "both", ["car", "truck", "bicycle", "pedestrian"]]);
+    });
   });
 
   describe("markers", () => {
@@ -85,7 +162,8 @@ describe("what the control puts on the map", () => {
         ? (element as MaptilerRoutingRouteLabel)
         : element.querySelector<MaptilerRoutingRouteLabel>("maptiler-routing-route-label");
     };
-    const labels = () => stub.markers.filter((marker) => labelOf(marker));
+    const labels = () => stub.markers.filter((marker) => labelOf(marker) && marker.getElement().isConnected);
+    const labelFor = (time: string) => labels().find((marker) => labelOf(marker)!.label === time)!;
 
     it("gives every route one, saying how long it takes", () => {
       found(createRoutes());
@@ -107,7 +185,7 @@ describe("what the control puts on the map", () => {
       found(routes);
       chose(routes[1]);
 
-      expect(labels()[0].getInnerColor()).toBe("#123456");
+      expect(labelFor("30m").getInnerColor()).toBe("#123456");
     });
 
     it("falls back to the route's own colour for the others where the page names none", () => {
@@ -117,7 +195,7 @@ describe("what the control puts on the map", () => {
       chose(routes[1]);
 
       // Nothing is set on the panel here, as on a page that loads none of our styles.
-      expect(labels()[0].getInnerColor()).toBe(getAdaptiveColorsForStyle("streets").innerColor);
+      expect(labelFor("30m").getInnerColor()).toBe(getAdaptiveColorsForStyle("streets").innerColor);
     });
 
     it("leaves the chosen one's colour unset, for the SDK to take from the style", () => {
@@ -127,18 +205,83 @@ describe("what the control puts on the map", () => {
       found(routes);
       chose(routes[1]);
 
-      expect(labels()[1].getInnerColor()).not.toBe("#123456");
+      expect(labelFor("35m").getInnerColor()).not.toBe("#123456");
     });
 
-    it("recolours rather than rebuilds when the choice changes", () => {
+    it("puts each where its route goes its own way, rather than the middle the routes share", () => {
+      const parting = (side: 1 | -1) =>
+        createRoute({
+          legs: [
+            createLeg({
+              geometry: [
+                [14.0, 50.0],
+                [14.55, 50.0],
+                [14.6, 50.0 + side * 0.03],
+                [14.65, 50.0 + side * 0.03],
+                [14.7, 50.0],
+                [15.0, 50.0],
+              ],
+            }),
+          ],
+        });
+
+      found([parting(-1), parting(1)]);
+
+      const [south, north] = labels().map((marker) => marker.getLngLat());
+
+      expect(south.lat).toBeLessThan(49.98);
+      expect(north.lat).toBeGreaterThan(50.02);
+    });
+
+    // Routes alike all the way have nowhere to put them apart, so that is left to the map, which draws them apart
+    // as it zooms in.
+    it("has the others give way where they still meet the chosen one's, which stands", () => {
       const routes = createRoutes();
 
       found(routes);
-      const before = labels();
+      chose(routes[1]);
+
+      expect(["30m", "35m", "40m"].map((time) => labelFor(time).options.collisionBehaviour)).toEqual(["hide-by-priority", "always-show", "hide-by-priority"]);
+      expect(["30m", "35m", "40m"].map((time) => labelFor(time).getPriority())).toEqual([1, 2, 1]);
+    });
+
+    it("has the newly chosen one stand instead, keeping the attention on it when it was the one pressed", () => {
+      const routes = createRoutes();
+
+      found(routes);
+      chose(routes[0]);
+      labelOf(labelFor("40m"))!.focus();
 
       chose(routes[2]);
 
-      expect(labels()).toEqual(before);
+      expect(labels()).toHaveLength(3);
+      expect(labels().filter((marker) => marker.options.collisionBehaviour === "always-show")).toEqual([labelFor("40m")]);
+      expect(labelOf(labelFor("40m"))!.matches(":focus")).toBe(true);
+    });
+
+    it("keeps every one where it was when another is chosen", () => {
+      const routes = createRoutes();
+      const places = () => ["30m", "35m", "40m"].map((time) => labelFor(time).getLngLat().toArray());
+
+      found(routes);
+      chose(routes[0]);
+      const before = places();
+
+      chose(routes[2]);
+
+      expect(places()).toEqual(before);
+    });
+
+    it("recolours rather than rebuilds the labels the choice did not move between", () => {
+      const routes = createRoutes();
+
+      found(routes);
+      chose(routes[0]);
+      const untouched = labelFor("35m");
+
+      chose(routes[2]);
+
+      expect(labelFor("35m")).toBe(untouched);
     });
   });
 
@@ -204,15 +347,47 @@ describe("what the control puts on the map", () => {
       expect(layer("maptiler-routing-alternates-hit")?.paint?.["line-opacity"]).toBe(0);
     });
 
-    it("draws them again, in the new colours, when the style changes", async () => {
+    it("draws them again, in the new colours, once a new style has loaded", async () => {
       found(createRoutes());
       await tick();
 
       stub.changeStyle("streets-dark");
       await tick();
 
+      expect(layer("maptiler-routing-route-line")).toBeUndefined();
+
+      stub.finishLoading();
+      await tick();
+
       expect(layer("maptiler-routing-route-line")?.paint?.["line-color"]).toBe(getAdaptiveColorsForStyle("streets-dark").innerColor);
       expect(features("maptiler-routing-route")).toHaveLength(1);
+    });
+
+    it("waits for the style to load before drawing them for the first time", async () => {
+      stub.startLoading();
+      found(createRoutes());
+      await tick();
+
+      expect(layer("maptiler-routing-route-line")).toBeUndefined();
+
+      stub.finishLoading();
+      await tick();
+
+      expect(features("maptiler-routing-route")).toHaveLength(1);
+      expect(features("maptiler-routing-alternates")).toHaveLength(2);
+    });
+
+    it("moves a new choice over at once, without waiting for the map to finish loading", async () => {
+      const routes = createRoutes();
+
+      found(routes);
+      await tick();
+
+      stub.startLoading();
+      chose(routes[1]);
+      await tick();
+
+      expect(features("maptiler-routing-route").map((feature) => feature.properties?.routeIndex as number | undefined)).toEqual([1]);
     });
   });
 
@@ -231,6 +406,81 @@ describe("what the control puts on the map", () => {
       found(createRoutes());
 
       expect(stub.fitBounds).toHaveLength(0);
+    });
+  });
+
+  describe("selecting a place on the map", () => {
+    /** A field of the panel's, deep in it as a geocoder is, saying for itself whether it waits for a click. */
+    let field: HTMLElement & { handleMapClick: ReturnType<typeof vi.fn> };
+    const waiting = (reverse: boolean) => field.dispatchEvent(new CustomEvent("reversetoggle", { detail: { reverse }, bubbles: true, composed: true }));
+    const cursor = () => stub.container.style.cursor;
+
+    beforeEach(() => {
+      field = Object.assign(document.createElement("div"), { handleMapClick: vi.fn() });
+      element.shadowRoot!.appendChild(field);
+    });
+
+    // The control takes that click, and a page with its own use for clicks on the map would act on it too.
+    it("tells the page while a field waits for a click, until the click comes or the field gives up", () => {
+      const heard: string[] = [];
+
+      control.on("mappickstart", () => heard.push("start"));
+      control.on("mappickend", () => heard.push("end"));
+
+      waiting(true);
+      stub.click([14.42, 50.08]);
+      waiting(false);
+      waiting(true);
+      waiting(true);
+      waiting(false);
+
+      expect(heard).toEqual(["start", "end", "start", "end"]);
+    });
+
+    it("tells the panel its fields can be filled from the map", () => {
+      expect((element as MaptilerRoutingRouter).canSelectFromMap).toBe(true);
+    });
+
+    it("hands the next click to the field waiting for it, under a crosshair meanwhile", () => {
+      waiting(true);
+
+      expect(cursor()).toBe("crosshair");
+
+      stub.click([14.42, 50.08]);
+
+      expect(field.handleMapClick).toHaveBeenCalledExactlyOnceWith([14.42, 50.08]);
+      expect(cursor()).toBe("");
+
+      stub.click([16.6, 49.2]);
+
+      expect(field.handleMapClick).toHaveBeenCalledOnce();
+    });
+
+    it("leaves the map's clicks alone once the field stops waiting", () => {
+      waiting(true);
+      waiting(false);
+
+      expect(stub.click([14.42, 50.08])).toBe(false);
+      expect(field.handleMapClick).not.toHaveBeenCalled();
+      expect(cursor()).toBe("");
+    });
+
+    it("does not choose a route that happens to be under the click", async () => {
+      const selectRoute = vi.spyOn(element as MaptilerRoutingRouter, "selectRoute");
+      const onRoute = { layerId: "maptiler-routing-alternates-hit", features: [{ properties: { routeIndex: 1 } }] };
+
+      found(createRoutes());
+      await tick();
+      waiting(true);
+      stub.click([14.42, 50.08], onRoute);
+
+      expect(field.handleMapClick).toHaveBeenCalledOnce();
+      expect(selectRoute).not.toHaveBeenCalled();
+
+      // The field has had its click, and the routes are to be chosen by clicking again.
+      stub.click([14.42, 50.08], onRoute);
+
+      expect(selectRoute).toHaveBeenCalledExactlyOnceWith(1);
     });
   });
 });

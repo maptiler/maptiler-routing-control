@@ -1,4 +1,4 @@
-import type { Profile } from "./types.ts";
+import type { Profile } from "./types.js";
 
 export const ALL_PROFILES: readonly Profile[] = ["car", "truck", "bicycle", "pedestrian"];
 

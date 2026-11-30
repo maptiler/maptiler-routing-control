@@ -54,6 +54,20 @@ describe("maptiler-routing-route-detail", () => {
     expect(text(element, ".step-length")).toBe("2,112 ft");
   });
 
+  it("prints each step on a line, how far it runs at the end of what to do", async () => {
+    element.route = createRoute({ legs: [createLeg({ steps: [createStep({ length: 0.4 })] })] });
+    element.printing = true;
+    await settle(element);
+
+    const instruction = $(element, ".step-instruction").getBoundingClientRect();
+    const length = $(element, ".step-length").getBoundingClientRect();
+    const step = $(element, ".step").getBoundingClientRect();
+
+    expect(length.top).toBeLessThan(instruction.bottom);
+    expect(length.left).toBeGreaterThanOrEqual(instruction.right);
+    expect(step.right - length.right).toBeLessThan(20);
+  });
+
   it("offers a way back to the results", async () => {
     element.route = createRoute();
     await settle(element);

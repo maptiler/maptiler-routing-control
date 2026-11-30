@@ -28,6 +28,8 @@ export class MaptilerRoutingRouteLabel extends LitElement {
     super.connectedCallback();
     this.setAttribute("role", "button");
     this.setAttribute("tabindex", "0");
+    // The map measures a marker's element the moment it is added, to tell which labels cover one another.
+    if (!this.hasUpdated) this.performUpdate();
   }
 
   protected willUpdate() {

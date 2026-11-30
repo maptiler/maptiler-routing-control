@@ -1,7 +1,7 @@
 import { LitElement, css, html, unsafeCSS, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import "./button.ts";
+import "./button.js";
 import styles from "./select.css?inline";
 
 export interface SelectOption {
@@ -16,7 +16,7 @@ export class MaptilerRoutingSelect extends LitElement {
     ${unsafeCSS(styles)}
   `;
 
-  @property({ type: Array }) options: SelectOption[] = [];
+  @property({ attribute: false }) options: SelectOption[] = [];
   @property({ type: String }) value: string = "";
   @property({ type: Boolean, reflect: true }) open: boolean = false;
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;

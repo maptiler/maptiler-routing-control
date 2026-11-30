@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import type { RoutingResponse, RoutingRoute, Map as SDKMap } from "@maptiler/sdk";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MaptilerRoutingRouter } from "../src/components/router";
 import { MaptilerRoutingControl } from "../src/controls/routing-control";
 import type { MaptilerRoutingControlOptions } from "../src/controls/routing-control-options";
@@ -104,6 +104,27 @@ describe("placement", () => {
   });
 });
 
+describe("options", () => {
+  beforeEach(() => {
+    document.body.innerHTML = `<div id="map"></div>`;
+  });
+
+  it("hands the panel a way of making a PDF, and takes it away again", () => {
+    const createPdf = () => Promise.resolve(new Blob());
+    const control = new MaptilerRoutingControl({ createPdf });
+
+    control.onAdd(createMapStub(document.getElementById("map")!));
+
+    const router = document.querySelector("maptiler-routing-router")!;
+
+    expect(router.createPdf).toBe(createPdf);
+
+    control.setOptions({ createPdf: undefined });
+
+    expect(router.createPdf).toBeUndefined();
+  });
+});
+
 describe("the room the panel is given", () => {
   const makeRoute = () => ({ summary: { totalTime: 3600, totalLength: 5000, bbox: [0, 0, 1, 1] }, legs: [] }) as unknown as RoutingRoute;
 
@@ -149,5 +170,91 @@ describe("the room the panel is given", () => {
       maxHeight: Math.round(parseFloat(getComputedStyle(element).maxHeight)),
       scrolls: element.scrollHeight > element.clientHeight,
     }).toEqual({ maxHeight: Math.round(window.innerHeight * 0.7), scrolls: true });
+  });
+});
+
+describe("beside a geocoding control", () => {
+  /**
+   * A corner of the map with its controls in the order given, laid out by the map's own rules for corners - each
+   * control floated from the edge and starting a row of its own - and by the control's stylesheet.
+   */
+  const corner = (side: "left" | "right", ...controls: Array<"routing" | "geocoder">) => {
+    document.head.querySelector("#corner-styles")?.remove();
+    document.head.append(
+      Object.assign(document.createElement("style"), {
+        id: "corner-styles",
+        textContent: `
+          .maplibregl-ctrl { clear: both; }
+          .maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { position: absolute; top: 0; }
+          .maplibregl-ctrl-top-left { left: 0; }
+          .maplibregl-ctrl-top-right { right: 0; }
+          .maplibregl-ctrl-top-left .maplibregl-ctrl { float: left; margin: 10px 0 0 10px; }
+          .maplibregl-ctrl-top-right .maplibregl-ctrl { float: right; margin: 10px 10px 0 0; }
+          .maplibregl-ctrl-geocoder { width: 270px; height: 33px; }
+          .maptiler-routing-toggle { width: 33px; height: 33px; }
+          ${styles}
+        `,
+      }),
+    );
+    document.body.innerHTML = `<div class="maplibregl-ctrl-top-${side}">${controls
+      .map((control) => `<div class="maplibregl-ctrl ${control === "routing" ? "maptiler-routing-toggle" : "maplibregl-ctrl-geocoder"}"></div>`)
+      .join("")}</div>`;
+
+    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+
+    return { button: box(".maptiler-routing-toggle"), geocoder: box(".maplibregl-ctrl-geocoder") };
+  };
+
+  afterEach(() => {
+    document.head.querySelector("#corner-styles")?.remove();
+  });
+
+  // The map puts a control added to a top corner after the others, and one added to a bottom corner before them.
+  it("puts a geocoder right after the button in one row with it, the button on the outer side", () => {
+    const right = corner("right", "routing", "geocoder");
+
+    expect(right.geocoder.top).toBe(right.button.top);
+    expect(right.geocoder.right).toBeLessThanOrEqual(right.button.left);
+
+    const left = corner("left", "routing", "geocoder");
+
+    expect(left.geocoder.top).toBe(left.button.top);
+    expect(left.geocoder.left).toBeGreaterThanOrEqual(left.button.right);
+  });
+
+  // Floated from the edge, the later of the two could only go on the inner side - so it is left a row of its own.
+  it("leaves a geocoder right before the button in a row of its own", () => {
+    const { button, geocoder } = corner("right", "geocoder", "routing");
+
+    expect(button.top).toBeGreaterThanOrEqual(geocoder.bottom);
+  });
+});
+
+describe("the geocoder", () => {
+  const add = () => {
+    document.body.innerHTML = `<div><div id="map"></div></div>`;
+    new MaptilerRoutingControl({}).onAdd(createMapStub(document.getElementById("map")!));
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("says so when Geocoding control was not loaded, as the inputs for places would be missing without a word", () => {
+    const get = customElements.get.bind(customElements);
+    vi.spyOn(customElements, "get").mockImplementation((name) => (name === "maptiler-geocoder" ? undefined : get(name)));
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    add();
+
+    expect(warned).toHaveBeenCalledWith(expect.stringContaining("MapTiler Geocoding control is not loaded"));
+  });
+
+  it("stays quiet when Geocoding control is there", () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    add();
+
+    expect(warned).not.toHaveBeenCalled();
   });
 });

@@ -13,6 +13,8 @@
   --mt-routing-color-background-neutral: #c1cfe4;
   --mt-routing-color-icon-emphasis: #98b7ff;
   --mt-routing-color-icon-emphasis-focus: #3170fe;
+
+  --mt-routing-font-family: "Open Sans", "Ubuntu", "Helvetica Neue", Arial, Helvetica, sans-serif;
 }
 
 .maptiler-routing-layout {
@@ -32,6 +34,7 @@
   display: flex;
   flex: 0 0 auto;
   overflow: hidden;
+  position: relative;
 
   width: var(--mt-routing-panel-width, 25rem);
   max-width: 100%;
@@ -71,4 +74,8 @@
 
 .maptiler-ctrl-routing {
   --mt-routing-max-height: 70vh;
+}
+
+.maptiler-routing-toggle + .maplibregl-ctrl-geocoder {
+  clear: none;
 }

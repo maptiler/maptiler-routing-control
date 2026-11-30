@@ -1,4 +1,4 @@
-import type { DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, Profile, ProfileDisplayMode } from "../types.ts";
+import type { CreatePdf, DistanceUnit, FitBoundsOptions, Locale, MarkerStyle, PlaceType, Profile, ProfileDisplayMode } from "../types.js";
 
 /**
  * Where the control puts its panel. Settled when the control is added to a map - changing it afterwards has no
@@ -52,9 +52,26 @@ export type MaptilerRoutingControlOptions = MaptilerRoutingControlPlacement & {
    * When this option is enabled, extra URL param `mtsid` is added to queries
    * to the MapTiler Cloud API. This allows MapTiler to enable "session based billing".
    *
-   * Default: `true`.
+   * Default: as `session` of the SDK config says, which is `true` unless set otherwise.
    */
   session?: boolean;
+
+  /**
+   * The kinds of place a search for a place by name looks among - see `types` of the
+   * [Geocoding API](https://docs.maptiler.com/cloud/api/geocoding/).
+   *
+   * Default: `DEFAULT_GEOCODING_TYPES` - every kind but the seas and landforms (`continental_marine`,
+   * `major_landform`) and the statistical units (`joint_municipality`, `joint_submunicipality`).
+   */
+  geocodingTypes?: PlaceType[];
+
+  /**
+   * The kinds of place a point - clicked on the map, or where the device is - is listed as, for a place there to
+   * be picked instead of the point itself.
+   *
+   * Default: the same as `geocodingTypes`.
+   */
+  reverseGeocodingTypes?: PlaceType[];
 
   /**
    * Unit used for distances in the UI and requested from the API.
@@ -83,6 +100,19 @@ export type MaptilerRoutingControlOptions = MaptilerRoutingControlPlacement & {
    * Default: all of them - `["car", "truck", "bicycle", "pedestrian"]`.
    */
   profiles?: Profile[];
+
+  /**
+   * Makes a PDF of a route, which the route in detail then offers to download alongside its other exports.
+   *
+   * Called when the download is asked for, with the route and what goes with it: the name the route is
+   * exported under (the places it runs between, or their coordinates where they have no names), and the
+   * locale and distance unit the panel shows it in. Expected to resolve to the PDF itself, or to an address it
+   * can be downloaded from. The file is named `route.pdf` - except one at an address on another
+   * origin, which is named, and downloaded rather than opened, only as its server says by `Content-Disposition`.
+   *
+   * Default: none - there is no PDF download.
+   */
+  createPdf?: CreatePdf;
 
   /**
    * Styling of the marker at the start of the selected route.

@@ -14,6 +14,8 @@ export class MaptilerRoutingButton extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
   @property({ type: Boolean, reflect: true }) plain: boolean = false;
   @property({ attribute: "aria-label" }) ariaLabel: string | null = null;
+  /** Unavailable, but unlike `disabled` still reached by focus - for a reason given alongside it to be found too. */
+  @property({ attribute: "aria-disabled" }) ariaDisabled: string | null = null;
 
   constructor() {
     super();
@@ -26,7 +28,7 @@ export class MaptilerRoutingButton extends LitElement {
 
   protected render(): TemplateResult | symbol {
     return html`
-      <button ?disabled=${this.disabled} part="button" aria-label=${this.ariaLabel ?? nothing}>
+      <button ?disabled=${this.disabled} part="button" aria-label=${this.ariaLabel ?? nothing} aria-disabled=${this.ariaDisabled ?? nothing}>
         <slot name="icon-start"></slot>
         <slot></slot>
         <slot name="icon-end"></slot>

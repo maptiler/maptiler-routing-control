@@ -12,8 +12,11 @@ export type MapStub = {
   sources: Source[];
   fitBounds: Array<{ bounds: unknown; options: unknown }>;
   listeners: Array<{ type: string; layerIds?: string | string[] }>;
-  /** Says a style change has happened, the way the map would. */
+  /** Says a style change has happened. While it is still loading the new style, nothing can be added to it until it is done. */
   changeStyle: (styleId: string) => void;
+  startLoading: () => void;
+  finishLoading: () => void;
+  click: (lngLat: [number, number], on?: { layerId: string; features: unknown[] }) => boolean;
   remove: () => void;
 };
 
@@ -33,8 +36,12 @@ export function createMapStub({ styleId = "streets" }: { styleId?: string } = {}
   const sources: Source[] = [];
   const fitBounds: MapStub["fitBounds"] = [];
   const listeners: MapStub["listeners"] = [];
-  const handlers = new Map<string, Array<() => void>>();
+  const handlers = new Map<string, Array<{ handler: (event?: unknown) => void; layerIds?: string | string[] }>>();
   let currentStyle = styleId;
+  let isLoading = false;
+  const fire = (type: string) => {
+    for (const { handler, layerIds } of handlers.get(type) ?? []) if (!layerIds) handler();
+  };
 
   const map = {
     telemetry: { registerModule: () => undefined },
@@ -45,22 +52,21 @@ export function createMapStub({ styleId = "streets" }: { styleId?: string } = {}
 
     on: (type: string, second: unknown, third?: unknown) => {
       const layerIds = typeof third === "function" ? (second as string | string[]) : undefined;
-      const handler = (typeof third === "function" ? third : second) as () => void;
+      const handler = (typeof third === "function" ? third : second) as (event?: unknown) => void;
 
       listeners.push({ type, layerIds });
-      handlers.set(type, [...(handlers.get(type) ?? []), handler]);
+      handlers.set(type, [...(handlers.get(type) ?? []), { handler, layerIds }]);
 
       return { unsubscribe: () => undefined };
     },
     off: () => undefined,
-    once: () => undefined,
 
     addMarker: (marker: Marker) => {
       if (!markers.includes(marker)) markers.push(marker);
       if (!marker.getElement().isConnected) container.appendChild(marker.getElement());
     },
 
-    isStyleLoaded: () => true,
+    isStyleLoaded: () => !isLoading,
     getStyleId: () => currentStyle,
     getAdaptiveColorsForCurrentStyle: () => getAdaptiveColorsForStyle(currentStyle),
 
@@ -105,11 +111,38 @@ export function createMapStub({ styleId = "streets" }: { styleId?: string } = {}
     fitBounds,
     listeners,
     changeStyle: (nextStyle: string) => {
+      isLoading = true;
       currentStyle = nextStyle;
       // A style change takes every source and layer with it, and the map says so.
       layers.length = 0;
       sources.length = 0;
-      for (const handler of handlers.get("styledata") ?? []) handler();
+      fire("styledata");
+    },
+    startLoading: () => {
+      isLoading = true;
+    },
+    finishLoading: () => {
+      isLoading = false;
+      fire("idle");
+    },
+    click: ([lng, lat], on) => {
+      let defaultPrevented = false;
+      const event = {
+        lngLat: { lng, lat },
+        preventDefault: () => {
+          defaultPrevented = true;
+        },
+        get defaultPrevented() {
+          return defaultPrevented;
+        },
+      };
+
+      for (const { handler, layerIds } of handlers.get("click") ?? []) {
+        if (!layerIds) handler(event);
+        else if (on && [layerIds].flat().includes(on.layerId)) handler({ ...event, features: on.features, defaultPrevented });
+      }
+
+      return defaultPrevented;
     },
     remove: () => {
       container.remove();

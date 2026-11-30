@@ -1,6 +1,6 @@
 {
   "name": "@maptiler/routing-control",
-  "version": "0.0.1",
+  "version": "0.0.0-PLACEHOLDER",
   "description": "The Javascript & TypeScript Map Control component for MapTiler Routing service. Easy to be integrated into any MapTiler SDK based mapping application.",
   "type": "module",
   "author": {
@@ -28,9 +28,10 @@
   "scripts": {
     "dev": "vite -c vite.config-dev.ts",
     "make": "npm run clean && npm run build",
-    "build": "npm run build:esm && npm run build:umd",
+    "build": "npm run build:esm && npm run build:umd && npm run build:esm-cdn",
     "build:esm": "vite build",
     "build:umd": "MODE=umd vite build",
+    "build:esm-cdn": "MODE=esm-cdn vite build",
     "lint": "eslint -c eslint.config.js . && prettier --check . && tsc --noEmit",
     "lint:fix": "eslint -c eslint.config.js --fix && prettier --write . && tsc --noEmit",
     "test": "vitest run -c vite.config-test.ts --dom",
@@ -46,31 +47,32 @@
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
-      "import": "./dist/maptiler-routing-control.mjs",
-      "require": "./dist/maptiler-routing-control.umd.js"
+      "default": "./dist/maptiler-routing-control.mjs"
     },
     "./dist/maptiler-routing-control.css": {
       "import": "./dist/maptiler-routing-control.css"
     },
     "./style.css": {
       "import": "./dist/maptiler-routing-control.css"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "@maptiler/geocoding-control": "3.1.0-rc.3",
     "@types/geojson": "^7946.0.16",
     "lit": "^3.3.3"
   },
   "devDependencies": {
     "@canvas/image-data": "^1.1.0",
-    "@maptiler/sdk": "5.0.0-beta.m-r.2",
+    "@maptiler/geocoding-control": "^4.0.0",
+    "@maptiler/sdk": "^5.0.0",
     "@types/node": "ts5.9",
     "@vitest/browser-playwright": "^4.1.8",
     "eslint": "^9.39.4",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-lit": "^2.3.1",
     "eslint-plugin-prettier": "^5.5.6",
     "happy-dom": "^20.9.0",
     "husky": "^9.1.7",
@@ -84,11 +86,7 @@
     "vitest": "^4.1.8"
   },
   "peerDependencies": {
-    "@maptiler/sdk": "5.0.0-beta.m-r.2"
-  },
-  "overrides": {
-    "@maptiler/geocoding-control": {
-      "@maptiler/sdk": "$@maptiler/sdk"
-    }
+    "@maptiler/geocoding-control": "4",
+    "@maptiler/sdk": "5"
   }
 }

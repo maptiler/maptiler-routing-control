@@ -1,5 +1,5 @@
-import type { DistanceUnit, Locale } from "../types.ts";
-import { DEFAULT_LOCALE } from "./locale-converter.ts";
+import type { DistanceUnit, Locale } from "../types.js";
+import { DEFAULT_LOCALE } from "./locale-converter.js";
 
 /** Locales that read road distances in miles, lowercased for comparison. A region makes one of these on its own. */
 const IMPERIAL_LOCALES = ["en-us", "en-lr", "my"];

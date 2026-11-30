@@ -1,16 +1,30 @@
-import { Evented, getAdaptiveColorsForStyle, helpers, Marker, math, type GeoJSONSource, type IControl, type MapMouseEvent, type Map as SDKMap } from "@maptiler/sdk";
+import type { MaptilerGeocoderElement, MaptilerGeocoderEvent } from "@maptiler/geocoding-control/maptilersdk";
+import {
+  Evented,
+  getAdaptiveColorsForStyle,
+  helpers,
+  Marker,
+  type CollisionBehaviour,
+  type GeoJSONSource,
+  type IControl,
+  type LngLatLike,
+  type MapMouseEvent,
+  type Map as SDKMap,
+} from "@maptiler/sdk";
 import { name, version } from "../../package.json";
-import { formatDuration } from "../format.ts";
-import { t } from "../i18n/index.ts";
-import type { ExtendedLocale, Location, MarkerStyle, Position, Route } from "../types.ts";
-import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.ts";
-import type { MaptilerRoutingControlOptions } from "./routing-control-options.ts";
+import { formatDuration } from "../format.js";
+import { DEFAULT_LOCALE, t } from "../i18n/index.js";
+import { getLabelPositions } from "../label-position.js";
+import { ALL_PROFILES } from "../profiles.js";
+import type { ExtendedLocale, Location, MarkerStyle, Route } from "../types.js";
+import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.js";
+import type { MaptilerRoutingControlOptions } from "./routing-control-options.js";
 
-import "../components/icons/toggle-icon.ts";
-import type { MaptilerRoutingToggleIconElement } from "../components/icons/toggle-icon.ts";
-import "../components/route-label.ts";
-import "../components/router.ts";
-import type { MaptilerRoutingRouter } from "../components/router.ts";
+import "../components/icons/toggle-icon.js";
+import type { MaptilerRoutingToggleIconElement } from "../components/icons/toggle-icon.js";
+import "../components/route-label.js";
+import "../components/router.js";
+import type { MaptilerRoutingRouter } from "../components/router.js";
 
 /**
  * The alternates are a separate source and layer rather than one source styled per feature, because the polyline
@@ -62,6 +76,14 @@ const SELECTED_LABEL_PRIORITY = 2;
 const ALTERNATE_LABEL_PRIORITY = 1;
 
 /**
+ * The chosen route's label is always shown, and so keeps its place for the others to give way to; were it to give
+ * way to a marker itself, it would leave its place to an alternate's - that is how the map settles who gives way.
+ */
+function getLabelCollisionBehaviour(isSelected: boolean): CollisionBehaviour {
+  return isSelected ? "always-show" : "hide-by-priority";
+}
+
+/**
  * Defaults for the three kinds of marker: the ends of the route stand out, the waypoints in between are the same
  * mark one size down. No colours, deliberately - left unset, the SDK takes them from the map style and takes
  * them again whenever the style changes. Each is replaced wholesale by its option, so none of them is merged
@@ -95,19 +117,6 @@ type DefaultMarkerStyle = MarkerStyle & { priority: number };
  */
 function resolveMarkerStyle(style: MarkerStyle | undefined, defaultStyle: DefaultMarkerStyle): MarkerStyle {
   return { ...(style ?? defaultStyle), priority: style?.priority ?? defaultStyle.priority };
-}
-
-/** Get a point half the drawn length along a line. */
-function getMidpoint(positions: Position[]): Position | undefined {
-  const distances = math.haversineCumulatedDistanceWgs84(positions);
-  const half = (distances.at(-1) ?? 0) / 2;
-  const index = distances.findIndex((distance) => distance >= half);
-  if (index <= 0) return positions[0];
-
-  const segment = distances[index] - distances[index - 1];
-  if (segment === 0) return positions[index];
-
-  return math.haversineIntermediateWgs84(positions[index - 1], positions[index], (half - distances[index - 1]) / segment);
 }
 
 /**
@@ -165,6 +174,13 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
     this.#map.telemetry.registerModule(name, version);
 
+    if (!customElements.get("maptiler-geocoder")) {
+      // only UMD can reach this, other builds always have it or fail earlier when importing
+      console.warn(
+        "[@maptiler/routing-control] MapTiler Geocoding control is not loaded, so places cannot be searched for. Load the maptilersdk.umd.js build of MapTiler Geocoding control (v4) before adding the routing control to the map.",
+      );
+    }
+
     const options = this.getOptions();
     const { primaryLanguage, apiKey } = map.getSdkConfig();
 
@@ -179,6 +195,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     const mapContainer = this.#map.getContainer();
     const ownerDocument = mapContainer.ownerDocument;
     this.#element = ownerDocument.createElement("maptiler-routing-router");
+    this.#element.canSelectFromMap = true;
     this.#setElementOptions();
     this.#addEventListeners();
 
@@ -309,12 +326,17 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #setElementOptions() {
     if (!this.#element) return;
 
-    const { distanceUnit, locale, profileDisplayMode, profiles } = this.#options;
+    const { apiKey, session, geocodingTypes, reverseGeocodingTypes, distanceUnit, locale, profileDisplayMode, profiles, createPdf } = this.#options;
 
-    if (distanceUnit !== undefined) this.#element.distanceUnit = distanceUnit;
-    if (locale !== undefined) this.#element.locale = locale;
-    if (profileDisplayMode !== undefined) this.#element.profileDisplayMode = profileDisplayMode;
-    if (profiles !== undefined) this.#element.profiles = profiles;
+    this.#element.apiKey = apiKey;
+    this.#element.session = session;
+    this.#element.geocodingTypes = geocodingTypes;
+    this.#element.reverseGeocodingTypes = reverseGeocodingTypes;
+    this.#element.distanceUnit = distanceUnit;
+    this.#element.locale = locale ?? (this.#map?.getSdkConfig().primaryLanguage.code as ExtendedLocale | null | undefined) ?? DEFAULT_LOCALE;
+    this.#element.profileDisplayMode = profileDisplayMode ?? "both";
+    this.#element.profiles = profiles ?? [...ALL_PROFILES];
+    this.#element.createPdf = createPdf;
   }
 
   #locations: Array<Location | undefined> = [];
@@ -345,10 +367,70 @@ export class MaptilerRoutingControl extends Evented implements IControl {
       this.#setRoutes([], undefined);
       this.#dispatch("routesclear");
     },
+    routesrequest: (event: MaptilerRoutingRouter.RoutesRequestEvent) => {
+      this.#dispatch("routesrequest", { request: event.detail.request });
+    },
+    routeserror: (event: MaptilerRoutingRouter.RoutesErrorEvent) => {
+      this.#dispatch("routeserror", { code: event.detail.code, message: event.detail.message });
+    },
+    directionsopen: (event: MaptilerRoutingRouter.DirectionsOpenEvent) => {
+      this.#dispatch("directionsopen", { route: event.detail.route });
+    },
+    directionsclose: () => {
+      this.#dispatch("directionsclose");
+    },
+    reversetoggle: (event: MaptilerGeocoderEvent.ReverseToggleEvent) => {
+      const [geocoder] = event.composedPath();
+
+      if (event.detail.reverse) this.#setReverseGeocoder(geocoder as MaptilerGeocoderElement);
+      else if (geocoder === this.#reverseGeocoder) this.#setReverseGeocoder(undefined);
+    },
   };
+
+  /** The field waiting for a click on the map to say where its place is. */
+  #reverseGeocoder?: MaptilerGeocoderElement;
+
+  /**
+   * Whether a field waits for a click on the map, which the page is told of: the control takes that click, and a
+   * page with its own use for clicks on the map would otherwise act on it too. One field taking over from another
+   * is still the same wait.
+   */
+  #setReverseGeocoder(geocoder: MaptilerGeocoderElement | undefined) {
+    if (geocoder === this.#reverseGeocoder) return;
+
+    const wasWaiting = this.#reverseGeocoder !== undefined;
+
+    this.#reverseGeocoder = geocoder;
+    this.#syncCursor();
+
+    if (!wasWaiting && geocoder) this.#dispatch("mappickstart");
+    else if (wasWaiting && !geocoder) this.#dispatch("mappickend");
+  }
+
+  /** Hands the field waiting for it the click and keeps it from the map besides. */
+  #handleClick = (event: MapMouseEvent) => {
+    const geocoder = this.#reverseGeocoder;
+    if (!geocoder) return;
+
+    // A route under the click is not what was being clicked.
+    event.preventDefault();
+    this.#setReverseGeocoder(undefined);
+    geocoder.handleMapClick([event.lngLat.lng, event.lngLat.lat]);
+  };
+
+  /** Set while the lines wait for the style to be ready to draw them. */
+  #isWaitingForStyle = false;
 
   /** A style switch wipes every source and layer, so the route has to be put back. */
   #handleStyleData = () => {
+    void this.#syncRouteLines();
+  };
+
+  /** The map only settles once everything has loaded, so lines that waited for the style can be drawn now. */
+  #handleIdle = () => {
+    if (!this.#isWaitingForStyle) return;
+
+    this.#isWaitingForStyle = false;
     void this.#syncRouteLines();
   };
 
@@ -360,6 +442,8 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     }
 
     this.#map.on("styledata", this.#handleStyleData);
+    this.#map.on("idle", this.#handleIdle);
+    this.#map.on("click", this.#handleClick);
   }
 
   #removeEventListeners() {
@@ -370,7 +454,10 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     }
 
     this.#map.off("styledata", this.#handleStyleData);
+    this.#map.off("idle", this.#handleIdle);
+    this.#map.off("click", this.#handleClick);
     this.#removeAlternateListeners();
+    this.#setReverseGeocoder(undefined);
   }
 
   #dispatch<E extends MaptilerRoutingControlEventName>(type: E, detail?: Omit<MaptilerRoutingControlEventType[E], "type" | "target">): this {
@@ -392,47 +479,78 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     if (hasNewSelection) this.#fitRoute(selectedRoute);
   }
 
-  /** Gives every route a label at the middle of its line saying how long it takes. */
+  /**
+   * Gives every route a label on its line saying how long it takes, where it is told apart from the others best.
+   * Labels that cover one another still, as on routes alike all the way, come apart once zooming in draws them
+   * apart - until then, see `#styleRouteLabels` for which of them stands.
+   */
   #setRouteLabels(routes: Route[]) {
-    const map = this.#map;
-
     this.#removeRouteLabels();
 
-    if (!map) return;
+    const positions = getLabelPositions(routes.map((route) => route.legs.flatMap((leg) => leg.geometry)));
 
-    for (const route of routes) {
-      const position = getMidpoint(route.legs.flatMap((leg) => leg.geometry));
+    for (const [index, route] of routes.entries()) {
+      const position = positions[index];
+      const marker = position && this.#createRouteLabel(route, [position[0], position[1]]);
 
-      if (!position) continue;
-
-      const element = map.getContainer().ownerDocument.createElement("maptiler-routing-route-label");
-
-      element.label = formatDuration(route.summary.totalTime, this.#element?.locale);
-      element.action = t("selectRoute", this.#element?.locale);
-      // A label belongs to its line, so clicking one asks for the same thing clicking the line asks for. The
-      // route itself is passed rather than a position in a list, which only the element could make sense of.
-      element.addEventListener("click", () => this.#element?.selectRoute(route));
-
-      const marker = new Marker({ element }).setLngLat([position[0], position[1]]);
-
-      // Workaround for getting non-inverted colour CSS properties
-      marker.setShape("square");
-
-      map.addMarker(marker);
-      this.#labelMarkers.push({ route, marker });
+      if (marker) this.#labelMarkers.push({ route, marker });
     }
 
     this.#styleRouteLabels();
   }
 
-  /** A label is coloured like the line it sits on, so a change of selection recolours rather than rebuilds. */
-  #styleRouteLabels() {
-    for (const { route, marker } of this.#labelMarkers) {
-      const isSelected = route === this.#selectedRoute;
+  #createRouteLabel(route: Route, lngLat: LngLatLike): Marker | undefined {
+    const map = this.#map;
 
-      marker.setInnerColor(isSelected ? undefined : this.#alternateColor);
-      marker.setPriority(isSelected ? SELECTED_LABEL_PRIORITY : ALTERNATE_LABEL_PRIORITY);
-    }
+    if (!map) return undefined;
+
+    const element = map.getContainer().ownerDocument.createElement("maptiler-routing-route-label");
+
+    element.label = formatDuration(route.summary.totalTime, this.#element?.locale);
+    element.action = t("selectRoute", this.#element?.locale);
+    // A label belongs to its line, so clicking one asks for the same thing clicking the line asks for. The
+    // route itself is passed rather than a position in a list, which only the element could make sense of.
+    element.addEventListener("click", () => this.#element?.selectRoute(route));
+
+    const marker = new Marker({ element, collisionBehaviour: getLabelCollisionBehaviour(route === this.#selectedRoute) }).setLngLat(lngLat);
+
+    // Workaround for getting non-inverted colour CSS properties
+    marker.setShape("square");
+
+    map.addMarker(marker);
+
+    return marker;
+  }
+
+  /**
+   * A label is coloured like the line it sits on, so a change of selection recolours rather than rebuilds - but
+   * for the labels of the route chosen and the one that was. Where labels would cover one another, the chosen
+   * route's stands and keeps its place, and the others give way to it and to the markers; which way a label goes
+   * is set as it is made, so those two are made again, for the time shown never to be an alternate's in place of
+   * the chosen one's. A new element, too: a hidden one is marked so, and would stay hidden by another marker.
+   */
+  #styleRouteLabels() {
+    this.#labelMarkers = this.#labelMarkers.map(({ route, marker }) => {
+      const isSelected = route === this.#selectedRoute;
+      const label = marker.options.collisionBehaviour === getLabelCollisionBehaviour(isSelected) ? marker : (this.#remakeRouteLabel(route, marker) ?? marker);
+
+      label.setInnerColor(isSelected ? undefined : this.#alternateColor);
+      label.setPriority(isSelected ? SELECTED_LABEL_PRIORITY : ALTERNATE_LABEL_PRIORITY);
+
+      return { route, marker: label };
+    });
+  }
+
+  #remakeRouteLabel(route: Route, marker: Marker): Marker | undefined {
+    const next = this.#createRouteLabel(route, marker.getLngLat());
+
+    if (!next) return undefined;
+
+    // The label just pressed is one made again, so the attention goes where it was.
+    if (marker.getElement().matches(":focus")) next.getElement().focus();
+    marker.remove();
+
+    return next;
   }
 
   #removeRouteLabels() {
@@ -475,9 +593,14 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     const map = this.#map;
     if (!map) return;
 
-    // `addSource`/`addLayer` throw before the style is ready, and `addPolyline` does no waiting of its own.
-    if (!map.isStyleLoaded()) {
-      void map.once("load", () => void this.#syncRouteLines());
+    // Lines already drawn only need new data, which a source takes at any time. Drawing them afresh - at first, or
+    // after a style switch took them away - has to wait: `addSource`/`addLayer` throw before the style is ready,
+    // and `addPolyline` does no waiting of its own. The wait is for `idle` rather than `load`, which a map only
+    // fires once in its life, never after a style switch; nor is the style loaded yet on any `styledata` of one.
+    const isDrawn = map.getLayer(ALTERNATES_LAYER_ID) && map.getLayer(ROUTE_LAYER_ID);
+
+    if (!isDrawn && !map.isStyleLoaded()) {
+      this.#isWaitingForStyle = true;
       return;
     }
 
@@ -549,25 +672,33 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     map.off("mouseleave", ALTERNATES_HIT_LAYER_ID, this.#handleAlternateLeave);
 
     this.#hasAlternateListeners = false;
-    this.#setCursor("");
+    this.#isOverAlternate = false;
+    this.#syncCursor();
   }
 
   #handleAlternateClick = (event: LayerMouseEvent) => {
+    if (event.defaultPrevented) return;
+
     const index = event.features?.[0]?.properties[ROUTE_INDEX_PROPERTY];
     if (typeof index === "number") this.#element?.selectRoute(index);
   };
 
+  #isOverAlternate = false;
+
   #handleAlternateEnter = () => {
-    this.#setCursor("pointer");
+    this.#isOverAlternate = true;
+    this.#syncCursor();
   };
 
   #handleAlternateLeave = () => {
-    this.#setCursor("");
+    this.#isOverAlternate = false;
+    this.#syncCursor();
   };
 
-  #setCursor(cursor: string) {
+  /** A field waiting for a click is what a click is for, wherever it lands - a route under it included. */
+  #syncCursor() {
     const canvas = this.#map?.getCanvas();
-    if (canvas) canvas.style.cursor = cursor;
+    if (canvas) canvas.style.cursor = this.#reverseGeocoder ? "crosshair" : this.#isOverAlternate ? "pointer" : "";
   }
 
   #removeRouteLines() {

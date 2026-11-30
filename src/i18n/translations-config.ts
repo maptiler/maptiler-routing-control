@@ -1,6 +1,6 @@
-import type { Locale, SimpleLocale } from "../types.ts";
-import { resolveLocale } from "./resolve-locale.ts";
-import { defaultTranslations, type Translations } from "./translations.ts";
+import type { Locale, SimpleLocale } from "../types.js";
+import { resolveLocale } from "./resolve-locale.js";
+import { defaultTranslations, type Translations } from "./translations.js";
 
 export type TranslationOverrides = Partial<Record<SimpleLocale, Partial<Translations>>>;
 

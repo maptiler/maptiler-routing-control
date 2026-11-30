@@ -1,0 +1,71 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  background-color: var(--color-bg-dropdown, var(--mt-routing-color-background-surface1));
+  border-radius: var(--radius-dropdown, 4px);
+  box-shadow: var(--shadow-dropdown, 0 5px 10px rgb(51 51 89 / 15%));
+
+  color: var(--mt-routing-color-primary-dark);
+}
+
+.option {
+  display: block;
+
+  --mt-routing-button-padding: 14px 12px;
+  --mt-routing-button-gap: 12px;
+  --mt-routing-button-border-radius: 0;
+  --mt-routing-button-font-size: var(--font-size-items, 0.875rem);
+  --mt-routing-button-font-weight: 400;
+  --mt-routing-button-color: var(--mt-routing-color-primary-dark);
+}
+
+.option::part(button) {
+  justify-content: flex-start;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.option maptiler-routing-my-location-icon,
+.option maptiler-routing-select-from-map-icon {
+  --mt-routing-icon-color: var(--mt-routing-color-primary-gray);
+}
+
+.option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option-note {
+  font-size: 0.75rem;
+  color: var(--mt-routing-color-primary-gray);
+}
+
+.my-location.blocked {
+  --mt-routing-button-color: var(--mt-routing-color-primary-gray);
+  --mt-routing-button-hover-bg: transparent;
+}
+
+.my-location.blocked::part(button) {
+  cursor: default;
+}
+
+.my-location.blocked maptiler-routing-my-location-icon,
+.my-location.blocked .option-label {
+  opacity: 0.6;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

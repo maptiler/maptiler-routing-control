@@ -3,17 +3,17 @@ import { customElement, property, state } from "lit/decorators.js";
 import { cache } from "lit/directives/cache.js";
 
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
-import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.ts";
-import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.ts";
-import type { ApiErrorCode, DistanceUnit, Locale, Location, Profile, ProfileDisplayMode, SimpleLocale } from "../types.ts";
+import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.js";
+import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.js";
+import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, PlaceType, Profile, ProfileDisplayMode, RouteRequest, SimpleLocale } from "../types.js";
 import styles from "./router.css?inline";
 
-import "./configuration.ts";
-import { DEFAULT_LOCATIONS, type MaptilerRoutingConfiguration } from "./configuration.ts";
-import "./error.ts";
-import "./route-detail.ts";
-import "./route-tile.ts";
-import "./skeleton.ts";
+import "./configuration.js";
+import { DEFAULT_LOCATIONS, type MaptilerRoutingConfiguration } from "./configuration.js";
+import "./error.js";
+import "./route-detail.js";
+import "./route-tile.js";
+import "./skeleton.js";
 
 export declare namespace MaptilerRoutingRouter {
   export interface RoutesChange {
@@ -31,10 +31,42 @@ export declare namespace MaptilerRoutingRouter {
     route: RoutingRoute;
   }
 
+  export interface RoutesRequest {
+    /** What is asked of the Routing API. */
+    request: RouteRequest;
+  }
+
+  export interface RoutesError {
+    /** What went wrong, as the API says - or `MT_NETWORK_ERROR` where nothing answered at all. */
+    code: ApiErrorCode;
+    /** The API's own words on it. */
+    message?: string;
+  }
+
+  export interface DirectionsOpen {
+    /** The route whose directions are shown. */
+    route: RoutingRoute;
+  }
+
   export type LocationsChangeEvent = CustomEvent<LocationsChange>;
   export type RoutesChangeEvent = CustomEvent<RoutesChange>;
   export type RoutesClearEvent = CustomEvent<void>;
   export type RouteSelectEvent = CustomEvent<RouteSelect>;
+  export type RoutesRequestEvent = CustomEvent<RoutesRequest>;
+  export type RoutesErrorEvent = CustomEvent<RoutesError>;
+  export type DirectionsOpenEvent = CustomEvent<DirectionsOpen>;
+  export type DirectionsCloseEvent = CustomEvent<void>;
+}
+
+/**
+ * What a route is called - the places it runs between, which is what a list of saved routes is read by. Only
+ * where both ends were picked by name: a place given as bare coordinates has nothing it is called.
+ */
+function getRouteName(locations: Array<Location | undefined>): string | undefined {
+  const from = locations.at(0)?.name;
+  const to = locations.at(-1)?.name;
+
+  return from && to ? `${from} – ${to}` : undefined;
 }
 
 type Prop = keyof MaptilerRoutingRouter;
@@ -47,15 +79,15 @@ export class MaptilerRoutingRouter extends LitElement {
   `;
 
   #distanceUnit?: DistanceUnit;
-  @property({ type: String })
+  @property({ type: String, attribute: "distance-unit" })
   get distanceUnit(): DistanceUnit {
     return this.#distanceUnit ?? resolveDistanceUnit(this.locale);
   }
-  set distanceUnit(value: DistanceUnit) {
+  set distanceUnit(value: DistanceUnit | undefined) {
     this.#distanceUnit = value;
   }
   @property({ converter: localeConverter }) locale: Locale = DEFAULT_LOCALE;
-  @property({ type: String }) profileDisplayMode: ProfileDisplayMode = "both";
+  @property({ type: String, attribute: "profile-display-mode" }) profileDisplayMode: ProfileDisplayMode = "both";
   #profiles: Profile[] = [...ALL_PROFILES];
   @property({ converter: profilesConverter })
   get profiles(): Profile[] {
@@ -64,6 +96,19 @@ export class MaptilerRoutingRouter extends LitElement {
   set profiles(value: Profile[]) {
     this.#profiles = normalizeProfiles(value);
   }
+  @property({ attribute: false }) createPdf?: CreatePdf;
+
+  /** The MapTiler API key places and routes are looked for with - where none is given, the SDK's `config.apiKey`. */
+  @property({ type: String, attribute: "api-key" }) apiKey?: string;
+  /**
+   * Whether places and routes are looked for with the MapTiler session ID, for session-based billing - where
+   * this does not say, as the SDK's `config.session` does.
+   */
+  @property({ attribute: false }) session?: boolean;
+  @property({ attribute: false }) geocodingTypes?: PlaceType[];
+  @property({ attribute: false }) reverseGeocodingTypes?: PlaceType[];
+
+  @property({ type: Boolean, attribute: "can-select-from-map" }) canSelectFromMap: boolean = false;
 
   @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
     profile: "car",
@@ -72,6 +117,7 @@ export class MaptilerRoutingRouter extends LitElement {
   };
   @state() abortController?: AbortController;
   @state() result?: RoutingResponse;
+  @state() routeName?: string;
   @state() selectedRoute?: RoutingRoute;
   @state() showDetail: boolean = false;
   @state() errorCode?: ApiErrorCode;
@@ -118,6 +164,7 @@ export class MaptilerRoutingRouter extends LitElement {
   #handleConfigurationChange(e: MaptilerRoutingConfiguration.ConfigChangeEvent) {
     const previousLocations = this.#lastLocations;
     this.#lastLocations = e.detail.locations;
+    this.routeName = getRouteName(e.detail.locations);
 
     const hasSameLocations =
       e.detail.locations.length === previousLocations.length &&
@@ -160,35 +207,44 @@ export class MaptilerRoutingRouter extends LitElement {
       this.abortController?.abort();
       this.abortController = new AbortController();
 
-      this.result = await routing.directionsPost(
-        {
-          ...this.input,
-          response: {
-            units: this.distanceUnit,
-            language: this.#apiLanguage,
-            alternates: 2,
-          },
+      const request: RouteRequest = {
+        ...this.input,
+        response: {
+          units: this.distanceUnit,
+          language: this.#apiLanguage,
+          alternates: 2,
         },
-        {
-          fetchExtras: {
-            signal: this.abortController.signal,
-          },
+      };
+
+      this.dispatchEvent(new CustomEvent("routesrequest", { detail: { request }, bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesRequestEvent);
+
+      this.result = await routing.directionsPost(request, {
+        apiKey: this.apiKey,
+        session: this.session,
+        fetchExtras: {
+          signal: this.abortController.signal,
         },
-      );
+      });
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === "AbortError") {
         // ignore
       } else if (err instanceof ServiceError) {
         const res = (await err.res.json()) as { code: string; message: string };
         this.errorCode = res.code as ApiErrorCode;
+        this.#dispatchRoutesError(this.errorCode, res.message);
         console.error("[@maptiler/routing-control] Error when fetching routing results:", res.code, res.message);
       } else if (err instanceof TypeError) {
         this.errorCode = "MT_NETWORK_ERROR";
+        this.#dispatchRoutesError(this.errorCode, err.message);
         console.error("[@maptiler/routing-control] Network error when fetching routing results");
       } else {
         throw err;
       }
     }
+  }
+
+  #dispatchRoutesError(code: ApiErrorCode, message?: string) {
+    this.dispatchEvent(new CustomEvent("routeserror", { detail: { code, message }, bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesErrorEvent);
   }
 
   protected willUpdate(changedProperties: Map<Prop, unknown>) {
@@ -245,6 +301,20 @@ export class MaptilerRoutingRouter extends LitElement {
         // Covered by `routesclear` above
       }
     }
+
+    if ((["showDetail"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
+      if (this.showDetail && this.selectedRoute) {
+        this.dispatchEvent(
+          new CustomEvent("directionsopen", {
+            detail: { route: this.selectedRoute },
+            bubbles: true,
+            composed: true,
+          }) satisfies MaptilerRoutingRouter.DirectionsOpenEvent,
+        );
+      } else if (!this.showDetail) {
+        this.dispatchEvent(new CustomEvent("directionsclose", { bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.DirectionsCloseEvent);
+      }
+    }
   }
 
   protected render(): TemplateResult | symbol {
@@ -254,6 +324,8 @@ export class MaptilerRoutingRouter extends LitElement {
         ? html`
             <maptiler-routing-route-detail
               .route=${this.selectedRoute}
+              .name=${this.routeName}
+              .createPdf=${this.createPdf}
               .distanceUnit=${this.distanceUnit}
               .locale=${this.locale}
               @back=${() => {
@@ -263,11 +335,15 @@ export class MaptilerRoutingRouter extends LitElement {
           `
         : html`
             <maptiler-routing-configuration
-              .apiKey=${config.apiKey}
+              .apiKey=${this.apiKey ?? config.apiKey}
+              .session=${this.session}
+              .geocodingTypes=${this.geocodingTypes}
+              .reverseGeocodingTypes=${this.reverseGeocodingTypes}
               .locale=${this.locale}
               .geocodingLanguage=${this.#apiLanguage}
               .profileDisplayMode=${this.profileDisplayMode}
               .profiles=${this.profiles}
+              .canSelectFromMap=${this.canSelectFromMap}
               @configchange=${this.#handleConfigurationChange}
               @configvalid=${this.#handleConfigurationValid}
               @configinvalid=${this.#handleConfigurationInvalid}
