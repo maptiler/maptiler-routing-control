@@ -93,6 +93,18 @@ describe("the options under a location field", () => {
     expect(options()).toHaveLength(1);
   });
 
+  // Safari does not focus a clicked button, so focus lands on the nearest focusable element around it instead.
+  it("can take the attention itself, and stays while it has it", async () => {
+    geocoder(0).focus();
+    await settle(element);
+
+    options()[0].focus();
+    await settle(element);
+
+    expect(element.shadowRoot?.activeElement).toBe(options()[0]);
+    expect(options()).toHaveLength(1);
+  });
+
   it("follows the attention from one field to the next", async () => {
     await focusIn(0);
     await focusOut(0, geocoder(1));
@@ -202,6 +214,22 @@ describe("the options under a location field", () => {
 
         expect(location(0)).toMatchObject({ lon: 14.4213, lat: 50.0875 });
         expect(fieldText(0)).toBe("50.087500, 14.421300");
+      });
+
+      // The geocoder lists the places there only while the field has focus, and does not give it focus for
+      // coordinates it has looked up before.
+      it("gives the field the attention, for the places there to be listed, every time", async () => {
+        for (const attempt of [1, 2]) {
+          await choose(".my-location");
+          answer.position(50.0875, 14.4213);
+          await settle(element);
+
+          expect(geocoder(0).shadowRoot?.activeElement, `attempt ${String(attempt)}`).toBe(geocoder(0).input);
+
+          geocoder(0).blur();
+          geocoder(0).dispatchEvent(new CustomEvent("queryclear", { bubbles: true, composed: true }));
+          await settle(element);
+        }
       });
 
       it("says the device is being found, and is not asked again meanwhile", async () => {

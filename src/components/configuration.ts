@@ -257,7 +257,10 @@ export class MaptilerRoutingConfiguration extends LitElement {
         if (this.#awaitingPointId !== id) return;
 
         this.myLocationProgress = undefined;
-        this.#getGeocoder(id)?.submitQuery(`${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`);
+
+        const geocoder = this.#getGeocoder(id);
+        geocoder?.submitQuery(`${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`);
+        geocoder?.focus();
       },
       (failure, error) => {
         // Refused for one field is refused for them all, whichever is being written in by now.
@@ -675,6 +678,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
                       ? html`
                           <maptiler-routing-location-options
                             class="location-options"
+                            tabindex="-1"
                             .locale=${this.locale}
                             .myLocation=${this.#getMyLocationStatus()}
                             .canSelectFromMap=${this.canSelectFromMap}
