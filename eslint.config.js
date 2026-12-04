@@ -3,6 +3,8 @@ import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended"
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
+const CONTROL_FOLDERS = ["directions"];
+
 export default defineConfig(
   globalIgnores(["dist/", "vite.config*.ts", "**/eslint.config.js", "tmp/"]),
   // https://typescript-eslint.io/getting-started/typed-linting/
@@ -59,5 +61,24 @@ export default defineConfig(
       "lit/value-after-constraints": "error",
     },
   },
-  //
+  // Shared code is the root entry point, so an import of a control from it would load that control for everyone
+  // using only the building blocks - and for every other control. A control's folder may import shared code only.
+  {
+    basePath: import.meta.dirname,
+    files: ["src/**/*.ts"],
+    ignores: [...CONTROL_FOLDERS.map((folder) => `src/${folder}/**`), "src/umd.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: `(^|/)(${CONTROL_FOLDERS.join("|")})(/|$)`,
+              message: "Shared code must not import from a control's folder - see the entry points in vite.config.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

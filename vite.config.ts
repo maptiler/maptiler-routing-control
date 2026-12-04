@@ -10,10 +10,20 @@ const umd = mode === "umd";
 const esmCdn = mode === "esm-cdn";
 const bundled = umd || esmCdn;
 
+/**
+ * The package's entry points, each served under its own subpath (see `exports` in package.json). The ES builds
+ * take them together, so what they share lands in a common chunk and every element is defined once. UMD cannot be
+ * split that way, and gets one bundle of everything instead - see `src/umd.ts`.
+ */
+const entries = {
+  shared: "src/index.ts",
+  directions: "src/directions/index.ts",
+};
+
 export default defineConfig({
   plugins: [
     externalizeDeps({ deps: !bundled }),
-    !bundled && dts({ include: ["src"] }),
+    !bundled && dts({ include: ["src"], exclude: ["src/umd.ts"] }),
     esmCdn && {
       name: "minify-esm-cdn",
       renderChunk: {
@@ -30,9 +40,9 @@ export default defineConfig({
     sourcemap: true,
     emptyOutDir: false,
     lib: {
-      fileName: () => (umd ? "maptiler-routing-control.umd.js" : esmCdn ? "maptiler-routing-control.cdn.mjs" : "maptiler-routing-control.mjs"),
-      cssFileName: "maptiler-routing-control",
-      entry: "src/index.ts",
+      fileName: (_, entryName) => (umd ? "maptiler-routing-control.umd.js" : esmCdn ? `${entryName}.cdn.mjs` : `${entryName}.mjs`),
+      cssFileName: "style",
+      entry: umd ? "src/umd.ts" : entries,
       name: "maptilerRouting",
     },
     rollupOptions: {
@@ -50,6 +60,7 @@ export default defineConfig({
             }
           : {
               format: "es",
+              chunkFileNames: esmCdn ? "chunks/[hash].cdn.mjs" : "chunks/[hash].mjs",
             },
       ],
     },

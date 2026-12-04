@@ -76,7 +76,7 @@ You can load MapTiler SDK, the [Geocoding control](https://docs.maptiler.com/sdk
 
 ```html
 <link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" />
-<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-routing-control/v1.0.0/maptiler-routing-control.css" />
+<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-routing-control/v1.0.0/style.css" />
 
 <script type="importmap">
   {
@@ -100,7 +100,7 @@ You can load MapTiler SDK, the [Geocoding control](https://docs.maptiler.com/sdk
 </script>
 ```
 
-Prefer classic `<script>` tags? Use the UMD builds: load the SDK's `maptiler-sdk.umd.min.js` first, then the Geocoding control's (v4) `maptilersdk.umd.js`, then load the control's `maptiler-routing-control.umd.js` (together with `maptiler-routing-control.css`), which provides the global `maptilerRouting.RoutingControl`.
+Prefer classic `<script>` tags? Use the UMD builds: load the SDK's `maptiler-sdk.umd.min.js` first, then the Geocoding control's (v4) `maptilersdk.umd.js`, then load the control's `maptiler-routing-control.umd.js` (together with `style.css`), which provides the global `maptilerRouting.RoutingControl`.
 
 <br>
 
@@ -230,7 +230,7 @@ Routes are the routes of the [MapTiler Routing API](https://docs.maptiler.com/cl
 
 ### Colours
 
-The panel's colours are CSS custom properties starting with `--mt-routing-color-`, set on `:root` in `maptiler-routing-control.css`. Override them on any element the panel is inside, or on `:root` in a stylesheet loaded after the control's:
+The panel's colours are CSS custom properties starting with `--mt-routing-color-`, set on `:root` in `style.css`. Override them on any element the panel is inside, or on `:root` in a stylesheet loaded after the control's:
 
 ```css
 :root {
