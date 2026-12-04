@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getLabelPositions } from "../src/label-position";
+import { getLabelPositions } from "../src/directions/label-position";
 import type { Position } from "../src/types";
 
 describe("where a route's label goes", () => {

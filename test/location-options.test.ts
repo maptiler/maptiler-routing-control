@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import type { Feature, MaptilerGeocoderElement } from "@maptiler/geocoding-control/maptilersdk";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
-import "../src/components/configuration";
-import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
+import "../src/directions/configuration";
+import type { MaptilerDirectionsConfiguration } from "../src/directions/configuration";
 import { $, $$, mount, settle, text, unmountAll } from "./support/dom";
 
 describe("the options under a location field", () => {
-  let element: MaptilerRoutingConfiguration;
+  let element: MaptilerDirectionsConfiguration;
 
   const fields = () => $$(element, ".location-field");
   const options = () => $$(element, "maptiler-routing-location-options");
@@ -28,7 +28,7 @@ describe("the options under a location field", () => {
 
   beforeEach(async () => {
     unmountAll();
-    element = await mount<MaptilerRoutingConfiguration>("maptiler-routing-configuration", { locale: "en" });
+    element = await mount<MaptilerDirectionsConfiguration>("maptiler-directions-configuration", { locale: "en" });
   });
 
   it("stays away until a field is being written in", () => {

@@ -1,16 +1,16 @@
 import type { MaptilerGeocoderElement } from "@maptiler/geocoding-control/maptilersdk";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
-import type { MaptilerRoutingRouteDetail } from "../src/components/route-detail";
-import "../src/components/router";
-import type { MaptilerRoutingRouter } from "../src/components/router";
+import type { MaptilerDirectionsConfiguration } from "../src/directions/configuration";
+import "../src/directions/directions";
+import type { MaptilerDirectionsElement } from "../src/directions/directions";
+import type { MaptilerDirectionsRouteDetail } from "../src/directions/route-detail";
 import { stubRouting, stubRoutingError, stubRoutingNetworkError } from "./support/api";
 import { $, $$, mount, settle, text, unmountAll } from "./support/dom";
 import { createRoutes } from "./support/fixtures";
 
-describe("maptiler-routing-router", () => {
-  let element: MaptilerRoutingRouter;
-  let configuration: MaptilerRoutingConfiguration;
+describe("maptiler-directions", () => {
+  let element: MaptilerDirectionsElement;
+  let configuration: MaptilerDirectionsConfiguration;
   let restore: () => void = () => undefined;
 
   /** Fills the form in, which is what sets a route being looked for in motion. */
@@ -25,13 +25,13 @@ describe("maptiler-routing-router", () => {
   beforeEach(async () => {
     unmountAll();
     restore();
-    element = await mount<MaptilerRoutingRouter>("maptiler-routing-router");
-    configuration = $<MaptilerRoutingConfiguration>(element, "maptiler-routing-configuration");
+    element = await mount<MaptilerDirectionsElement>("maptiler-directions");
+    configuration = $<MaptilerDirectionsConfiguration>(element, "maptiler-directions-configuration");
     await settle(configuration);
   });
 
   it("shows the form and nothing else to begin with", () => {
-    expect($$(element, "maptiler-routing-route-tile")).toHaveLength(0);
+    expect($$(element, "maptiler-directions-route-tile")).toHaveLength(0);
     expect($$(element, "maptiler-routing-skeleton")).toHaveLength(0);
     expect($$(element, "maptiler-routing-error")).toHaveLength(0);
   });
@@ -44,7 +44,7 @@ describe("maptiler-routing-router", () => {
     await pickPlaces();
 
     expect(stub.requests).toHaveLength(1);
-    expect($$(element, "maptiler-routing-route-tile")).toHaveLength(3);
+    expect($$(element, "maptiler-directions-route-tile")).toHaveLength(3);
     expect(element.routes).toEqual(routes);
   });
 
@@ -92,7 +92,7 @@ describe("maptiler-routing-router", () => {
     await pickPlaces();
 
     expect(heard.map(({ type }) => type)).toEqual(["routesrequest", "routeschange"]);
-    expect((heard[0].detail as MaptilerRoutingRouter.RoutesRequest).request).toMatchObject({
+    expect((heard[0].detail as MaptilerDirectionsElement.RoutesRequest).request).toMatchObject({
       profile: "car",
       locations: [
         { lon: 14.4, lat: 50.1 },
@@ -105,9 +105,9 @@ describe("maptiler-routing-router", () => {
   it("tells whoever is listening when the API refuses, with its code and its words", async () => {
     restore = stubRoutingError("MT_UNCONNECTED_REGIONS").restore;
 
-    const heard: MaptilerRoutingRouter.RoutesError[] = [];
+    const heard: MaptilerDirectionsElement.RoutesError[] = [];
 
-    element.addEventListener("routeserror", (event) => heard.push((event as MaptilerRoutingRouter.RoutesErrorEvent).detail));
+    element.addEventListener("routeserror", (event) => heard.push((event as MaptilerDirectionsElement.RoutesErrorEvent).detail));
     await pickPlaces();
 
     expect(heard).toEqual([{ code: "MT_UNCONNECTED_REGIONS", message: "MT_UNCONNECTED_REGIONS" }]);
@@ -116,15 +116,15 @@ describe("maptiler-routing-router", () => {
   it("tells whoever is listening when nothing answers at all", async () => {
     restore = stubRoutingNetworkError().restore;
 
-    const heard: MaptilerRoutingRouter.RoutesError[] = [];
+    const heard: MaptilerDirectionsElement.RoutesError[] = [];
 
-    element.addEventListener("routeserror", (event) => heard.push((event as MaptilerRoutingRouter.RoutesErrorEvent).detail));
+    element.addEventListener("routeserror", (event) => heard.push((event as MaptilerDirectionsElement.RoutesErrorEvent).detail));
     await pickPlaces();
 
     expect(heard).toEqual([{ code: "MT_NETWORK_ERROR", message: "Failed to fetch" }]);
   });
 
-  it("tells whoever is listening when a route's directions open, and when they close again", async () => {
+  it("tells whoever is listening when a route's detail opens, and when it closes again", async () => {
     const routes = createRoutes();
 
     restore = stubRouting(routes).restore;
@@ -132,18 +132,18 @@ describe("maptiler-routing-router", () => {
 
     const heard: Array<{ type: string; detail: unknown }> = [];
 
-    for (const type of ["directionsopen", "directionsclose"]) {
+    for (const type of ["routedetailopen", "routedetailclose"]) {
       element.addEventListener(type, (event) => heard.push({ type, detail: (event as CustomEvent).detail }));
     }
 
-    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    $(element, "maptiler-directions-route-tile").dispatchEvent(new CustomEvent("innerclick"));
     await settle(element);
-    $(element, "maptiler-routing-route-detail").dispatchEvent(new CustomEvent("back"));
+    $(element, "maptiler-directions-route-detail").dispatchEvent(new CustomEvent("back"));
     await settle(element);
 
     expect(heard).toEqual([
-      { type: "directionsopen", detail: { route: routes[0] } },
-      { type: "directionsclose", detail: null },
+      { type: "routedetailopen", detail: { route: routes[0] } },
+      { type: "routedetailclose", detail: null },
     ]);
   });
 
@@ -156,36 +156,36 @@ describe("maptiler-routing-router", () => {
     element.selectRoute(2);
     await settle(element);
 
-    expect($$(element, "maptiler-routing-route-tile").map((tile) => tile.hasAttribute("selected"))).toEqual([false, false, true]);
+    expect($$(element, "maptiler-directions-route-tile").map((tile) => tile.hasAttribute("selected"))).toEqual([false, false, true]);
   });
 
   it("opens the route in detail, and comes back to the results", async () => {
     restore = stubRouting(createRoutes()).restore;
     await pickPlaces();
 
-    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    $(element, "maptiler-directions-route-tile").dispatchEvent(new CustomEvent("innerclick"));
     await settle(element);
 
-    expect($$(element, "maptiler-routing-route-detail")).toHaveLength(1);
-    expect($$(element, "maptiler-routing-configuration")).toHaveLength(0);
+    expect($$(element, "maptiler-directions-route-detail")).toHaveLength(1);
+    expect($$(element, "maptiler-directions-configuration")).toHaveLength(0);
 
-    $(element, "maptiler-routing-route-detail").dispatchEvent(new CustomEvent("back"));
+    $(element, "maptiler-directions-route-detail").dispatchEvent(new CustomEvent("back"));
     await settle(element);
 
-    expect($$(element, "maptiler-routing-route-detail")).toHaveLength(0);
-    expect($$(element, "maptiler-routing-route-tile")).toHaveLength(3);
+    expect($$(element, "maptiler-directions-route-detail")).toHaveLength(0);
+    expect($$(element, "maptiler-directions-route-tile")).toHaveLength(3);
   });
 
   it("leaves the detail when the route it was showing is no longer the chosen one", async () => {
     restore = stubRouting(createRoutes()).restore;
     await pickPlaces();
 
-    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    $(element, "maptiler-directions-route-tile").dispatchEvent(new CustomEvent("innerclick"));
     await settle(element);
     element.selectRoute(1);
     await settle(element);
 
-    expect($$(element, "maptiler-routing-route-detail")).toHaveLength(0);
+    expect($$(element, "maptiler-directions-route-detail")).toHaveLength(0);
   });
 
   it("tells the detail what the route is called, by the places it runs between", async () => {
@@ -197,10 +197,10 @@ describe("maptiler-routing-router", () => {
     configuration.updateLocation(to.id, { center: [15.17, 50.72], text: "Jablonec nad Nisou" } as never);
     await settle(element);
 
-    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    $(element, "maptiler-directions-route-tile").dispatchEvent(new CustomEvent("innerclick"));
     await settle(element);
 
-    expect($<MaptilerRoutingRouteDetail>(element, "maptiler-routing-route-detail").name).toBe("Liberec – Jablonec nad Nisou");
+    expect($<MaptilerDirectionsRouteDetail>(element, "maptiler-directions-route-detail").name).toBe("Liberec – Jablonec nad Nisou");
   });
 
   it("hands the detail its way of making a PDF", async () => {
@@ -210,20 +210,20 @@ describe("maptiler-routing-router", () => {
     element.createPdf = createPdf;
     await pickPlaces();
 
-    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    $(element, "maptiler-directions-route-tile").dispatchEvent(new CustomEvent("innerclick"));
     await settle(element);
 
-    expect($<MaptilerRoutingRouteDetail>(element, "maptiler-routing-route-detail").createPdf).toBe(createPdf);
+    expect($<MaptilerDirectionsRouteDetail>(element, "maptiler-directions-route-detail").createPdf).toBe(createPdf);
   });
 
   it("leaves the route unnamed where its places were given as coordinates", async () => {
     restore = stubRouting(createRoutes()).restore;
     await pickPlaces();
 
-    $(element, "maptiler-routing-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    $(element, "maptiler-directions-route-tile").dispatchEvent(new CustomEvent("innerclick"));
     await settle(element);
 
-    expect($<MaptilerRoutingRouteDetail>(element, "maptiler-routing-route-detail").name).toBeUndefined();
+    expect($<MaptilerDirectionsRouteDetail>(element, "maptiler-directions-route-detail").name).toBeUndefined();
   });
 
   it("says what went wrong when the API refuses", async () => {
@@ -232,7 +232,7 @@ describe("maptiler-routing-router", () => {
 
     expect(element.errorCode).toBe("MT_UNCONNECTED_REGIONS");
     expect(text(element, "maptiler-routing-error")).toContain("No route between these places");
-    expect($$(element, "maptiler-routing-route-tile")).toHaveLength(0);
+    expect($$(element, "maptiler-directions-route-tile")).toHaveLength(0);
   });
 
   it("says as much when nothing answers at all", async () => {

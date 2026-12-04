@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import "../src/components/route-detail";
-import type { MaptilerRoutingRouteDetail } from "../src/components/route-detail";
+import "../src/directions/route-detail";
+import type { MaptilerDirectionsRouteDetail } from "../src/directions/route-detail";
 import { $, $$, mount, settle, text, unmountAll } from "./support/dom";
 import { createLeg, createRoute, createStep } from "./support/fixtures";
 
-describe("maptiler-routing-route-detail", () => {
-  let element: MaptilerRoutingRouteDetail;
+describe("maptiler-directions-route-detail", () => {
+  let element: MaptilerDirectionsRouteDetail;
 
   beforeEach(async () => {
     unmountAll();
-    element = await mount<MaptilerRoutingRouteDetail>("maptiler-routing-route-detail", { locale: "en" });
+    element = await mount<MaptilerDirectionsRouteDetail>("maptiler-directions-route-detail", { locale: "en" });
   });
 
   it("shows nothing at all without a route", () => {

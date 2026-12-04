@@ -1,5 +1,5 @@
 import { config, type RoutingResponse } from "@maptiler/sdk";
-import type { Route } from "../../src/types";
+import type { Route } from "../../src/directions/types";
 
 type FetchFunction = NonNullable<typeof config.fetch>;
 

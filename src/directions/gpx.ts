@@ -1,5 +1,6 @@
-import { name, version } from "../package.json";
-import type { Position, Route } from "./types.js";
+import { name, version } from "../../package.json";
+import type { Position } from "../types.js";
+import type { Route } from "./types.js";
 
 const XML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
 

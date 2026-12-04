@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { beforeEach, describe, expect, it } from "vitest";
-import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
-import "../src/components/router";
-import type { MaptilerRoutingRouter } from "../src/components/router";
+import type { MaptilerDirectionsConfiguration } from "../src/directions/configuration";
+import "../src/directions/directions";
+import type { MaptilerDirectionsElement } from "../src/directions/directions";
 import type { Location } from "../src/types";
 
 describe("locationschange", () => {
-  let element: MaptilerRoutingRouter;
-  let configuration: MaptilerRoutingConfiguration;
+  let element: MaptilerDirectionsElement;
+  let configuration: MaptilerDirectionsConfiguration;
   let seen: Array<Array<Location | undefined>>;
 
   const settle = async () => {
@@ -20,13 +20,13 @@ describe("locationschange", () => {
   };
 
   beforeEach(async () => {
-    element = document.createElement("maptiler-routing-router");
+    element = document.createElement("maptiler-directions");
     document.body.appendChild(element);
     await element.updateComplete;
-    configuration = element.shadowRoot!.querySelector("maptiler-routing-configuration")!;
+    configuration = element.shadowRoot!.querySelector("maptiler-directions-configuration")!;
     await configuration.updateComplete;
     seen = [];
-    element.addEventListener("locationschange", (event) => seen.push((event as MaptilerRoutingRouter.LocationsChangeEvent).detail.locations));
+    element.addEventListener("locationschange", (event) => seen.push((event as MaptilerDirectionsElement.LocationsChangeEvent).detail.locations));
   });
 
   it("says nothing when something else changes before any place is picked", async () => {

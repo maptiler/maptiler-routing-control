@@ -4,23 +4,24 @@ import { customElement, property, query } from "lit/decorators.js";
 import { type RoutingRoute } from "@maptiler/sdk";
 import { formatDistance, formatDuration } from "../format.js";
 import { localeConverter, t } from "../i18n/index.js";
-import type { CreatePdf, DistanceUnit, Locale, Position, Route } from "../types.js";
+import type { DistanceUnit, Locale, Position } from "../types.js";
 import styles from "./route-detail.css?inline";
+import type { CreatePdf, Route } from "./types.js";
 
 import { downloadFile } from "../download.js";
-import { routeToGpx } from "../gpx.js";
 import { printIsolatedElement } from "../print.js";
+import { routeToGpx } from "./gpx.js";
 
-import "./button.js";
-import "./dropdown.js";
-import type { MaptilerRoutingDropdown } from "./dropdown.js";
-import "./icons/caret-icon.js";
-import "./icons/detail-icon.js";
-import "./icons/download-icon.js";
-import "./icons/maneuver-icon.js";
+import "../components/button.js";
+import "../components/dropdown.js";
+import type { MaptilerRoutingDropdown } from "../components/dropdown.js";
+import "../components/icons/caret-icon.js";
+import "../components/icons/detail-icon.js";
+import "../components/icons/download-icon.js";
+import "../components/icons/maneuver-icon.js";
 
-@customElement("maptiler-routing-route-detail")
-export class MaptilerRoutingRouteDetail extends LitElement {
+@customElement("maptiler-directions-route-detail")
+export class MaptilerDirectionsRouteDetail extends LitElement {
   /** @internal */
   static styles = css`
     ${unsafeCSS(styles)}
@@ -76,7 +77,7 @@ export class MaptilerRoutingRouteDetail extends LitElement {
 
     if (!this.route) return;
 
-    const copy = this.ownerDocument.createElement("maptiler-routing-route-detail");
+    const copy = this.ownerDocument.createElement("maptiler-directions-route-detail");
     copy.route = this.route;
     copy.distanceUnit = this.distanceUnit;
     copy.locale = this.locale;
@@ -177,6 +178,6 @@ export class MaptilerRoutingRouteDetail extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "maptiler-routing-route-detail": MaptilerRoutingRouteDetail;
+    "maptiler-directions-route-detail": MaptilerDirectionsRouteDetail;
   }
 }

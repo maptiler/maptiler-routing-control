@@ -5,17 +5,18 @@ import { cache } from "lit/directives/cache.js";
 import { ServiceError, config, routing, type RoutingResponse, type RoutingRoute } from "@maptiler/sdk";
 import { DEFAULT_LOCALE, localeConverter, resolveDistanceUnit, resolveLocale, t } from "../i18n/index.js";
 import { ALL_PROFILES, normalizeProfiles, profilesConverter } from "../profiles.js";
-import type { ApiErrorCode, CreatePdf, DistanceUnit, Locale, Location, PlaceType, Profile, ProfileDisplayMode, RouteRequest, SimpleLocale } from "../types.js";
-import styles from "./router.css?inline";
+import type { ApiErrorCode, DistanceUnit, Locale, Location, PlaceType, Profile, ProfileDisplayMode, SimpleLocale } from "../types.js";
+import styles from "./directions.css?inline";
+import type { CreatePdf, RouteRequest } from "./types.js";
 
+import "../components/error.js";
+import "../components/skeleton.js";
 import "./configuration.js";
-import { DEFAULT_LOCATIONS, type MaptilerRoutingConfiguration } from "./configuration.js";
-import "./error.js";
+import { DEFAULT_LOCATIONS, type MaptilerDirectionsConfiguration } from "./configuration.js";
 import "./route-detail.js";
 import "./route-tile.js";
-import "./skeleton.js";
 
-export declare namespace MaptilerRoutingRouter {
+export declare namespace MaptilerDirectionsElement {
   export interface RoutesChange {
     /** Every route found, the main one first, followed by any alternates. */
     routes: RoutingRoute[];
@@ -43,8 +44,8 @@ export declare namespace MaptilerRoutingRouter {
     message?: string;
   }
 
-  export interface DirectionsOpen {
-    /** The route whose directions are shown. */
+  export interface RouteDetailOpen {
+    /** The route whose detail is shown. */
     route: RoutingRoute;
   }
 
@@ -54,8 +55,8 @@ export declare namespace MaptilerRoutingRouter {
   export type RouteSelectEvent = CustomEvent<RouteSelect>;
   export type RoutesRequestEvent = CustomEvent<RoutesRequest>;
   export type RoutesErrorEvent = CustomEvent<RoutesError>;
-  export type DirectionsOpenEvent = CustomEvent<DirectionsOpen>;
-  export type DirectionsCloseEvent = CustomEvent<void>;
+  export type RouteDetailOpenEvent = CustomEvent<RouteDetailOpen>;
+  export type RouteDetailCloseEvent = CustomEvent<void>;
 }
 
 /**
@@ -69,10 +70,10 @@ function getRouteName(locations: Array<Location | undefined>): string | undefine
   return from && to ? `${from} – ${to}` : undefined;
 }
 
-type Prop = keyof MaptilerRoutingRouter;
+type Prop = keyof MaptilerDirectionsElement;
 
-@customElement("maptiler-routing-router")
-export class MaptilerRoutingRouter extends LitElement {
+@customElement("maptiler-directions")
+export class MaptilerDirectionsElement extends LitElement {
   /** @internal */
   static styles = css`
     ${unsafeCSS(styles)}
@@ -110,7 +111,7 @@ export class MaptilerRoutingRouter extends LitElement {
 
   @property({ type: Boolean, attribute: "can-select-from-map" }) canSelectFromMap: boolean = false;
 
-  @state() input?: MaptilerRoutingConfiguration.ValidConfig = {
+  @state() input?: MaptilerDirectionsConfiguration.ValidConfig = {
     profile: "car",
     locations: [],
     profileOptions: { mode: "fastest" },
@@ -161,7 +162,7 @@ export class MaptilerRoutingRouter extends LitElement {
   /** The places as they were last reported, to tell a change of them from a change of something else. */
   #lastLocations: Array<Location | undefined> = DEFAULT_LOCATIONS;
 
-  #handleConfigurationChange(e: MaptilerRoutingConfiguration.ConfigChangeEvent) {
+  #handleConfigurationChange(e: MaptilerDirectionsConfiguration.ConfigChangeEvent) {
     const previousLocations = this.#lastLocations;
     this.#lastLocations = e.detail.locations;
     this.routeName = getRouteName(e.detail.locations);
@@ -176,11 +177,11 @@ export class MaptilerRoutingRouter extends LitElement {
         detail: { locations: e.detail.locations },
         bubbles: true,
         composed: true,
-      }) satisfies MaptilerRoutingRouter.LocationsChangeEvent,
+      }) satisfies MaptilerDirectionsElement.LocationsChangeEvent,
     );
   }
 
-  #handleConfigurationValid(e: MaptilerRoutingConfiguration.ConfigValidEvent) {
+  #handleConfigurationValid(e: MaptilerDirectionsConfiguration.ConfigValidEvent) {
     this.input = e.detail;
   }
 
@@ -216,7 +217,7 @@ export class MaptilerRoutingRouter extends LitElement {
         },
       };
 
-      this.dispatchEvent(new CustomEvent("routesrequest", { detail: { request }, bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesRequestEvent);
+      this.dispatchEvent(new CustomEvent("routesrequest", { detail: { request }, bubbles: true, composed: true }) satisfies MaptilerDirectionsElement.RoutesRequestEvent);
 
       this.result = await routing.directionsPost(request, {
         apiKey: this.apiKey,
@@ -244,7 +245,7 @@ export class MaptilerRoutingRouter extends LitElement {
   }
 
   #dispatchRoutesError(code: ApiErrorCode, message?: string) {
-    this.dispatchEvent(new CustomEvent("routeserror", { detail: { code, message }, bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesErrorEvent);
+    this.dispatchEvent(new CustomEvent("routeserror", { detail: { code, message }, bubbles: true, composed: true }) satisfies MaptilerDirectionsElement.RoutesErrorEvent);
   }
 
   protected willUpdate(changedProperties: Map<Prop, unknown>) {
@@ -275,12 +276,12 @@ export class MaptilerRoutingRouter extends LitElement {
             detail: { routes: this.routes },
             bubbles: true,
             composed: true,
-          }) satisfies MaptilerRoutingRouter.RoutesChangeEvent,
+          }) satisfies MaptilerDirectionsElement.RoutesChangeEvent,
         );
       } else {
         this.selectedRoute = undefined;
 
-        this.dispatchEvent(new CustomEvent("routesclear", { bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.RoutesClearEvent);
+        this.dispatchEvent(new CustomEvent("routesclear", { bubbles: true, composed: true }) satisfies MaptilerDirectionsElement.RoutesClearEvent);
       }
     }
 
@@ -295,7 +296,7 @@ export class MaptilerRoutingRouter extends LitElement {
             detail: { route: this.selectedRoute },
             bubbles: true,
             composed: true,
-          }) satisfies MaptilerRoutingRouter.RouteSelectEvent,
+          }) satisfies MaptilerDirectionsElement.RouteSelectEvent,
         );
       } else {
         // Covered by `routesclear` above
@@ -305,14 +306,14 @@ export class MaptilerRoutingRouter extends LitElement {
     if ((["showDetail"] satisfies Prop[]).some((prop) => changedProperties.has(prop))) {
       if (this.showDetail && this.selectedRoute) {
         this.dispatchEvent(
-          new CustomEvent("directionsopen", {
+          new CustomEvent("routedetailopen", {
             detail: { route: this.selectedRoute },
             bubbles: true,
             composed: true,
-          }) satisfies MaptilerRoutingRouter.DirectionsOpenEvent,
+          }) satisfies MaptilerDirectionsElement.RouteDetailOpenEvent,
         );
       } else if (!this.showDetail) {
-        this.dispatchEvent(new CustomEvent("directionsclose", { bubbles: true, composed: true }) satisfies MaptilerRoutingRouter.DirectionsCloseEvent);
+        this.dispatchEvent(new CustomEvent("routedetailclose", { bubbles: true, composed: true }) satisfies MaptilerDirectionsElement.RouteDetailCloseEvent);
       }
     }
   }
@@ -322,7 +323,7 @@ export class MaptilerRoutingRouter extends LitElement {
     return html`${cache(
       this.showDetail
         ? html`
-            <maptiler-routing-route-detail
+            <maptiler-directions-route-detail
               .route=${this.selectedRoute}
               .name=${this.routeName}
               .createPdf=${this.createPdf}
@@ -331,10 +332,10 @@ export class MaptilerRoutingRouter extends LitElement {
               @back=${() => {
                 this.showDetail = false;
               }}
-            ></maptiler-routing-route-detail>
+            ></maptiler-directions-route-detail>
           `
         : html`
-            <maptiler-routing-configuration
+            <maptiler-directions-configuration
               .apiKey=${this.apiKey ?? config.apiKey}
               .session=${this.session}
               .geocodingTypes=${this.geocodingTypes}
@@ -347,7 +348,7 @@ export class MaptilerRoutingRouter extends LitElement {
               @configchange=${this.#handleConfigurationChange}
               @configvalid=${this.#handleConfigurationValid}
               @configinvalid=${this.#handleConfigurationInvalid}
-            ></maptiler-routing-configuration>
+            ></maptiler-directions-configuration>
 
             <div class="visually-hidden" role="status" aria-live="polite">${this.#isLoading ? t("loading", this.locale) : ""}</div>
 
@@ -356,7 +357,7 @@ export class MaptilerRoutingRouter extends LitElement {
               : this.routes.length > 0
                 ? this.routes.map(
                     (route) => html`
-                      <maptiler-routing-route-tile
+                      <maptiler-directions-route-tile
                         ?selected=${route === this.selectedRoute}
                         .route=${route}
                         .distanceUnit=${this.distanceUnit}
@@ -369,7 +370,7 @@ export class MaptilerRoutingRouter extends LitElement {
                         @innerclick=${() => {
                           this.#handleRouteTileInnerClick(route);
                         }}
-                      ></maptiler-routing-route-tile>
+                      ></maptiler-directions-route-tile>
                     `,
                   )
                 : this.#isLoading
@@ -391,6 +392,6 @@ export class MaptilerRoutingRouter extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "maptiler-routing-router": MaptilerRoutingRouter;
+    "maptiler-directions": MaptilerDirectionsElement;
   }
 }

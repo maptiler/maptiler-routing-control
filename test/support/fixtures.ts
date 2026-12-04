@@ -1,4 +1,4 @@
-import type { Route, RouteLeg, RouteStep } from "../../src/types";
+import type { Route, RouteLeg, RouteStep } from "../../src/directions/types";
 
 /**
  * Routes as the API hands them over, with only the parts the components read filled in. Everything takes an
@@ -30,7 +30,7 @@ export function createRoute(route: Partial<Route> = {}): Route {
   } as Route;
 }
 
-/** A main route and two alternates, which is what the router asks the API for. */
+/** A main route and two alternates, which is what the directions element asks the API for. */
 export function createRoutes(count = 3): Route[] {
   return Array.from({ length: count }, (_, index) => createRoute({ summary: { ...createRoute().summary, totalTime: 1800 + index * 300 } }));
 }

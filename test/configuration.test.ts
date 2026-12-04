@@ -1,12 +1,12 @@
 import type { Feature, MaptilerGeocoderElement } from "@maptiler/geocoding-control/maptilersdk";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { MaptilerRoutingConfiguration } from "../src/components/configuration";
-import { DEFAULT_GEOCODING_TYPES } from "../src/components/configuration";
+import type { MaptilerDirectionsConfiguration } from "../src/directions/configuration";
+import { DEFAULT_GEOCODING_TYPES } from "../src/directions/configuration";
 import { $$, mount, settle, text, unmountAll } from "./support/dom";
 
-describe("maptiler-routing-configuration", () => {
-  let element: MaptilerRoutingConfiguration;
-  let reported: Array<{ type: string; detail: MaptilerRoutingConfiguration.Config }>;
+describe("maptiler-directions-configuration", () => {
+  let element: MaptilerDirectionsConfiguration;
+  let reported: Array<{ type: string; detail: MaptilerDirectionsConfiguration.Config }>;
 
   const pick = async (index: number, lon: number, lat: number) => {
     element.updateLocation(element.locations[index].id, { center: [lon, lat] } as never);
@@ -17,11 +17,11 @@ describe("maptiler-routing-configuration", () => {
 
   beforeEach(async () => {
     unmountAll();
-    element = await mount<MaptilerRoutingConfiguration>("maptiler-routing-configuration");
+    element = await mount<MaptilerDirectionsConfiguration>("maptiler-directions-configuration");
     reported = [];
 
     for (const type of ["configchange", "configvalid", "configinvalid"]) {
-      element.addEventListener(type, (event) => reported.push({ type, detail: (event as CustomEvent<MaptilerRoutingConfiguration.Config>).detail }));
+      element.addEventListener(type, (event) => reported.push({ type, detail: (event as CustomEvent<MaptilerDirectionsConfiguration.Config>).detail }));
     }
   });
 

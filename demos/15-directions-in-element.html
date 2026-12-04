@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>MapTiler Routing Control - with geocoding control</title>
+    <title>MapTiler Directions Control - in a page element</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       html,
@@ -20,11 +20,17 @@
         flex: 1 1 auto;
         min-width: 0;
       }
+
+      #panel {
+        flex: 0 0 auto;
+        border-left: 1px solid var(--mt-routing-color-border-separator);
+      }
     </style>
   </head>
 
   <body>
     <div id="map" class="map"></div>
-    <script type="module" src="/src/16-control-with-geocoding.ts"></script>
+    <div id="panel"></div>
+    <script type="module" src="/src/15-directions-in-element.ts"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 import { math } from "@maptiler/sdk";
-import type { Position } from "./types.js";
+import type { Position } from "../types.js";
 
 /** How far along its route a label may go - the middle half, clear of the start and end the routes share. */
 const FIRST_FRACTION = 0.25;

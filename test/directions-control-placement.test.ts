@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import type { RoutingResponse, RoutingRoute, Map as SDKMap } from "@maptiler/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MaptilerRoutingRouter } from "../src/components/router";
-import { MaptilerRoutingControl } from "../src/controls/routing-control";
-import type { MaptilerRoutingControlOptions } from "../src/controls/routing-control-options";
+import type { MaptilerDirectionsElement } from "../src/directions/directions";
+import { MaptilerDirectionsControl } from "../src/directions/directions-control";
+import type { MaptilerDirectionsControlOptions } from "../src/directions/directions-control-options";
 import styles from "../src/style.css?inline";
 
 /** Only what `onAdd` and `onRemove` ask of a map, so the placement can be looked at without one. */
@@ -21,11 +21,11 @@ describe("placement", () => {
   let page: HTMLElement;
   let mapContainer: HTMLElement;
 
-  const add = (options: MaptilerRoutingControlOptions) => {
-    const control = new MaptilerRoutingControl(options);
+  const add = (options: MaptilerDirectionsControlOptions) => {
+    const control = new MaptilerDirectionsControl(options);
     return { control, controlElement: control.onAdd(createMapStub(mapContainer)) };
   };
-  const router = () => page.querySelector("maptiler-routing-router");
+  const directions = () => page.querySelector("maptiler-directions");
   const panel = () => page.querySelector<HTMLElement>(".maptiler-routing-panel");
 
   beforeEach(() => {
@@ -38,7 +38,7 @@ describe("placement", () => {
     const { controlElement } = add({ placement: "control" });
 
     expect(controlElement.classList.contains("maplibregl-ctrl")).toBe(true);
-    expect(controlElement.querySelector("maptiler-routing-router")).toBeTruthy();
+    expect(controlElement.querySelector("maptiler-directions")).toBeTruthy();
     expect(panel()).toBeNull();
   });
 
@@ -48,7 +48,7 @@ describe("placement", () => {
 
     const { controlElement } = add({ placement: "element", target });
 
-    expect(target.querySelector("maptiler-routing-router")).toBeTruthy();
+    expect(target.querySelector("maptiler-directions")).toBeTruthy();
     // Nothing is wanted among the controls, so what goes there carries no classes and no contents.
     expect(controlElement.classList.length).toBe(0);
     expect(controlElement.childElementCount).toBe(0);
@@ -64,7 +64,7 @@ describe("placement", () => {
     expect(page.classList.contains("maptiler-routing-layout")).toBe(true);
     expect(page.classList.contains(`maptiler-routing-layout-${side}`)).toBe(true);
     expect(mapContainer.classList.contains("maptiler-routing-layout-map")).toBe(true);
-    expect(panel()!.contains(router())).toBe(true);
+    expect(panel()!.contains(directions())).toBe(true);
   });
 
   it("starts collapsed, behind a button that says what it would do", () => {
@@ -111,17 +111,17 @@ describe("options", () => {
 
   it("hands the panel a way of making a PDF, and takes it away again", () => {
     const createPdf = () => Promise.resolve(new Blob());
-    const control = new MaptilerRoutingControl({ createPdf });
+    const control = new MaptilerDirectionsControl({ createPdf });
 
     control.onAdd(createMapStub(document.getElementById("map")!));
 
-    const router = document.querySelector("maptiler-routing-router")!;
+    const directions = document.querySelector("maptiler-directions")!;
 
-    expect(router.createPdf).toBe(createPdf);
+    expect(directions.createPdf).toBe(createPdf);
 
     control.setOptions({ createPdf: undefined });
 
-    expect(router.createPdf).toBeUndefined();
+    expect(directions.createPdf).toBeUndefined();
   });
 });
 
@@ -139,7 +139,7 @@ describe("the room the panel is given", () => {
     document.head.appendChild(style);
     document.body.innerHTML = markup;
 
-    const element = document.createElement("maptiler-routing-router") as MaptilerRoutingRouter;
+    const element = document.createElement("maptiler-directions") as MaptilerDirectionsElement;
 
     document.querySelector("[data-host]")!.appendChild(element);
     await element.updateComplete;
@@ -233,7 +233,7 @@ describe("beside a geocoding control", () => {
 describe("the geocoder", () => {
   const add = () => {
     document.body.innerHTML = `<div><div id="map"></div></div>`;
-    new MaptilerRoutingControl({}).onAdd(createMapStub(document.getElementById("map")!));
+    new MaptilerDirectionsControl({}).onAdd(createMapStub(document.getElementById("map")!));
   };
 
   afterEach(() => {

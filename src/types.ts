@@ -13,12 +13,6 @@ import type {
   RoutingPedestrianOptions,
   RoutingProfile,
   RoutingProfileSelection,
-  RoutingRequest,
-  RoutingRoute,
-  RoutingRouteLeg,
-  RoutingRouteManeuver,
-  RoutingRouteStep,
-  RoutingSummary,
   RoutingTruckOptions,
   Map as SDKMap,
 } from "@maptiler/sdk";
@@ -27,12 +21,6 @@ import type { PlaceType as GeocodingPlaceType } from "@maptiler/geocoding-contro
 
 export type { Position } from "geojson";
 
-export type Route = RoutingRoute;
-export type RouteRequest = RoutingRequest;
-export type RouteSummary = RoutingSummary;
-export type RouteLeg = RoutingRouteLeg;
-export type RouteStep = RoutingRouteStep;
-export type RouteManeuver = RoutingRouteManeuver;
 export type ManeuverType = RoutingManeuverType;
 export type BoundingBox = RoutingBBox;
 export type Location = Pick<RoutingLocation, "lon" | "lat"> & { name?: string };
@@ -49,7 +37,6 @@ export type BicycleOptions = RoutingBicycleOptions & { type: NonNullable<Routing
 export type PedestrianOptions = RoutingPedestrianOptions;
 export type Avoidances = RoutingAvoidances;
 export type ProfileSelection = Required<RoutingProfileSelection<CarOptions, TruckOptions, BicycleOptions, PedestrianOptions>>;
-export type CreatePdf = (route: Route, details: { name: string; locale?: Locale; distanceUnit: DistanceUnit }) => Promise<Blob | string>;
 
 export type MarkerStyle = MapTilerMarkerSVGOptions | MapTilerMarkerElementOptions;
 export type FitBoundsOptions = NonNullable<Parameters<SDKMap["fitBounds"]>[1]>;
