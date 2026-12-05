@@ -71,7 +71,7 @@ export default defineConfig(
   {
     basePath: import.meta.dirname,
     files: ["src/**/*.ts"],
-    ignores: [...CONTROL_FOLDERS.map((folder) => `src/${folder}/**`), "src/umd.ts"],
+    ignores: CONTROL_FOLDERS.map((folder) => `src/${folder}/**`),
     rules: restrictImportsFrom(CONTROL_FOLDERS, "Shared code must not import from a control's folder - see the entry points in vite.config.ts."),
   },
   ...CONTROL_FOLDERS.map((folder) => [folder, CONTROL_FOLDERS.filter((other) => other !== folder)])
