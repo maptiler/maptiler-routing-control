@@ -188,6 +188,45 @@ describe("maptiler-directions", () => {
     expect($$(element, "maptiler-directions-route-detail")).toHaveLength(0);
   });
 
+  it.each([
+    ["language", (element: MaptilerDirectionsElement) => (element.locale = "de")],
+    ["distance unit", (element: MaptilerDirectionsElement) => (element.distanceUnit = "mi")],
+  ])("leaves the detail when a change of %s asks for the routes again, and stays out once they come back", async (_, change) => {
+    const routes = createRoutes();
+
+    restore = stubRouting(routes).restore;
+    await pickPlaces();
+
+    $(element, "maptiler-directions-route-tile").dispatchEvent(new CustomEvent("innerclick"));
+    await settle(element);
+
+    restore();
+
+    const stub = stubRouting(routes, { defer: true });
+    const heard: string[] = [];
+
+    restore = stub.restore;
+
+    for (const type of ["routedetailopen", "routedetailclose"]) {
+      element.addEventListener(type, () => heard.push(type));
+    }
+
+    change(element);
+    await settle(element);
+
+    // While the routes are asked for again, the form is back, with nothing yet to show in detail.
+    expect($$(element, "maptiler-directions-route-detail")).toHaveLength(0);
+    expect($$(element, "maptiler-directions-configuration")).toHaveLength(1);
+    expect(heard).toEqual(["routedetailclose"]);
+
+    stub.release();
+    await settle(element);
+
+    expect($$(element, "maptiler-directions-route-detail")).toHaveLength(0);
+    expect($$(element, "maptiler-directions-route-tile")).toHaveLength(3);
+    expect(heard).toEqual(["routedetailclose"]);
+  });
+
   it("tells the detail what the route is called, by the places it runs between", async () => {
     restore = stubRouting(createRoutes()).restore;
 

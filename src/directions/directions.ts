@@ -280,6 +280,7 @@ export class MaptilerDirectionsElement extends LitElement {
         );
       } else {
         this.selectedRoute = undefined;
+        this.showDetail = false;
 
         this.dispatchEvent(new CustomEvent("routesclear", { bubbles: true, composed: true }) satisfies MaptilerDirectionsElement.RoutesClearEvent);
       }
