@@ -1,10 +1,10 @@
 <img src="https://raw.githubusercontent.com/maptiler/maptiler-sdk-kotlin/main/Examples/maptiler-logo.png" alt="Company Logo" height="32"/>
 
-# MapTiler Routing Control for MapTiler SDK
+# MapTiler Routing Controls for MapTiler SDK
 
-The JavaScript & TypeScript map control for the <a href="https://www.maptiler.com/routing/">MapTiler Routing</a> service! Easy to add to any application built with [MapTiler SDK JS](https://docs.maptiler.com/sdk-js/).
+The JavaScript & TypeScript map controls for the <a href="https://www.maptiler.com/routing/">MapTiler Routing</a> service! Easy to add to any application built with [MapTiler SDK JS](https://docs.maptiler.com/sdk-js/).
 
-The _MapTiler Routing control_ adds route planning to your map. Your users pick where they start, where they are going and any stops on the way, choose how they travel, and get up to three routes to compare – drawn on the map, with turn-by-turn directions they can print or take with them.
+The _directions control_ adds route planning to your map. Your users pick where they start, where they are going and any stops on the way, choose how they travel, and get up to three routes to compare – drawn on the map, with turn-by-turn directions they can print or take with them.
 
 [![](https://img.shields.io/npm/v/@maptiler/routing-control?style=for-the-badge&labelColor=D3DBEC&color=f2f6ff&logo=npm&logoColor=333359)](https://www.npmjs.com/package/@maptiler/routing-control)
 ![](https://img.shields.io/badge/-white?style=for-the-badge&logo=javascript)![](https://img.shields.io/badge/-white?style=for-the-badge&logo=typescript)![](https://img.shields.io/badge/-white?style=for-the-badge&logo=lit&logoColor=%23324fff)
@@ -37,7 +37,7 @@ The _MapTiler Routing control_ adds route planning to your map. Your users pick 
 
 ## 📦 Installation
 
-Install the Routing control using `npm`, together with MapTiler SDK and MapTiler Geocoding control:
+Install the package using `npm`, together with MapTiler SDK and MapTiler Geocoding control:
 
 ```shell
 npm install --save @maptiler/routing-control @maptiler/sdk @maptiler/geocoding-control
@@ -53,7 +53,7 @@ Use the component in your mapping application that uses MapTiler SDK:
 
 ```js
 import * as maptilersdk from "@maptiler/sdk";
-import { RoutingControl } from "@maptiler/routing-control";
+import { DirectionsControl } from "@maptiler/routing-control/directions";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import "@maptiler/routing-control/style.css";
 
@@ -63,44 +63,69 @@ const map = new maptilersdk.Map({
   container: "map", // id of HTML container element
 });
 
-const routing = new RoutingControl();
+const directions = new DirectionsControl();
 
-map.addControl(routing);
+map.addControl(directions);
 ```
 
 Out of the box, the control opens in a sidebar beside the map, behind a button among the map controls. See [Placement](#-placement) for how to lay out the page for it, or for other places to put it.
 
 ### Without a bundler
 
-You can load MapTiler SDK, the [Geocoding control](https://docs.maptiler.com/sdk-js/modules/geocoding/) (v4) and the Routing control from MapTiler's CDN as ES modules. The [import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap) tells the browser where to load each of them from, so your page and both controls share the same SDK, and your page can use the same Geocoding control as the Routing control by importing `@maptiler/geocoding-control/maptilersdk`:
+You can load MapTiler SDK, the [Geocoding control](https://docs.maptiler.com/sdk-js/modules/geocoding/) (v4) and the directions control from MapTiler's CDN as ES modules. The [import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap) tells the browser where to load each of them from, so your page and both controls share the same SDK, and your page can use the same Geocoding control as the directions control by importing `@maptiler/geocoding-control/maptilersdk`:
 
 ```html
 <link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" />
-<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-routing-control/v1.0.0/maptiler-routing-control.css" />
+<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-routing-control/v1.0.0/style.css" />
 
 <script type="importmap">
   {
     "imports": {
       "@maptiler/sdk": "https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.min.mjs",
       "@maptiler/geocoding-control/maptilersdk": "https://cdn.maptiler.com/maptiler-geocoding-control/v4.0.0/maptilersdk.cdn.mjs",
-      "@maptiler/routing-control": "https://cdn.maptiler.com/maptiler-routing-control/v1.0.0/maptiler-routing-control.cdn.mjs"
+      "@maptiler/routing-control/directions": "https://cdn.maptiler.com/maptiler-routing-control/v1.0.0/directions.cdn.mjs"
     }
   }
 </script>
 
 <script type="module">
   import * as maptilersdk from "@maptiler/sdk";
-  import { RoutingControl } from "@maptiler/routing-control";
+  import { DirectionsControl } from "@maptiler/routing-control/directions";
 
   maptilersdk.config.apiKey = "YOUR_MAPTILER_API_KEY_HERE";
 
   const map = new maptilersdk.Map({ container: "map" });
 
-  map.addControl(new RoutingControl());
+  map.addControl(new DirectionsControl());
 </script>
 ```
 
-Prefer classic `<script>` tags? Use the UMD builds: load the SDK's `maptiler-sdk.umd.min.js` first, then the Geocoding control's (v4) `maptilersdk.umd.js`, then load the control's `maptiler-routing-control.umd.js` (together with `maptiler-routing-control.css`), which provides the global `maptilerRouting.RoutingControl`.
+Prefer classic `<script>` tags? Use the UMD builds: load the SDK first, then the Geocoding control (v4), then the directions control, which provides the global `maptilerRouting.DirectionsControl`. The stylesheets are the same as above, and your page can use the Geocoding control from the global `maptilerGeocoder.GeocodingControl`:
+
+```html
+<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" />
+<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-routing-control/v1.0.0/style.css" />
+
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
+<script src="https://cdn.maptiler.com/maptiler-geocoding-control/v4.0.0/maptilersdk.umd.js"></script>
+<script src="https://cdn.maptiler.com/maptiler-routing-control/v1.0.0/maptiler-routing-control.umd.js"></script>
+
+<script>
+  maptilersdk.config.apiKey = "YOUR_MAPTILER_API_KEY_HERE";
+
+  const map = new maptilersdk.Map({ container: "map" });
+
+  map.addControl(new maptilerRouting.DirectionsControl());
+</script>
+```
+
+### Entry points
+
+Import each control from an entry point of its own – the directions control from `@maptiler/routing-control/directions`. It has all that using the control takes: the control itself, the types of its options and events, and `translationsConfig`. The stylesheet, `@maptiler/routing-control/style.css`, is the same for every control.
+
+You most likely don't need the package's root, `@maptiler/routing-control`. It holds no control, only the building blocks the controls share.
+
+On the CDN, the entry points are `directions.cdn.mjs` and, for the root, `shared.cdn.mjs`.
 
 <br>
 
@@ -125,7 +150,7 @@ The `placement` option says where the panel goes. It is settled when the control
 ### Sidebar (default)
 
 ```js
-map.addControl(new RoutingControl({ placement: "sidebar", side: "left" }), "top-left");
+map.addControl(new DirectionsControl({ placement: "sidebar", side: "left" }), "top-left");
 ```
 
 The panel gets a column of its own beside the map, on the `side` you choose (`"right"` by default). The element that holds the map is laid out as a row of the two, so give the map an element to itself, sized to the space the map and the panel share:
@@ -141,7 +166,7 @@ The panel starts hidden, and a button to show and hide it goes where `addControl
 ### In the map's corner
 
 ```js
-map.addControl(new RoutingControl({ placement: "control" }), "top-left");
+map.addControl(new DirectionsControl({ placement: "control" }), "top-left");
 ```
 
 The panel sits on the map, among its controls, in the corner `addControl` was given.
@@ -149,7 +174,7 @@ The panel sits on the map, among its controls, in the corner `addControl` was gi
 ### In an element of yours
 
 ```js
-map.addControl(new RoutingControl({ placement: "element", target: document.getElementById("directions") }));
+map.addControl(new DirectionsControl({ placement: "element", target: document.getElementById("directions") }));
 ```
 
 The panel is put inside `target`, and its placing and size are up to you.
@@ -158,7 +183,7 @@ The panel is put inside `target`, and its placing and size are up to you.
 
 ## 🔧 Options
 
-Pass options to the constructor, or change them later with `routing.setOptions({ ... })`. `routing.getOptions()` returns the current ones.
+Pass options to the constructor, or change them later with `directions.setOptions({ ... })`. `directions.getOptions()` returns the current ones.
 
 | Option                                                      | Default                                                            | Description                                                                                                                                                                                       |
 | ----------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -180,7 +205,7 @@ Pass options to the constructor, or change them later with `routing.setOptions({
 The directions can always be printed and downloaded as GPX. Most browsers' print dialogs can also save the printout as a PDF, so your users can usually get a PDF of the directions with nothing more from you. Give `createPdf` only for a PDF of your own – such as one with your branding or a map of the route, or one your server makes – which the directions then offer to download alongside:
 
 ```js
-const routing = new RoutingControl({
+const directions = new DirectionsControl({
   async createPdf(route, { name, locale, distanceUnit }) {
     const response = await fetch("https://example.com/route-pdf", {
       method: "POST",
@@ -204,25 +229,25 @@ It is called when the download is asked for, with the [route](https://docs.mapti
 The control tells you what the user does through events:
 
 ```js
-routing.on("routeselect", (event) => {
+directions.on("routeselect", (event) => {
   console.log("Selected route:", event.route);
 });
 ```
 
-| Event             | Properties        | Fired when                                                                                                                                                                                             |
-| ----------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `locationschange` | `locations`       | The places change. A place that has not been picked yet is `undefined`.                                                                                                                                |
-| `routeschange`    | `routes`          | New routes are found, the main one first.                                                                                                                                                              |
-| `routeselect`     | `route`           | A route becomes the selected one – the main one when routes are found, then any the user picks.                                                                                                        |
-| `routesclear`     |                   | The routes go away, taking the selection with them.                                                                                                                                                    |
-| `routesrequest`   | `request`         | Routes are asked for, with what is sent to the [Routing API](https://docs.maptiler.com/cloud/api/routing/): the places, the way to travel and its settings. A `routeschange` or `routeserror` follows. |
-| `routeserror`     | `code`, `message` | No routes could be found. `code` is the API's error code, or `MT_NETWORK_ERROR` when nothing answered at all.                                                                                          |
-| `mappickstart`    |                   | A field starts waiting for a click on the map, which the control then takes – a good time to pause your own handling of map clicks.                                                                    |
-| `mappickend`      |                   | The field stops waiting: the click came, or the user went back to the fields.                                                                                                                          |
-| `directionsopen`  | `route`           | The turn-by-turn directions of a route open.                                                                                                                                                           |
-| `directionsclose` |                   | The directions close, back to the routes.                                                                                                                                                              |
+| Event              | Properties        | Fired when                                                                                                                                                                                             |
+| ------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `locationschange`  | `locations`       | The places change. A place that has not been picked yet is `undefined`.                                                                                                                                |
+| `routeschange`     | `routes`          | New routes are found, the main one first.                                                                                                                                                              |
+| `routeselect`      | `route`           | A route becomes the selected one – the main one when routes are found, then any the user picks.                                                                                                        |
+| `routesclear`      |                   | The routes go away, taking the selection with them.                                                                                                                                                    |
+| `routesrequest`    | `request`         | Routes are asked for, with what is sent to the [Routing API](https://docs.maptiler.com/cloud/api/routing/): the places, the way to travel and its settings. A `routeschange` or `routeserror` follows. |
+| `routeserror`      | `code`, `message` | No routes could be found. `code` is the API's error code, or `MT_NETWORK_ERROR` when nothing answered at all.                                                                                          |
+| `mappickstart`     |                   | A field starts waiting for a click on the map, which the control then takes – a good time to pause your own handling of map clicks.                                                                    |
+| `mappickend`       |                   | The field stops waiting: the click came, or the user went back to the fields.                                                                                                                          |
+| `routedetailopen`  | `route`           | The detail of a route opens: its turn-by-turn directions and exports.                                                                                                                                  |
+| `routedetailclose` |                   | The route detail closes, back to the routes.                                                                                                                                                           |
 
-Routes are the routes of the [MapTiler Routing API](https://docs.maptiler.com/cloud/api/routing/). Stop listening with `routing.off(type, listener)`, or listen once with `routing.once(type, listener)`.
+Routes are the routes of the [MapTiler Routing API](https://docs.maptiler.com/cloud/api/routing/). Stop listening with `directions.off(type, listener)`, or listen once with `directions.once(type, listener)`.
 
 <br>
 
@@ -230,7 +255,7 @@ Routes are the routes of the [MapTiler Routing API](https://docs.maptiler.com/cl
 
 ### Colours
 
-The panel's colours are CSS custom properties starting with `--mt-routing-color-`, set on `:root` in `maptiler-routing-control.css`. Override them on any element the panel is inside, or on `:root` in a stylesheet loaded after the control's:
+The panel's colours are CSS custom properties starting with `--mt-routing-color-`, set on `:root` in `style.css`. Override them on any element the panel is inside, or on `:root` in a stylesheet loaded after the control's:
 
 ```css
 :root {
@@ -259,7 +284,7 @@ The panel speaks Bulgarian (`bg`), Catalan (`ca`), Czech (`cs`), Danish (`da`), 
 To change a wording, override it before the control is added:
 
 ```js
-import { translationsConfig } from "@maptiler/routing-control";
+import { translationsConfig } from "@maptiler/routing-control/directions";
 
 translationsConfig.setOverrides({
   en: { addStop: "Add a waypoint" },
@@ -354,7 +379,7 @@ This project is licensed under the BSD 3-Clause License – see the [LICENSE](./
 
 ## 🙏 Acknowledgements
 
-The _Routing control_ uses the [MapTiler Routing API](https://docs.maptiler.com/cloud/api/routing/) to find routes, and the [MapTiler Geocoding control](https://docs.maptiler.com/sdk-js/modules/geocoding/) to find places. You can use the APIs directly from your web or backend applications, with [MapTiler SDK JS](https://docs.maptiler.com/sdk-js/) or the [API Client JS](https://docs.maptiler.com/client-js/) library.
+The _directions control_ uses the [MapTiler Routing API](https://docs.maptiler.com/cloud/api/routing/) to find routes, and the [MapTiler Geocoding control](https://docs.maptiler.com/sdk-js/modules/geocoding/) to find places. You can use the APIs directly from your web or backend applications, with [MapTiler SDK JS](https://docs.maptiler.com/sdk-js/) or the [API Client JS](https://docs.maptiler.com/client-js/) library.
 
 The control is built of [Web components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components), with [Lit](https://lit.dev/).
 

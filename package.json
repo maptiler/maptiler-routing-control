@@ -17,6 +17,7 @@
   },
   "keywords": [
     "routing",
+    "directions",
     "geocoding",
     "maptiler",
     "maplibre",
@@ -40,25 +41,34 @@
     "preview": "vite preview",
     "prepare": "husky"
   },
-  "module": "dist/maptiler-routing-control.mjs",
+  "module": "dist/shared.mjs",
   "types": "dist/src/index.d.ts",
-  "style": "dist/maptiler-routing-control.css",
-  "main": "dist/maptiler-routing-control.mjs",
+  "style": "dist/style.css",
+  "main": "dist/shared.mjs",
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
-      "default": "./dist/maptiler-routing-control.mjs"
+      "default": "./dist/shared.mjs"
     },
-    "./dist/maptiler-routing-control.css": {
-      "import": "./dist/maptiler-routing-control.css"
+    "./directions": {
+      "types": "./dist/src/directions/index.d.ts",
+      "default": "./dist/directions.mjs"
     },
-    "./style.css": {
-      "import": "./dist/maptiler-routing-control.css"
-    },
+    "./dist/style.css": "./dist/style.css",
+    "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
   },
+  "typesVersions": {
+    "*": {
+      "directions": [
+        "./dist/src/directions/index.d.ts"
+      ]
+    }
+  },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.umd.js*",
+    "!dist/**/*.cdn.mjs*"
   ],
   "dependencies": {
     "@types/geojson": "^7946.0.16",

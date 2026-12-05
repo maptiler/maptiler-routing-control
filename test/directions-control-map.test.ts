@@ -1,17 +1,18 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { getAdaptiveColorsForStyle, type Marker } from "@maptiler/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MaptilerRoutingRouteLabel } from "../src/components/route-label";
-import type { MaptilerRoutingRouter } from "../src/components/router";
-import { MaptilerRoutingControl } from "../src/controls/routing-control";
-import type { Location, Route } from "../src/types";
+import type { MaptilerDirectionsElement } from "../src/directions/directions";
+import { MaptilerDirectionsControl } from "../src/directions/directions-control";
+import type { MaptilerDirectionsRouteLabel } from "../src/directions/route-label";
+import type { Route } from "../src/directions/types";
+import type { Location } from "../src/types";
 import { tick, unmountAll } from "./support/dom";
 import { createLeg, createRoute, createRoutes } from "./support/fixtures";
 import { createMapStub, type MapStub } from "./support/map-stub";
 
 describe("what the control puts on the map", () => {
   let stub: MapStub;
-  let control: MaptilerRoutingControl;
+  let control: MaptilerDirectionsControl;
   let element: HTMLElement;
 
   /** The element the control listens to, spoken for by the events it would send. */
@@ -23,10 +24,10 @@ describe("what the control puts on the map", () => {
   beforeEach(() => {
     unmountAll();
     stub = createMapStub();
-    control = new MaptilerRoutingControl({ placement: "control" });
+    control = new MaptilerDirectionsControl({ placement: "control" });
     const controlElement = control.onAdd(stub.map);
     stub.container.appendChild(controlElement);
-    element = controlElement.querySelector("maptiler-routing-router")!;
+    element = controlElement.querySelector("maptiler-directions")!;
   });
 
   afterEach(() => {
@@ -36,77 +37,82 @@ describe("what the control puts on the map", () => {
 
   describe("the key and the session", () => {
     it("hands the panel the map's key where it was given none, and leaves the session to the SDK", () => {
-      expect((element as MaptilerRoutingRouter).apiKey).toBe("test-key");
-      expect((element as MaptilerRoutingRouter).session).toBeUndefined();
+      expect((element as MaptilerDirectionsElement).apiKey).toBe("test-key");
+      expect((element as MaptilerDirectionsElement).session).toBeUndefined();
     });
 
     it("hands it the key and the session it was given", () => {
-      const own = new MaptilerRoutingControl({ placement: "control", apiKey: "own-key", session: false });
-      const router = own.onAdd(stub.map).querySelector("maptiler-routing-router")!;
+      const own = new MaptilerDirectionsControl({ placement: "control", apiKey: "own-key", session: false });
+      const directions = own.onAdd(stub.map).querySelector("maptiler-directions")!;
 
-      expect([router.apiKey, router.session]).toEqual(["own-key", false]);
+      expect([directions.apiKey, directions.session]).toEqual(["own-key", false]);
       own.onRemove();
     });
 
     it("hands them on again when they change", () => {
       control.setOptions({ apiKey: "other-key", session: true });
 
-      expect((element as MaptilerRoutingRouter).apiKey).toBe("other-key");
-      expect((element as MaptilerRoutingRouter).session).toBe(true);
+      expect((element as MaptilerDirectionsElement).apiKey).toBe("other-key");
+      expect((element as MaptilerDirectionsElement).session).toBe(true);
     });
   });
 
   describe("what the panel tells the page", () => {
-    it("is passed on: the asking for routes, a failure, and the directions opening and closing", () => {
+    it("is passed on: the asking for routes, a failure, and the route detail opening and closing", () => {
       const [route] = createRoutes();
       const request = { profile: "car", locations: [] };
       const heard: unknown[] = [];
 
-      for (const type of ["routesrequest", "routeserror", "directionsopen", "directionsclose"] as const) {
+      for (const type of ["routesrequest", "routeserror", "routedetailopen", "routedetailclose"] as const) {
         control.on(type, (event) => heard.push(event));
       }
 
       report("routesrequest", { request });
       report("routeserror", { code: "MT_NETWORK_ERROR", message: "Failed to fetch" });
-      report("directionsopen", { route });
-      report("directionsclose", undefined);
+      report("routedetailopen", { route });
+      report("routedetailclose", undefined);
 
       // Each one also carries the control as its target.
       expect(heard).toMatchObject([
         { type: "routesrequest", request, target: control },
         { type: "routeserror", code: "MT_NETWORK_ERROR", message: "Failed to fetch" },
-        { type: "directionsopen", route },
-        { type: "directionsclose" },
+        { type: "routedetailopen", route },
+        { type: "routedetailclose" },
       ]);
     });
   });
 
   describe("the kinds of place", () => {
     it("hands the panel those to look among, and takes them back when unset", () => {
-      const router = element as MaptilerRoutingRouter;
+      const directions = element as MaptilerDirectionsElement;
 
       control.setOptions({ geocodingTypes: ["address"], reverseGeocodingTypes: ["poi"] });
 
-      expect([router.geocodingTypes, router.reverseGeocodingTypes]).toEqual([["address"], ["poi"]]);
+      expect([directions.geocodingTypes, directions.reverseGeocodingTypes]).toEqual([["address"], ["poi"]]);
 
       control.setOptions({ geocodingTypes: undefined, reverseGeocodingTypes: undefined });
 
-      expect([router.geocodingTypes, router.reverseGeocodingTypes]).toEqual([undefined, undefined]);
+      expect([directions.geocodingTypes, directions.reverseGeocodingTypes]).toEqual([undefined, undefined]);
     });
   });
 
   describe("options set back to undefined", () => {
-    const router = () => element as MaptilerRoutingRouter;
+    const directions = () => element as MaptilerDirectionsElement;
 
     it("go back to their defaults on the panel, as if never set", () => {
       control.setOptions({ distanceUnit: "mi", locale: "de", profileDisplayMode: "icon", profiles: ["car"] });
 
-      expect([router().distanceUnit, router().locale, router().profileDisplayMode, router().profiles]).toEqual(["mi", "de", "icon", ["car"]]);
+      expect([directions().distanceUnit, directions().locale, directions().profileDisplayMode, directions().profiles]).toEqual(["mi", "de", "icon", ["car"]]);
 
       control.setOptions({ distanceUnit: undefined, locale: undefined, profileDisplayMode: undefined, profiles: undefined });
 
       // The language is the map's, and the unit is the one that language reads distances in.
-      expect([router().distanceUnit, router().locale, router().profileDisplayMode, router().profiles]).toEqual(["km", "en", "both", ["car", "truck", "bicycle", "pedestrian"]]);
+      expect([directions().distanceUnit, directions().locale, directions().profileDisplayMode, directions().profiles]).toEqual([
+        "km",
+        "en",
+        "both",
+        ["car", "truck", "bicycle", "pedestrian"],
+      ]);
     });
   });
 
@@ -158,9 +164,9 @@ describe("what the control puts on the map", () => {
     const labelOf = (marker: Marker) => {
       const element = marker.getElement();
 
-      return element.localName === "maptiler-routing-route-label"
-        ? (element as MaptilerRoutingRouteLabel)
-        : element.querySelector<MaptilerRoutingRouteLabel>("maptiler-routing-route-label");
+      return element.localName === "maptiler-directions-route-label"
+        ? (element as MaptilerDirectionsRouteLabel)
+        : element.querySelector<MaptilerDirectionsRouteLabel>("maptiler-directions-route-label");
     };
     const labels = () => stub.markers.filter((marker) => labelOf(marker) && marker.getElement().isConnected);
     const labelFor = (time: string) => labels().find((marker) => labelOf(marker)!.label === time)!;
@@ -438,7 +444,7 @@ describe("what the control puts on the map", () => {
     });
 
     it("tells the panel its fields can be filled from the map", () => {
-      expect((element as MaptilerRoutingRouter).canSelectFromMap).toBe(true);
+      expect((element as MaptilerDirectionsElement).canSelectFromMap).toBe(true);
     });
 
     it("hands the next click to the field waiting for it, under a crosshair meanwhile", () => {
@@ -466,7 +472,7 @@ describe("what the control puts on the map", () => {
     });
 
     it("does not choose a route that happens to be under the click", async () => {
-      const selectRoute = vi.spyOn(element as MaptilerRoutingRouter, "selectRoute");
+      const selectRoute = vi.spyOn(element as MaptilerDirectionsElement, "selectRoute");
       const onRoute = { layerId: "maptiler-routing-alternates-hit", features: [{ properties: { routeIndex: 1 } }] };
 
       found(createRoutes());

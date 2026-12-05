@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MaptilerRoutingDropdown } from "../src/components/dropdown";
-import "../src/components/route-detail";
-import type { MaptilerRoutingRouteDetail } from "../src/components/route-detail";
+import "../src/directions/route-detail";
+import type { MaptilerDirectionsRouteDetail } from "../src/directions/route-detail";
 import { $, $$, mount, settle, text, unmountAll } from "./support/dom";
 import { createRoute } from "./support/fixtures";
 
 describe("the route detail's export menu", () => {
-  let element: MaptilerRoutingRouteDetail;
+  let element: MaptilerDirectionsRouteDetail;
   let printed: number;
 
   const menu = () => $<MaptilerRoutingDropdown>(element, ".actions");
@@ -23,7 +23,7 @@ describe("the route detail's export menu", () => {
     vi.spyOn(window, "print").mockImplementation(() => {
       printed++;
     });
-    element = await mount<MaptilerRoutingRouteDetail>("maptiler-routing-route-detail", { route: createRoute(), locale: "en" });
+    element = await mount<MaptilerDirectionsRouteDetail>("maptiler-directions-route-detail", { route: createRoute(), locale: "en" });
   });
 
   afterEach(() => {
@@ -47,7 +47,7 @@ describe("the route detail's export menu", () => {
     it("puts a copy of the route on the page, alone, and asks for the dialog", async () => {
       await press(0);
 
-      const copy = printContainer()?.querySelector<MaptilerRoutingRouteDetail>("maptiler-routing-route-detail") ?? undefined;
+      const copy = printContainer()?.querySelector<MaptilerDirectionsRouteDetail>("maptiler-directions-route-detail") ?? undefined;
 
       expect(printed).toBe(1);
       expect(copy?.route).toBe(element.route);
@@ -73,7 +73,7 @@ describe("the route detail's export menu", () => {
       let atPrint: { heading?: string; steps: number; icons: number } | undefined;
 
       vi.mocked(window.print).mockImplementation(() => {
-        const copy = printContainer()?.querySelector<MaptilerRoutingRouteDetail>("maptiler-routing-route-detail");
+        const copy = printContainer()?.querySelector<MaptilerDirectionsRouteDetail>("maptiler-directions-route-detail");
         const icons = [...(copy?.shadowRoot?.querySelectorAll("maptiler-routing-maneuver-icon") ?? [])];
 
         atPrint = {
@@ -90,7 +90,7 @@ describe("the route detail's export menu", () => {
       expect(atPrint).toEqual({ heading: "50.10000, 14.40000 – 50.30000, 14.60000", steps, icons: steps });
     });
 
-    const printedCopy = () => printContainer()?.querySelector<MaptilerRoutingRouteDetail>("maptiler-routing-route-detail") ?? undefined;
+    const printedCopy = () => printContainer()?.querySelector<MaptilerDirectionsRouteDetail>("maptiler-directions-route-detail") ?? undefined;
 
     it("leaves out of the copy what is only there to be pressed", async () => {
       await press(0);
@@ -206,7 +206,7 @@ describe("the route detail's export menu", () => {
       });
     });
 
-    const offer = async (createPdf: MaptilerRoutingRouteDetail["createPdf"]) => {
+    const offer = async (createPdf: MaptilerDirectionsRouteDetail["createPdf"]) => {
       element.createPdf = createPdf;
       await settle(element);
     };

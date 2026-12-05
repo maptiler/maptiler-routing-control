@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>MapTiler Routing Control - in a page element</title>
+    <title>MapTiler Directions Control - sidebar, always visible</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       html,
@@ -20,17 +20,11 @@
         flex: 1 1 auto;
         min-width: 0;
       }
-
-      #panel {
-        flex: 0 0 auto;
-        border-left: 1px solid var(--mt-routing-color-border-separator);
-      }
     </style>
   </head>
 
   <body>
     <div id="map" class="map"></div>
-    <div id="panel"></div>
-    <script type="module" src="/src/15-control-in-element.ts"></script>
+    <script type="module" src="/src/14-directions-sidebar-always-visible.ts"></script>
   </body>
 </html>

@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import "../src/components/route-tile";
-import type { MaptilerRoutingRouteTile } from "../src/components/route-tile";
+import "../src/directions/route-tile";
+import type { MaptilerDirectionsRouteTile } from "../src/directions/route-tile";
 import { $, mount, settle, text, unmountAll } from "./support/dom";
 import { createRoute } from "./support/fixtures";
 
-describe("maptiler-routing-route-tile", () => {
-  let element: MaptilerRoutingRouteTile;
+describe("maptiler-directions-route-tile", () => {
+  let element: MaptilerDirectionsRouteTile;
 
   beforeEach(async () => {
     unmountAll();
-    element = await mount<MaptilerRoutingRouteTile>("maptiler-routing-route-tile", {
+    element = await mount<MaptilerDirectionsRouteTile>("maptiler-directions-route-tile", {
       route: createRoute(),
       locale: "en",
       profile: "car",

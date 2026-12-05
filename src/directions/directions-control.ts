@@ -14,17 +14,18 @@ import {
 import { name, version } from "../../package.json";
 import { formatDuration } from "../format.js";
 import { DEFAULT_LOCALE, t } from "../i18n/index.js";
-import { getLabelPositions } from "../label-position.js";
 import { ALL_PROFILES } from "../profiles.js";
-import type { ExtendedLocale, Location, MarkerStyle, Route } from "../types.js";
-import type { MaptilerRoutingControlEventName, MaptilerRoutingControlEventType } from "./routing-control-events.js";
-import type { MaptilerRoutingControlOptions } from "./routing-control-options.js";
+import type { ExtendedLocale, Location, MarkerStyle } from "../types.js";
+import type { MaptilerDirectionsControlEventName, MaptilerDirectionsControlEventType } from "./directions-control-events.js";
+import type { MaptilerDirectionsControlOptions } from "./directions-control-options.js";
+import { getLabelPositions } from "./label-position.js";
+import type { Route } from "./types.js";
 
 import "../components/icons/toggle-icon.js";
 import type { MaptilerRoutingToggleIconElement } from "../components/icons/toggle-icon.js";
-import "../components/route-label.js";
-import "../components/router.js";
-import type { MaptilerRoutingRouter } from "../components/router.js";
+import "./directions.js";
+import type { MaptilerDirectionsElement } from "./directions.js";
+import "./route-label.js";
 
 /**
  * The alternates are a separate source and layer rather than one source styled per feature, because the polyline
@@ -106,7 +107,7 @@ const WAYPOINT_MARKER_STYLE = {
 } as const satisfies DefaultMarkerStyle;
 
 /** Marker styling is a construction-time option in the SDK, so changing any of these means building new ones. */
-const MARKER_STYLE_OPTIONS = ["startMarkerStyle", "endMarkerStyle", "waypointMarkerStyle"] as const satisfies (keyof MaptilerRoutingControlOptions)[];
+const MARKER_STYLE_OPTIONS = ["startMarkerStyle", "endMarkerStyle", "waypointMarkerStyle"] as const satisfies (keyof MaptilerDirectionsControlOptions)[];
 
 /** A built-in style, which always places its marker in the stack - unlike a style coming from the options. */
 type DefaultMarkerStyle = MarkerStyle & { priority: number };
@@ -146,10 +147,10 @@ let nextPanelId = 1;
 type Subscription = ReturnType<Evented["on"]>;
 type Listener = Parameters<Evented["on"]>[1];
 
-export class MaptilerRoutingControl extends Evented implements IControl {
-  #options: MaptilerRoutingControlOptions = {};
+export class MaptilerDirectionsControl extends Evented implements IControl {
+  #options: MaptilerDirectionsControlOptions = {};
   #map?: SDKMap;
-  #element?: MaptilerRoutingRouter;
+  #element?: MaptilerDirectionsElement;
   #container?: HTMLElement;
   #panel?: HTMLDivElement;
   #toggleButton?: HTMLButtonElement;
@@ -163,7 +164,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     return (this.#element && getComputedStyle(this.#element).getPropertyValue(ALTERNATE_COLOR_PROPERTY).trim()) || this.#styleColors.innerColor;
   }
 
-  constructor(options: MaptilerRoutingControlOptions = {}) {
+  constructor(options: MaptilerDirectionsControlOptions = {}) {
     super();
     this.setOptions(options);
   }
@@ -177,7 +178,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     if (!customElements.get("maptiler-geocoder")) {
       // only UMD can reach this, other builds always have it or fail earlier when importing
       console.warn(
-        "[@maptiler/routing-control] MapTiler Geocoding control is not loaded, so places cannot be searched for. Load the maptilersdk.umd.js build of MapTiler Geocoding control (v4) before adding the routing control to the map.",
+        "[@maptiler/routing-control] MapTiler Geocoding control is not loaded, so places cannot be searched for. Load the maptilersdk.umd.js build of MapTiler Geocoding control (v4) before adding the directions control to the map.",
       );
     }
 
@@ -194,7 +195,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
     const mapContainer = this.#map.getContainer();
     const ownerDocument = mapContainer.ownerDocument;
-    this.#element = ownerDocument.createElement("maptiler-routing-router");
+    this.#element = ownerDocument.createElement("maptiler-directions");
     this.#element.canSelectFromMap = true;
     this.#setElementOptions();
     this.#addEventListeners();
@@ -306,12 +307,12 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   }
 
   /** Get copy of the control options. */
-  getOptions(): MaptilerRoutingControlOptions {
+  getOptions(): MaptilerDirectionsControlOptions {
     return { ...this.#options };
   }
 
   /** Update the control options. */
-  setOptions(options: MaptilerRoutingControlOptions) {
+  setOptions(options: MaptilerDirectionsControlOptions) {
     Object.assign(this.#options, options);
     this.#setElementOptions();
     this.#syncToggle();
@@ -350,16 +351,16 @@ export class MaptilerRoutingControl extends Evented implements IControl {
   #hasAlternateListeners = false;
 
   #elementEventListeners = {
-    locationschange: (event: MaptilerRoutingRouter.LocationsChangeEvent) => {
+    locationschange: (event: MaptilerDirectionsElement.LocationsChangeEvent) => {
       this.#locations = event.detail.locations;
       this.#setLocationMarkers(this.#locations);
       this.#dispatch("locationschange", { locations: event.detail.locations });
     },
-    routeselect: (event: MaptilerRoutingRouter.RouteSelectEvent) => {
+    routeselect: (event: MaptilerDirectionsElement.RouteSelectEvent) => {
       this.#setRoutes(this.#routes, event.detail.route);
       this.#dispatch("routeselect", { route: event.detail.route });
     },
-    routeschange: (event: MaptilerRoutingRouter.RoutesChangeEvent) => {
+    routeschange: (event: MaptilerDirectionsElement.RoutesChangeEvent) => {
       this.#setRoutes(event.detail.routes, event.detail.routes[0]);
       this.#dispatch("routeschange", { routes: event.detail.routes });
     },
@@ -367,17 +368,17 @@ export class MaptilerRoutingControl extends Evented implements IControl {
       this.#setRoutes([], undefined);
       this.#dispatch("routesclear");
     },
-    routesrequest: (event: MaptilerRoutingRouter.RoutesRequestEvent) => {
+    routesrequest: (event: MaptilerDirectionsElement.RoutesRequestEvent) => {
       this.#dispatch("routesrequest", { request: event.detail.request });
     },
-    routeserror: (event: MaptilerRoutingRouter.RoutesErrorEvent) => {
+    routeserror: (event: MaptilerDirectionsElement.RoutesErrorEvent) => {
       this.#dispatch("routeserror", { code: event.detail.code, message: event.detail.message });
     },
-    directionsopen: (event: MaptilerRoutingRouter.DirectionsOpenEvent) => {
-      this.#dispatch("directionsopen", { route: event.detail.route });
+    routedetailopen: (event: MaptilerDirectionsElement.RouteDetailOpenEvent) => {
+      this.#dispatch("routedetailopen", { route: event.detail.route });
     },
-    directionsclose: () => {
-      this.#dispatch("directionsclose");
+    routedetailclose: () => {
+      this.#dispatch("routedetailclose");
     },
     reversetoggle: (event: MaptilerGeocoderEvent.ReverseToggleEvent) => {
       const [geocoder] = event.composedPath();
@@ -460,7 +461,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
     this.#setReverseGeocoder(undefined);
   }
 
-  #dispatch<E extends MaptilerRoutingControlEventName>(type: E, detail?: Omit<MaptilerRoutingControlEventType[E], "type" | "target">): this {
+  #dispatch<E extends MaptilerDirectionsControlEventName>(type: E, detail?: Omit<MaptilerDirectionsControlEventType[E], "type" | "target">): this {
     return super.fire(type, detail);
   }
 
@@ -504,7 +505,7 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
     if (!map) return undefined;
 
-    const element = map.getContainer().ownerDocument.createElement("maptiler-routing-route-label");
+    const element = map.getContainer().ownerDocument.createElement("maptiler-directions-route-label");
 
     element.label = formatDuration(route.summary.totalTime, this.#element?.locale);
     element.action = t("selectRoute", this.#element?.locale);
@@ -758,20 +759,20 @@ export class MaptilerRoutingControl extends Evented implements IControl {
 
   // Typed overloads for the control's own events, following the SDK `Map`'s approach: add a narrow overload per
   // event map entry, then keep the inherited signature as a fallback so nothing is lost by overriding.
-  override on<T extends MaptilerRoutingControlEventName>(type: T, listener: (event: MaptilerRoutingControlEventType[T]) => void): Subscription;
+  override on<T extends MaptilerDirectionsControlEventName>(type: T, listener: (event: MaptilerDirectionsControlEventType[T]) => void): Subscription;
   override on(type: string, listener: Listener): Subscription;
   override on(type: string, listener: Listener): Subscription {
     return super.on(type, listener);
   }
 
-  override once<T extends MaptilerRoutingControlEventName>(type: T, listener: (event: MaptilerRoutingControlEventType[T]) => void): this;
-  override once<T extends MaptilerRoutingControlEventName>(type: T): Promise<MaptilerRoutingControlEventType[T]>;
+  override once<T extends MaptilerDirectionsControlEventName>(type: T, listener: (event: MaptilerDirectionsControlEventType[T]) => void): this;
+  override once<T extends MaptilerDirectionsControlEventName>(type: T): Promise<MaptilerDirectionsControlEventType[T]>;
   override once(type: string, listener?: Listener): this | Promise<unknown>;
   override once(type: string, listener?: Listener): this | Promise<unknown> {
     return listener ? super.once(type, listener) : super.once(type);
   }
 
-  override off<T extends MaptilerRoutingControlEventName>(type: T, listener: (event: MaptilerRoutingControlEventType[T]) => void): this;
+  override off<T extends MaptilerDirectionsControlEventName>(type: T, listener: (event: MaptilerDirectionsControlEventType[T]) => void): this;
   override off(type: string, listener: Listener): this;
   override off(type: string, listener: Listener): this {
     return super.off(type, listener);

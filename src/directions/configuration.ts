@@ -26,22 +26,22 @@ import type {
 } from "../types.js";
 import styles from "./configuration.css?inline";
 
-import "./button-set.js";
-import "./button.js";
-import "./departure-time.js";
-import "./dropdown.js";
-import "./icons/add-icon.js";
-import "./icons/caret-icon.js";
-import "./icons/clear-icon.js";
-import "./icons/hamburger-icon.js";
-import "./icons/pin-icon.js";
-import "./icons/profile-icon.js";
-import "./icons/trash-can-icon.js";
-import "./location-options.js";
-import type { MyLocationStatus } from "./location-options.js";
-import "./number-input.js";
-import "./select.js";
-import "./toggle.js";
+import "../components/button-set.js";
+import "../components/button.js";
+import "../components/departure-time.js";
+import "../components/dropdown.js";
+import "../components/icons/add-icon.js";
+import "../components/icons/caret-icon.js";
+import "../components/icons/clear-icon.js";
+import "../components/icons/hamburger-icon.js";
+import "../components/icons/pin-icon.js";
+import "../components/icons/profile-icon.js";
+import "../components/icons/trash-can-icon.js";
+import "../components/location-options.js";
+import type { MyLocationStatus } from "../components/location-options.js";
+import "../components/number-input.js";
+import "../components/select.js";
+import "../components/toggle.js";
 
 const PROFILE_LABEL_KEYS: Record<Profile, keyof Translations> = {
   car: "profileCar",
@@ -74,7 +74,7 @@ export const DEFAULT_GEOCODING_TYPES: readonly PlaceType[] = [
 ];
 export const DEFAULT_LOCATIONS: Array<Location | undefined> = transformInternalLocationsToLocations(DEFAULT_INTERNAL_LOCATIONS);
 
-export declare namespace MaptilerRoutingConfiguration {
+export declare namespace MaptilerDirectionsConfiguration {
   export type Config = { locations: Array<Location | undefined>; departureTime?: string } & ProfileSelection;
   export type ValidConfig = { locations: Location[]; departureTime?: string } & ProfileSelection;
 
@@ -83,13 +83,13 @@ export declare namespace MaptilerRoutingConfiguration {
   export type ConfigInvalidEvent = CustomEvent<Config>;
 }
 
-type Prop = keyof MaptilerRoutingConfiguration;
+type Prop = keyof MaptilerDirectionsConfiguration;
 interface InternalLocation extends Partial<Location> {
   id: number;
 }
 
-@customElement("maptiler-routing-configuration")
-export class MaptilerRoutingConfiguration extends LitElement {
+@customElement("maptiler-directions-configuration")
+export class MaptilerDirectionsConfiguration extends LitElement {
   /** @internal */
   static styles = css`
     ${unsafeCSS(styles)}
@@ -541,7 +541,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
           },
           bubbles: true,
           composed: true,
-        }) satisfies MaptilerRoutingConfiguration.ConfigChangeEvent,
+        }) satisfies MaptilerDirectionsConfiguration.ConfigChangeEvent,
       );
 
       if (transformedLocations.every((location) => location !== undefined)) {
@@ -554,7 +554,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
             },
             bubbles: true,
             composed: true,
-          }) satisfies MaptilerRoutingConfiguration.ConfigValidEvent,
+          }) satisfies MaptilerDirectionsConfiguration.ConfigValidEvent,
         );
       } else if ((changedProperties.get("locations") as typeof this.locations | undefined)?.every(({ lon, lat }) => lon !== undefined && lat !== undefined)) {
         this.dispatchEvent(
@@ -566,7 +566,7 @@ export class MaptilerRoutingConfiguration extends LitElement {
             },
             bubbles: true,
             composed: true,
-          }) satisfies MaptilerRoutingConfiguration.ConfigInvalidEvent,
+          }) satisfies MaptilerDirectionsConfiguration.ConfigInvalidEvent,
         );
       }
     }
@@ -940,6 +940,6 @@ export class MaptilerRoutingConfiguration extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "maptiler-routing-configuration": MaptilerRoutingConfiguration;
+    "maptiler-directions-configuration": MaptilerDirectionsConfiguration;
   }
 }

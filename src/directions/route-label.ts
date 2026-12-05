@@ -4,8 +4,8 @@ import { customElement, property } from "lit/decorators.js";
 import styles from "./route-label.css?inline";
 
 /** What a route carries at the middle of its line on the map - how long it takes. */
-@customElement("maptiler-routing-route-label")
-export class MaptilerRoutingRouteLabel extends LitElement {
+@customElement("maptiler-directions-route-label")
+export class MaptilerDirectionsRouteLabel extends LitElement {
   /** @internal */
   static styles = css`
     ${unsafeCSS(styles)}
@@ -43,6 +43,6 @@ export class MaptilerRoutingRouteLabel extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "maptiler-routing-route-label": MaptilerRoutingRouteLabel;
+    "maptiler-directions-route-label": MaptilerDirectionsRouteLabel;
   }
 }

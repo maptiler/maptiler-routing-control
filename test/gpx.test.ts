@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routeToGpx } from "../src/gpx";
+import { routeToGpx } from "../src/directions/gpx";
 import { createLeg, createRoute } from "./support/fixtures";
 
 describe("routeToGpx", () => {

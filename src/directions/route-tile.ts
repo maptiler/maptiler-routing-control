@@ -7,11 +7,11 @@ import { localeConverter, t } from "../i18n/index.js";
 import type { DistanceUnit, Locale, Profile } from "../types.js";
 import styles from "./route-tile.css?inline";
 
-import "./button.js";
-import "./icons/detail-icon.js";
+import "../components/button.js";
+import "../components/icons/detail-icon.js";
 
-@customElement("maptiler-routing-route-tile")
-export class MaptilerRoutingRouteTile extends LitElement {
+@customElement("maptiler-directions-route-tile")
+export class MaptilerDirectionsRouteTile extends LitElement {
   /** @internal */
   static styles = css`
     ${unsafeCSS(styles)}
@@ -91,6 +91,6 @@ export class MaptilerRoutingRouteTile extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "maptiler-routing-route-tile": MaptilerRoutingRouteTile;
+    "maptiler-directions-route-tile": MaptilerDirectionsRouteTile;
   }
 }
