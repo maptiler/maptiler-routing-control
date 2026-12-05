@@ -22,7 +22,6 @@ export * from "./route-tile.js";
 export * from "./types.js";
 
 // Shared, re-exported for users of the control
-export type { LocationsChangeEvent, MapPickEndEvent, MapPickStartEvent } from "../controls/routing-control-events.js";
 export type { MaptilerRoutingControlPlacement } from "../controls/routing-control-options.js";
 export { translationsConfig, type TranslationOverrides, type Translations } from "../i18n/index.js";
 export type { ApiErrorCode, DistanceUnit, FitBoundsOptions, Locale, Location, MarkerStyle, PlaceType, Profile, ProfileDisplayMode } from "../types.js";
