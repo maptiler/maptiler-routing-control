@@ -5,6 +5,11 @@ import tseslint from "typescript-eslint";
 
 const CONTROL_FOLDERS = ["directions"];
 
+/** Rule forbidding imports from any of the given control folders. */
+function restrictImportsFrom(folders, message) {
+  return { "no-restricted-imports": ["error", { patterns: [{ regex: `(^|/)(${folders.join("|")})(/|$)`, message }] }] };
+}
+
 export default defineConfig(
   globalIgnores(["dist/", "vite.config*.ts", "**/eslint.config.js", "tmp/"]),
   // https://typescript-eslint.io/getting-started/typed-linting/
@@ -67,18 +72,13 @@ export default defineConfig(
     basePath: import.meta.dirname,
     files: ["src/**/*.ts"],
     ignores: [...CONTROL_FOLDERS.map((folder) => `src/${folder}/**`), "src/umd.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex: `(^|/)(${CONTROL_FOLDERS.join("|")})(/|$)`,
-              message: "Shared code must not import from a control's folder - see the entry points in vite.config.ts.",
-            },
-          ],
-        },
-      ],
-    },
+    rules: restrictImportsFrom(CONTROL_FOLDERS, "Shared code must not import from a control's folder - see the entry points in vite.config.ts."),
   },
+  ...CONTROL_FOLDERS.map((folder) => [folder, CONTROL_FOLDERS.filter((other) => other !== folder)])
+    .filter(([, others]) => others.length > 0)
+    .map(([folder, others]) => ({
+      basePath: import.meta.dirname,
+      files: [`src/${folder}/**/*.ts`],
+      rules: restrictImportsFrom(others, "A control must not import from another control's folder - move what they share to shared code."),
+    })),
 );
