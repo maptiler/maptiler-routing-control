@@ -32,12 +32,9 @@ function formatUnit(value: number, unit: "second" | "minute" | "hour" | "day", l
   return value.toLocaleString(locale, { style: "unit", unit, unitDisplay: "narrow" });
 }
 
-/**
- * Seconds into a compact duration like "1h 30m", dropping to the two largest meaningful units.
- *
- * @TODO use Intl.DurationFormat instead if we switch to TypeScript >=6.0.0 before release
- */
+/** Seconds into a compact duration like "1h 30m", dropping to the two largest meaningful units. */
 export function formatDuration(duration: number, locale?: Locale): string {
+  // @TODO after switching to TypeScript >=6.0.0, switch to using Intl.DurationFormat instead
   const totalSeconds = Math.round(duration);
   if (totalSeconds < 60) {
     return formatUnit(totalSeconds, "second", locale);
